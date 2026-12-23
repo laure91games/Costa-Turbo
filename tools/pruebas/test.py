@@ -18,14 +18,14 @@ async def run(shots,w=1280,h=720,q=QL,cond=None):
             elif 'supabase.co/rest/v1/rpc/' in u:
                 import json;b=json.loads(r.request.post_data or '{}');print('RPC',u.split('/')[-1],json.dumps(b)[:330]);H={'access-control-allow-origin':'*','access-control-allow-headers':'*'}
                 if r.request.method=='OPTIONS':return await r.fulfill(status=204,headers=H)
-                if u.endswith('ct_tiempo'):o={'error':'ocupado'} if b['p_apodo']=='Paco' else {'ok':True,'apodo':b['p_apodo']}
+                if u.endswith('ct_pon'):o={'error':'ocupado'} if b['p_apodo']=='Paco' else {'ok':True,'apodo':b['p_apodo']}
                 else:
                     o=[dict(puesto=i+1,apodo=a,meta=m,sobra=v,tiempo=150+i,puertas=q,yo=False,total=31) for i,(a,m,v,q) in enumerate([('Marejada',True,81.4,46),('El Lobo de Mar',True,77.2,45),('Nerja27',True,70.9,46),('WWWWWWWWWWWWWWWW',True,64.3,44)])]+[dict(puesto=17,apodo='Laura',meta=True,sobra=48.1,tiempo=160,puertas=44,yo=True,total=31)]
                     if b['p_hoy']:o=[]
                 await r.fulfill(status=200,headers=H,content_type='application/json',body=json.dumps(o))
             else: await r.abort()
         await pg.route('**/*',rt)
-        await pg.add_init_script('window.__mj={stop:1,sync:1,keep:1,q:%s};%s'%(q,"localStorage.setItem('marejada:cond','\"%s\"')"%cond if cond else ''))
+        await pg.add_init_script('window.__mj={stop:1,sync:1,keep:1,q:%s};%s'%(q,"localStorage.setItem('marejada:prueba','%d')"%cond if cond is not None else ''))
         await pg.goto('http://localhost/',wait_until='commit');await pg.wait_for_timeout(1200);await pg.screenshot(path='/home/claude/pc/shots/load.jpg',type='jpeg',quality=90,timeout=200000);await pg.wait_for_function("document.body.classList.contains('ready')||/No se pudo|admite|puede/.test(document.getElementById('ld').textContent)",timeout=600000)
         t=await pg.evaluate("document.getElementById('ld').textContent");print('carga:',t)
         for name,js in shots:
