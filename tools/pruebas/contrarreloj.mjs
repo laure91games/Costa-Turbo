@@ -2,7 +2,7 @@ process.argv[2]='lib';await import('./phys.mjs');
 import * as THREE from 'three';import {course,Waves,hAt} from './site/src/world.js';import * as S from './site/src/sim.js';import {Crono,CR} from './site/src/crono.js';
 const mdl=()=>({g:{position:new THREE.Vector3(),quaternion:new THREE.Quaternion()},body:{rotation:new THREE.Euler(),position:new THREE.Vector3()},rg:{position:new THREE.Vector3(),quaternion:new THREE.Quaternion()},pose(){},gesture(){}});
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),N=course.N,af=(i,j)=>((i-j)%N+N)%N;
-const C=new Crono();console.log('puertas',C.gates.length,'aros',C.items.filter(q=>q.k==='aro').length,'relojes',C.items.filter(q=>q.k==='reloj').length,'por vuelta s',C.gates.length*CR.gate+Math.floor(C.gates.length/CR.run)*CR.runS+C.items.reduce((a,q)=>a+(q.k==='aro'?CR.ring:CR.clock),0));
+const RK=+(process.env.R||0);S.setRuta(RK);const C=new Crono();console.log('prueba',RK+1,'puertas',C.gates.length,'aros',C.items.filter(q=>q.k==='aro').length,'relojes',C.items.filter(q=>q.k==='reloj').length,'por vuelta s',C.gates.length*CR.gate+Math.floor(C.gates.length/CR.run)*CR.runS+C.items.reduce((a,q)=>a+(q.k==='aro'?CR.ring:CR.clock),0));
 S.setGates(C.gates);
 function run(cond,amp,skill,err,turbo,seed,inf=0){let sd=seed;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;const wv=new Waves();wv.set(amp,.75);const me=new S.Craft(mdl(),null);const k=(30-10+N)%N;me.reset(course.x[k],course.z[k],Math.atan2(course.tx[k],course.tz[k]));me.prog=-10;me.p.y=wv.h(me.p.x,me.p.z);C.reset(cond);if(inf)C.left=1e4;C.extraT=0;
  // el jugador decide qué objetos intenta coger y falla un poco la puntería

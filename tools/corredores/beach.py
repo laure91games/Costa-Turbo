@@ -3,9 +3,12 @@ from kit import *
 import ctypes,cv2
 EX={'male':[('macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions',.75),('chin/chin-width-incr',.25),('chin/chin-prominent-incr',.25),('head/head-square',.25),('cheek/l-cheek-bones-incr',.25),('cheek/r-cheek-bones-incr',.25),('nose/nose-base-up',.1),('expression/units/caucasian/mouth-corner-puller',.35),('eyebrows/eyebrows-trans-down',.2)],
  'female':[('macrodetails/proportions/female-young-maxmuscle-averageweight-idealproportions',.75),('breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness',.72),('breast/breast-point-decr',.35),('bodyshapes/bodyshapes-elvs-fem-neat-hourglass',.45),('measure/measure-waist-circ-decr',.22),('measure/measure-hips-circ-incr',.16),('measure/measure-shoulder-dist-decr',.25),('measure/measure-upperarm-circ-decr',.25),('measure/measure-neck-circ-decr',.30),
-  ('head/head-oval',.45),('cheek/l-cheek-bones-incr',.40),('cheek/r-cheek-bones-incr',.40),('mouth/mouth-lowerlip-volume-incr',.50),('mouth/mouth-upperlip-volume-incr',.55),('expression/units/caucasian/mouth-corner-puller',.55),('neck/neck-scale-vert-incr',.20),('nose/nose-scale-horiz-decr',.25),('chin/chin-width-decr',.25)]}
+  ('head/head-oval',.35),('head/head-scale-horiz-decr',.12),('cheek/l-cheek-bones-incr',.50),('cheek/r-cheek-bones-incr',.50),('cheek/l-cheek-volume-decr',.20),('cheek/r-cheek-volume-decr',.20),('chin/chin-triangle',.35),('chin/chin-width-decr',.35),
+  ('nose/nose-volume-decr',.40),('nose/nose-scale-horiz-decr',.35),('nose/nose-nostrils-width-decr',.35),('nose/nose-hump-decr',.35),('nose/nose-point-up',.20),
+  ('mouth/mouth-lowerlip-volume-incr',.70),('mouth/mouth-upperlip-volume-incr',.85),('mouth/mouth-cupidsbow-incr',.35),('mouth/mouth-scale-horiz-incr',.12),('mouth/mouth-angles-up',.30),('expression/units/caucasian/mouth-corner-puller',.32),
+  ('eyes/l-eye-scale-incr',.25),('eyes/r-eye-scale-incr',.25),('eyebrows/eyebrows-angle-up',.30),('neck/neck-scale-vert-incr',.05),('neck/neck-scale-horiz-decr',.15)]}
 def human2(sex):
-    c=CFG[sex];H=Human(sex,c['h'],c['m'],EX[sex]);return H,dict(hip=c['hip'],lean=(1,7,8,7,4,2),neck=-7,elb=(.60,-.05,-.62),an=(.352,.384,-.02))
+    c=CFG[sex];H=Human(sex,c['h'],c['m'],EX[sex]);return H,dict(hip=c['hip'] if sex=='male' else (0,.893,-.205),lean=(1,7,8,7,4,2) if sex=='male' else (7,6,5,2,-1,-2),neck=-7 if sex=='male' else -4,elb=(.60,-.05,-.62),an=(.352,.384,-.02))
 def masks(H):
     arm=grp(H,'upperarm','lowerarm');hand=grp(H,'wrist','finger','metacarpal');leg=grp(H,'upperleg','lowerleg');foot=grp(H,'foot','toe');hd=grp(H,'head','neck','jaw','tongue','eye','oris','levator','orbicularis','risorius','temporalis','special');return arm,hand,leg,foot,hd,1-arm-hand-leg-foot-hd
 def main_(H,sel):
@@ -49,7 +52,7 @@ def gsim(H,fr,sex,name,sel,offs,lo,lx,axis):
     np.savez(f'b_{sex}_{name}.npz',V=X,F=F,FT=Tg_,T=T_,W=Wg.astype(np.float32),V0=V0,B=BX[-1],n1=len(LV[0][1]),n0=int((LV[0][1]<nv).sum()),F1=LV[0][2],FT1=LV[0][3],T1=LV[0][4],F0=np.searchsorted(LV[0][1][LV[0][1]<nv],H.F[sel]),FT0=H.FT[sel],T0=H.T)
 def garments(sex):
     H,P=human2(sex);ride(H,**P);NF=36;fr=[H.at(ease(i/NF)) for i in range(NF+1)];arm,hand,leg,foot,hd,tor=masks(H);Fc=H.V[H.F].mean(1);fm=lambda a:a[H.F].mean(1);hj=H.head;wj=hj['spine04'][1];kn=hj['lowerleg01.L'][1];hp=hj['upperleg01.L'][1];nk=hj['neck01'];m=sex=='male'
-    top=wj-.002 if m else wj+.006;bot=kn+(.085 if m else .185);print(sex,'cintura',wj,'cadera',hp,'rodilla',kn,'bajo',bot)
+    top=wj-.002 if m else wj+.006;bot=kn+(.085 if m else .225);print(sex,'cintura',wj,'cadera',hp,'rodilla',kn,'bajo',bot)
     sel=main_(H,(Fc[:,1]<top)&(Fc[:,1]>bot)&(fm(arm)+fm(hand)<.2))
     def offs(V):
         y=V[:,1];t=np.clip((top-y)/(top-bot),0,1);wb=np.clip((y-(top-.030))/.012,0,1)

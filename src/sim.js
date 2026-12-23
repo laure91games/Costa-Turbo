@@ -1,16 +1,19 @@
 // Física de la moto: casco, propulsión, derrape, vuelo, choques con daños, caídas e IA
 import * as THREE from 'three';
-import {course,nearest,hAt,slopeAt,clamp,lerp,sstep} from './world.js';
+import {course,nearest,hAt,slopeAt,clamp,lerp,sstep,setCourse} from './world.js';
 const G=11.2,PT=[[0,-.10,1.25],[.46,-.05,.35],[-.46,-.05,.35],[.42,-.13,-1.2],[-.42,-.13,-1.2]];
 const HL=1.12,HR=.60,INR=1.15;                      // cápsula del casco (media longitud, radio) e inercia de guiñada por unidad de masa
 const IDLE={steer:0,thr:0,brk:0,boost:0,top:33.5};
-export const ramps=[90,262,470].map(i=>{const k=i%course.N;return{i:k,x:course.x[k],z:course.z[k],tx:course.tx[k],tz:course.tz[k],L:9,W:3.1,H:2.15,y:0}});
+const RP=[[90,262,470],[148,302,578]];export const ramps=RP[0].map(()=>({L:9,W:3.1,H:2.15,y:0}));
+const ponRampas=()=>ramps.forEach((r,j)=>{const i=RP[course.k][j];Object.assign(r,{i,x:course.x[i],z:course.z[i],tx:course.tx[i],tz:course.tz[i]})});ponRampas();
 const rampY=t=>.12+2.15*t*t*(1.6-.6*t),rampS=t=>2.15*(3.2*t-1.8*t*t)/9;
 const KEEL=[[1.4,-.05],[.8,.26],[0,.34],[-1.35,.31]]; // puntos de apoyo de la quilla: distancia al centro y calado
 // boyas de las puertas: flotan, se apartan al golpearlas y vuelven a su sitio
 export const buoys=[];
 export function setGates(L){buoys.length=0;L.forEach((g,i)=>{for(const s of[1,-1]){const x=g.x-g.tz*g.w*s,z=g.z+g.tx*g.w*s;buoys.push({i,s,x0:x,z0:z,x,z,vx:0,vz:0})}})}
 setGates(course.gates);
+// cambia de recorrido: trazado, rampas y boyas
+export function setRuta(k){setCourse(k);ponRampas();setGates(course.gates)}
 // obstáculos fijos: patas del arco y veleros fondeados (los añade el juego)
 export const fixed=[];
 const v=new THREE.Vector3(),fw=new THREE.Vector3(),e=new THREE.Euler(0,0,0,'YXZ'),qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),qC=new THREE.Quaternion(),SEAT=new THREE.Vector3(0,1.12,-.12);

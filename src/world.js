@@ -3,12 +3,17 @@ import * as THREE from 'three';
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
 export const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 export function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
-const CP=[[-90,300],[90,312],[250,262],[338,120],[290,-20],[165,-78],[78,-180],[120,-312],[10,-410],[-140,-352],[-192,-215],[-130,-92],[-205,30],[-345,78],[-372,208],[-240,284]];
-export const course={N:640,x:[],z:[],tx:[],tz:[],len:0,gates:[]};
-{const cv=new THREE.CatmullRomCurve3(CP.map(p=>new THREE.Vector3(p[0],0,p[1])),true,'centripetal');
- course.len=cv.getLength();cv.arcLengthDivisions=2000;cv.updateArcLengths();
- for(let i=0;i<course.N;i++){const p=cv.getPointAt(i/course.N),t=cv.getTangentAt(i/course.N);course.x.push(p.x);course.z.push(p.z);course.tx.push(t.x);course.tz.push(t.z)}
- const ng=15;for(let g=0;g<ng;g++){const i=Math.round((g/ng*course.N+30))%course.N;course.gates.push({i,x:course.x[i],z:course.z[i],tx:course.tx[i],tz:course.tz[i],w:g===0?15:10.5})}}
+const CP=[[[-90,300],[90,312],[250,262],[338,120],[290,-20],[165,-78],[78,-180],[120,-312],[10,-410],[-140,-352],[-192,-215],[-130,-92],[-205,30],[-345,78],[-372,208],[-240,284]],
+ [[-470,-70],[-415,45],[-398,165],[-432,276],[-580,318],[-712,262],[-752,110],[-712,-40],[-688,-180],[-738,-320],[-680,-440],[-560,-462],[-462,-385],[-430,-275],[-478,-170]]];
+export const PRUEBA=[{n:'Las calas'},{n:'Los islotes'}];
+export const course={k:-1,N:640,x:[],z:[],tx:[],tz:[],len:0,gates:[]};
+// cada recorrido se calcula una vez; al cambiar se rellenan las mismas listas, que usa todo el juego
+const REC=CP.map(C=>{const cv=new THREE.CatmullRomCurve3(C.map(p=>new THREE.Vector3(p[0],0,p[1])),true,'centripetal'),o={x:[],z:[],tx:[],tz:[],gates:[],len:cv.getLength()};cv.arcLengthDivisions=2000;cv.updateArcLengths();const N=course.N;
+ for(let i=0;i<N;i++){const p=cv.getPointAt(i/N),t=cv.getTangentAt(i/N);o.x.push(p.x);o.z.push(p.z);o.tx.push(t.x);o.tz.push(t.z)}
+ const ng=15;for(let g=0;g<ng;g++){const i=Math.round(g/ng*N+30)%N;o.gates.push({i,x:o.x[i],z:o.z[i],tx:o.tx[i],tz:o.tz[i],w:g===0?15:10.5})}return o});
+export function setCourse(k){const r=REC[k];course.k=k;course.len=r.len;for(const a of['x','z','tx','tz','gates'])course[a].splice(0,course[a].length,...r[a])}
+setCourse(0);
+export const lejos=(x,z)=>Math.min(...REC.map(r=>{let b=1e9;for(let i=0;i<course.N;i+=2)b=Math.min(b,Math.hypot(r.x[i]-x,r.z[i]-z));return b}));
 export function nearest(x,z,hint=-1,span=40){let b=1e9,bi=0;const N=course.N;
  if(hint<0){for(let i=0;i<N;i++){const d=(course.x[i]-x)**2+(course.z[i]-z)**2;if(d<b){b=d;bi=i}}}
  else for(let k=-span;k<=span;k++){const i=(hint+k+N)%N,d=(course.x[i]-x)**2+(course.z[i]-z)**2;if(d<b){b=d;bi=i}}

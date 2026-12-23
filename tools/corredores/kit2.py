@@ -36,36 +36,36 @@ def fields(sex,H,P,N): # distancias con signo de cada prenda sobre el cuerpo de 
         top=wj-.002;bot=kn+.085;R=mi(top-.010-y,y-(bot+.012));fr=sst(sh[2]-.02,sh[2]+.02,z);nk=hj['neck01'];t,l=along(H,P,'upperarm01','lowerarm01');arm=x>sh[0]-.02
         dn=np.linalg.norm((P-(nk+np.array((0,.012,0))))*np.array((1,1.15,1)),axis=1);yv=sh[1]-.150;v=np.where(y>yv,x*.88-(y-yv)*.42,np.hypot(x,mx(yv-y,0)));A=mi(dn-.068,np.where(fr>.5,v+.0,1));A=mi(A,np.where(arm,l*.70-t,1));A=mi(A,y-(hp[1]+.014))
         el=lambda cy,ry_:(np.hypot(x/.088,(y-cy)/ry_)-1)*.085;nkl=np.where(fr>.5,el(sh[1]+.055,.165),el(sh[1]+.055,.095));ah=.128+mx(0,sh[1]-.010-y)*.62-x;ah=np.where(y<sh[1]-.135,1,ah);B=mi(mi(nkl,ah),y-(hp[1]+.014));B=np.where(arm&(t>.03),-1,B);R=np.where(x>.27,-1,R);up=y>nk[1]+.05;return R,np.where(up,-1,A),np.where(up,-1,B)
-    top=wj+.006;bot=kn+.185;R=mi(top-.010-y,y-(bot+.010));br=hj['breast.L'];tl=H.tail['breast.L'];a=np.array((br[0],tl[1]));zs=sh[2]-.005;fr=sst(zs-.045,zs+.045,z);yb=a[1]-.094
-    yn=a[1]+.020+.078*sst(.0,.105,x);xo=.128+mx(0,a[1]+.092-y)*.85;cup=mi(mi(yn-y,y-yb),(xo-x)*.75);xs=ls(.096,.080,(y-a[1]-.08)/.10);stp=mi(.0125-np.abs(x-xs),y-(a[1]+.05));sx_=lambda p,q,k=.034:mx(p,q)+mx(k-np.abs(p-q),0)**2/(4*k);F_=sx_(cup,stp)
-    ys=sh[1]+.03;xb=ls(.018,.080,(y-yb-.04)/(ys-yb-.04));Bk=mx(mi(y-yb,yb+.042-y),mi(.0135-np.abs(x-xb)*.86,y-(yb+.02)));A=Bk*(1-fr)+F_*fr
-    cr=H.V[H.used];cr=cr[(np.abs(cr[:,0])<.006)&(cr[:,1]<hp[1])&(cr[:,1]>hp[1]-.2)][:,1].min();lf=(y-(cr+.012+x*.86))*.76;lb=(y-(cr-.012+x*.42))*.92;f2=sst(hp[2]-.05,hp[2]+.03,z);leg=lb*(1-f2)+lf*f2;brief=mi(leg,wj-.035-y);A=mx(A,brief)
-    side=sst(.0,1,fr);Fb=sx_(mi(yn-y,(xo-x)*.75),stp);Bb=mx(yb-.078+.05*sst(.05,.13,x)-y,mi(.0135-np.abs(x-xb)*.86,y-(yb-.123)));Bb=mx(Bb,np.where(x<.03,-1,-1));B=mi(leg,Bb*(1-fr)+Fb*fr);R=np.where(x>.27,-1,R);up=(y>hj['neck01'][1]+.03)|(x>.30);return R,np.where(up,-1,A),np.where(up,-1,B)
+    top=wj+.006;bot=kn+.225;R=mi(top-.010-y,y-(bot+.010));br=hj['breast.L'];tl=H.tail['breast.L'];a=np.array((br[0],tl[1]));zs=sh[2]-.005;fr=sst(zs-.045,zs+.045,z);yb=a[1]-.094
+    yn=a[1]+.020+.078*sst(.0,.105,x);xo=.128+mx(0,a[1]+.092-y)*.85;cup=mi(mi(yn-y,y-yb),(xo-x)*.75);xs=ls(.096,.080,(y-a[1]-.08)/.10);stp=mi(.0088-np.abs(x-xs),y-(a[1]+.05));sx_=lambda p,q,k=.034:mx(p,q)+mx(k-np.abs(p-q),0)**2/(4*k);F_=sx_(cup,stp)
+    ys=sh[1]+.03;xb=ls(.018,.080,(y-yb-.04)/(ys-yb-.04));Bk=mx(mi(y-yb,yb+.042-y),mi(.0095-np.abs(x-xb)*.86,y-(yb+.02)));A=Bk*(1-fr)+F_*fr
+    cr=H.V[H.used];cr=cr[(np.abs(cr[:,0])<.006)&(cr[:,1]<hp[1])&(cr[:,1]>hp[1]-.2)][:,1].min();lf=(y-(cr+.012+x*1.10))*.67;lb=(y-(cr-.012+x*.50))*.89;f2=sst(hp[2]-.05,hp[2]+.03,z);leg=lb*(1-f2)+lf*f2;brief=mi(leg,wj-.035-y);A=mx(A,brief)
+    side=sst(.0,1,fr);Fb=sx_(mi(yn-y,(xo-x)*.75),stp);Bb=mx(yb-.078+.05*sst(.05,.13,x)-y,mi(.0095-np.abs(x-xb)*.86,y-(yb-.123)));Bb=mx(Bb,np.where(x<.03,-1,-1));B=mi(leg,Bb*(1-fr)+Fb*fr);R=np.where(x>.27,-1,R);ov=mi(.0088-np.abs(x-.080),y-(sh[1]+.004));A=mx(A,ov);B=mx(B,ov);up=((y>hj['neck01'][1]+.03)&(x<.058))|(y>hj['neck01'][1]+.085)|(x>.30);return R,np.where(up,-1,A),np.where(up,-1,B)
 def skinmap(sex,H,P,N,U,cv,m):
     n=len(P);hj=H.head;x=np.abs(P[:,0]);y=P[:,1];z=P[:,2];rng_=np.random.default_rng(3);o=np.ones((n,3));Q=np.stack([x,y,z],1)
     red=np.zeros(n);ball=lambda c,r:np.exp(-np.sum((Q-c)**2,1)/(r*r))
     a=noise3(P*28,1)*.5+noise3(P*70,2)*.3+noise3(P*190,3)*.2;b=noise3(P*17,5)*.6+noise3(P*46,6)*.4;c=noise3(P*420,7)*.6+noise3(P*900,8)*.4
-    o*=(1+(a-.5)*.20)[:,None]*(1+(c-.5)*.10)[:,None];o*=1+(b-.5)[:,None]*np.array((.05,-.16,-.20))
+    fe=sex=='female';o*=(1+(a-.5)*(.03 if fe else .20))[:,None]*(1+(c-.5)*(.05 if fe else .10))[:,None];o*=1+(b-.5)[:,None]*np.array((.05,-.16,-.20))*(.10 if fe else 1)
     for j,r,w in(('lowerleg01.L',.055,.55),('lowerarm01.L',.040,.60)):red+=w*ball(hj[j]+np.array((0,0,.045 if 'leg' in j else -.03)),r)
     for f in(2,3,4,5):red+=.55*ball(hj[f'finger{f}-1.L'],.014)+.40*ball(hj[f'finger{f}-2.L'],.011)
     red+=.35*ball(hj['toe2-1.L'] if 'toe2-1.L' in hj else hj['foot.L'],.05)+.55*ball(np.array((.040,m.e[1]-.038,m.e[2]+.0)),.026);nz=P[:,2]>m.e[2]+.022;red+=.6*np.exp(-((x/.018)**2+((y-m.e[1]+.040)/.020)**2))*nz;red+=.7*ball(m.ear,.030)*(x>m.ear[0]-.022);red+=.30*sst(hj['upperarm01.L'][1]-.02,hj['upperarm01.L'][1]+.06,y)*(y<hj['neck02'][1]+.03)*(x<.24)
-    red=np.clip(red,0,1);o*=1-red[:,None]*np.array((.0,.17,.20))
+    red=np.clip(red,0,1)*(.45 if fe else 1);o*=1-red[:,None]*np.array((.0,.17,.20))
     # pliegues y relieve
     o*=(1+np.clip(cv*60,-.32,.10))[:,None]*np.where(cv<0,1,1)[:,None];o*=1-np.clip(-cv*45,0,.3)[:,None]*np.array((0,.18,.22))
     # palmas y plantas más claras
     han=grp(H,'wrist','finger','metacarpal')
     # labios (en UV)
-    du=(U[:,0]-.9093)/(.0105 if sex=='male' else .0118);dv=(U[:,1]-.4836)/(.0235 if sex=='male' else .0245);d=np.hypot(du,dv);lip=sst(1.10,.82,d+(c-.5)*.12);lc=np.array((.86,.56,.53)) if sex=='male' else np.array((.98,.36,.40));o=o*(1-lip[:,None])+lip[:,None]*lc*(1+(a-.5)[:,None]*.25)
+    du=(U[:,0]-.9093)/(.0105 if sex=='male' else .0118);dv=(U[:,1]-.4836)/(.0235 if sex=='male' else .0245);d=np.hypot(du,dv);lip=sst(1.10,.82,d+(c-.5)*.12);lc=np.array((.86,.56,.53)) if sex=='male' else np.array((.84,.17,.33));o=o*(1-lip[:,None])+lip[:,None]*lc*(1+(a-.5)[:,None]*.25)
     # párpados algo oscuros
-    for s in(1,-1):q=np.hypot((U[:,0]-.8393)/.020,(U[:,1]-(.4836-s*.0335))/.024);o*=1-.22*np.exp(-q*q*1.2)[:,None]*np.array((.7,1,.95))
+    for s in(1,-1):q=np.hypot((U[:,0]-.8393)/.020,(U[:,1]-(.4836-s*.0335))/.024);o*=1-(.50 if fe else .22)*np.exp(-q*q*1.2)[:,None]*np.array((.7,1,.95))
     if sex=='male':
         for u in(.3257,.4364):q=np.hypot(U[:,0]-u,U[:,1]-.6979)/.0085;w=sst(1.15,.75,q+(a-.5)*.3);o=o*(1-w[:,None])+w[:,None]*o*np.array((.74,.50,.47))
     # lunares y pecas
-    c_=P[rng_.integers(0,n,130)];tr=cKDTree(P);
+    c_=P[rng_.integers(0,n,14 if fe else 130)];tr=cKDTree(P);
     for k,p in enumerate(c_):
         r=rng_.uniform(.0007,.0017);i=tr.query_ball_point(p,r*1.8)
         if i:q=np.linalg.norm(P[i]-p,axis=1)/r;w=sst(1.4,.6,q)*rng_.uniform(.35,.8);o[i]*=1-w[:,None]*np.array((.45,.62,.68))
-    fz=noise3(P*330,11);fk=(sst(.72,.84,fz)*(np.exp(-((y-m.e[1]+.028)/.03)**2)*(P[:,2]>m.e[2]-.01)*.8+sst(hj['upperarm01.L'][1]-.06,hj['upperarm01.L'][1]+.03,y)*(y<hj['neck01'][1]+.02)*.6));o*=1-fk[:,None]*np.array((.14,.26,.30))
+    fz=noise3(P*330,11);fk=(sst(.72,.84,fz)*(np.exp(-((y-m.e[1]+.028)/.03)**2)*(P[:,2]>m.e[2]-.01)*.8+sst(hj['upperarm01.L'][1]-.06,hj['upperarm01.L'][1]+.03,y)*(y<hj['neck01'][1]+.02)*.6));o*=1-fk[:,None]*np.array((.14,.26,.30))*(.12 if fe else 1)
     # uñas
     for f in range(1,6):
         t0=hj[f'finger{f}-3.L'];t1_=H.tail[f'finger{f}-3.L'];ax=norm(t1_-t0);l=np.linalg.norm(t1_-t0);r=Q-t0;t=r@ax;pr=r-t[:,None]*ax;up=np.array((0,1.,0)) if f>1 else np.array((0,.6,.8));k=pr@up;sd=np.linalg.norm(pr-k[:,None]*up,axis=1);w=(t>l*.42)*(t<l*1.02)*(k>.0025)*sst(.0062,.0045,sd);o=o*(1-w[:,None]*.6)+w[:,None]*.6*np.array((1.12,.92,.90))
@@ -75,7 +75,7 @@ def skinmap(sex,H,P,N,U,cv,m):
     s=scalp(P,m,sex);h=np.maximum(h,sst(-.005,.010,s+(noise3(P*260,31)-.5)*.014)*.93*hd_*(~((U[:,0]<.157)&(U[:,1]>.5))))
     if sex=='male':
         jaw=sst(e[1]-.050,e[1]-.075,y+.35*np.clip(.055-x,0,.055))*sst(e[1]-.175,e[1]-.128,y);ck=np.maximum(jaw,sst(m.ear[2]+.0,m.ear[2]+.018,z)*sst(m.ear[2]+.040,m.ear[2]+.022,z)*(y<e[1]-.0)*(y>e[1]-.10));mu=np.exp(-((y-(e[1]-.062))/.007)**2)*(x<.034)*(z>e[2]);st=np.clip(ck*(z>m.ear[2]-.002)+mu,0,1)*(1-lip)*(.45+.55*sst(.40,.62,noise3(P*1500,41)));h=np.maximum(h,st*.34)
-    return o,h
+    return o,h,lip*(1. if fe else 0.)
 def build(sex):
     H,P0=human2(sex);ride(H,**P0);Rf,Xf=H.at(1);W=H.W;BM=bonemap(H);hj=H.head;m=measure(H);arm,hand,leg,foot,hd,tor=masks(H);Fc=H.V[H.F].mean(1);fm=lambda a:a[H.F].mean(1);print(sex,'ojo',m.e,'coronilla',m.top,'nuca',m.back,'oreja',m.ear,m.eart,'esc',m.s,'pecho',hj['breast.L'],H.tail['breast.L'],'hombro',hj['upperarm01.L'])
     P_=[]
@@ -85,7 +85,7 @@ def build(sex):
         if name=='shirt' and sex=='female':continue
         z=np.load(f'b_{sex}_{name}.npz');n1,n0=int(z['n1']),int(z['n0']);Wb=(z['W']/np.maximum(z['W'].sum(1,keepdims=True),1e-9))@BM;V=z['V'];A=z['V0'];P_.append(dict(part=part,lv=[dict(F=z['F0'],FT=z['FT0'],T=z['T0'],V=V[:n0],A=A[:n0],W=Wb[:n0]),dict(F=z['F1'],FT=z['FT1'],T=z['T1'],V=V[:n1],A=A[:n1],W=Wb[:n1]),dict(F=z['F'],FT=z['FT'],T=z['T'],V=V,A=A,W=Wb)]))
     if sex=='female':
-        R,A,B=fields(sex,H,Fc,None);sel=main_(H,(np.maximum(A,B)>-.035)&(fm(hand)<.1)&(fm(arm)<.75)&(fm(hd)<.4));L=levels(H,sel);F,Tg,T,Su=L[2];V=Su@H.V;Wv=np.asarray(Su@W);E=np.sort(np.stack([F,np.roll(F,-1,1)],-1).reshape(-1,2),1);ue,ct=np.unique(E,axis=0,return_counts=True);bd=np.zeros(len(V),bool);bd[ue[ct==1].ravel()]=1
+        R,A,B=fields(sex,H,Fc,None);sel=main_(H,(np.maximum(A,B)>-.035)&(fm(hand)<.1)&(fm(arm)<.75)&(fm(hd)<.80));L=levels(H,sel);F,Tg,T,Su=L[2];V=Su@H.V;Wv=np.asarray(Su@W);E=np.sort(np.stack([F,np.roll(F,-1,1)],-1).reshape(-1,2),1);ue,ct=np.unique(E,axis=0,return_counts=True);bd=np.zeros(len(V),bool);bd[ue[ct==1].ravel()]=1
         sm=smooth(V,F,90,.5,bd*1.);N=normals(sm,F);N=norm(smooth(N,F,10,.5));d=np.sum((V-sm)*N,1);pu=smooth(np.maximum(d,0)[:,None],F,30,.5)[:,0];O=sm+N*(np.maximum(pu,d)+.0030)[:,None];O=smooth(O,F,3,.4);tp_=np.exp(-(((np.abs(V[:,0])-H.tail['breast.L'][0]+.003)**2+(V[:,1]-H.tail['breast.L'][1]+.006)**2)/.034**2)**2)*(V[:,2]>.10);O=O*(1-tp_[:,None])+smooth(O,F,60,.5)*tp_[:,None]+N*(tp_*.0035)[:,None];O=smooth(O,F,4,.5);d2=np.sum((O-V)*N,1);O=O+N*(np.maximum(.0022-d2,0)*(1-tp_))[:,None];piece(2,L,H.skin(O,Wv,Rf,Xf),V)
     # ojos
     g=None;EF={};VT=[]
@@ -98,8 +98,8 @@ def build(sex):
     # ---- texturas ----
     N1,N2=2048,1024;fl_=lambda T:np.stack([T[:,0],1-T[:,1]],1);col=np.ones((N1,N1,3),np.float32);cc=np.zeros((N1,N1),np.uint8);gm=np.zeros((N1,N1,3),np.float32);nr=np.zeros((3,N2,N2,3),np.float32);nr[...,:2]=.5;nr[...,2]=1
     l2=P_[0]['lv'][2];t2=tri(l2['F']);U=fl_(l2['T'])[tri(l2['FT'])].astype(np.float64);As=l2['A'];Nb=normals(As,l2['F']);cv=np.sum((smooth(As,l2['F'],10,.5)-As)*Nb,1)*-1;cv=smooth(cv[:,None],l2['F'],2,.5)[:,0]
-    at=np.concatenate([As,cv[:,None],Nb],1)[t2].astype(np.float64);o=np.zeros((N1,N1,7));raster(U,at,N1,o,cc);k=cc>0;yy,xx=np.nonzero(k);uvp=np.stack([(xx+.5)/N1,1-(yy+.5)/N1],1);Pm=o[k][:,:3];s_,h_=skinmap(sex,H,Pm,o[k][:,4:],uvp,o[k][:,3],m);col[k]=s_
-    R,A,B=fields(sex,H,Pm,None);hdI=(uvp[:,0]>.638)&(uvp[:,1]>.145);f=np.stack([R,A,B],1);f=np.clip(f/.10+.5,0,1);f[hdI]=np.stack([h_[hdI]]+[np.zeros(hdI.sum())]*2,1);f[(uvp[:,0]<.157)&(uvp[:,1]>.5)&(uvp[:,1]<.65)&(Pm[:,1]>m.e[1]-.12)]=0;gm[k]=f;ins=(uvp[:,0]>.75)&(uvp[:,0]<.94)&(uvp[:,1]<.145);q=col[k];q[ins]=np.array((.30,.09,.09));col[k]=q
+    at=np.concatenate([As,cv[:,None],Nb],1)[t2].astype(np.float64);o=np.zeros((N1,N1,7));raster(U,at,N1,o,cc);k=cc>0;yy,xx=np.nonzero(k);uvp=np.stack([(xx+.5)/N1,1-(yy+.5)/N1],1);Pm=o[k][:,:3];s_,h_,lp_=skinmap(sex,H,Pm,o[k][:,4:],uvp,o[k][:,3],m);col[k]=s_
+    R,A,B=fields(sex,H,Pm,None);hdI=(uvp[:,0]>.638)&(uvp[:,1]>.145);f=np.stack([R,A,B],1);f=np.clip(f/.10+.5,0,1);f[hdI]=np.stack([h_[hdI],lp_[hdI],np.zeros(hdI.sum())],1);f[(uvp[:,0]<.157)&(uvp[:,1]>.5)&(uvp[:,1]<.65)&(Pm[:,1]>m.e[1]-.12)]=0;gm[k]=f;ins=(uvp[:,0]>.75)&(uvp[:,0]<.94)&(uvp[:,1]<.145);q=col[k];q[ins]=np.array((.30,.09,.09));col[k]=q
     col=fill(col,cc);gm=fill(gm,cc);rel=np.sqrt(np.clip(col/2,0,1));Image.fromarray((rel*255+.5).astype(np.uint8)).save(G_+f'kit_{sex[0]}_c.webp',quality=90,method=6);Image.fromarray((np.clip(gm,0,1)*255+.5).astype(np.uint8)).save(G_+f'kit_{sex[0]}_g.webp',quality=94,method=6)
     for p in P_:
         if p['part']==2 and sex=='female':continue
@@ -116,7 +116,7 @@ def build(sex):
         for p in P_:
             l=p['lv'][lv];F,FT=l['F'],l['FT'];V=l['V'];N=normals(p['lv'][2]['V'],p['lv'][2]['F'])[:len(V)];R,A,B=fields(sex,H,l['A'],None)
             if p['part']==0: # nunca hay cuerpo debajo del bañador
-                yb_=hj['lowerleg01.L'][1]+(.085+.17 if sex=='male' else .185+.10);cov=(R>.022)&(l['A'][:,1]>yb_);cov=cov if sex=='male' else np.minimum(A,B)>.012
+                yb_=hj['lowerleg01.L'][1]+(.085+.17 if sex=='male' else .225+.08);cov=(R>.022)&(l['A'][:,1]>yb_);cov=cov if sex=='male' else np.minimum(A,B)>.012
                 FF=F[~cov[F].all(1)];FT=FT[~cov[F].all(1)];F=FF
             elif p['part']==1:k_=(R[F]>-.004).any(1);F,FT=F[k_],FT[k_]
             else:k_=(np.maximum(A,B)[F]>-.004).any(1);F,FT=F[k_],FT[k_]
@@ -167,35 +167,35 @@ def accessories(sex,H,m,pose,l2A):
         def cortina(n,k,w0):
             O=[]
             for sd in(1,-1):
-                g=rg.random(n)<.62;xr=np.where(g,rg.uniform(.004,.040,n),rg.uniform(.046,.062,n));p=[]
-                fr=ok&(V[:,2]>m.hc[2])&(s<.022)
-                T_=cKDTree(V[fr][:,:1]*sd);R0=V[fr];_,j=T_.query(xr[:,None],k=10);p=R0[j[np.arange(n),rg.integers(0,10,n)]]+rg.normal(0,.0015,(n,3));_,j=tr.query(p);nn=Nh[j]
+                g=rg.random(n)<.66;xr=np.where(g,rg.uniform(.0015,.040,n),rg.uniform(.044,.064,n));p=[]
+                fr=ok&(V[:,2]>m.hc[2]-.01)&(s>.004)&(s<.095)
+                T_=cKDTree(V[fr][:,:1]*sd);R0=V[fr];_,j=T_.query(xr[:,None],k=60);p=R0[j[np.arange(n),rg.integers(0,60,n)]]+rg.normal(0,.0015,(n,3));_,j=tr.query(p);nn=Nh[j]
                 u=rg.random(n);ex=m.ear[0];ez=m.ear[2];ey=m.e[1];lar=np.where(g,rg.uniform(.055,.105,n),rg.uniform(.10,.185,n))
                 P1=p+nn*(.020+.010*u)[:,None]+np.stack([sd*(.012+.014*u),.010+.006*u,.004*u],1)
                 P2=np.stack([sd*(ex+.006+.012*u),np.full(n,ey+.022)+.012*u,ez+.052-.016*u],1)
                 P3=np.stack([sd*(ex-.004+.016*rg.random(n)+.02*(lar-.05)),ey-lar,ez+.040-.030*u+.02*rg.random(n)],1)
                 C=[];ph=rg.uniform(0,6.28,n)
                 for i in range(k):
-                    t=i/(k-1);q=(1-t)**3*p+3*(1-t)**2*t*P1+3*(1-t)*t*t*P2+t**3*P3;q=q+np.stack([np.sin(t*5+ph*.3)*.006*t,0*t*ph,np.cos(t*6+ph*.35)*.006*t],1);dd,jj=tr.query(q);h_=np.sum((q-Vh[jj])*Nh[jj],1);q=q+Nh[jj]*(np.maximum(.0035+.004*min(1,t*3)-h_,0)*(dd<.05))[:,None] if t>0 else q;C.append(q)
+                    t=i/(k-1);q=(1-t)**3*p+3*(1-t)**2*t*P1+3*(1-t)*t*t*P2+t**3*P3;q=q+np.stack([np.sin(t*7+ph*.3)*.009*t,0*t*ph,np.cos(t*8+ph*.35)*.009*t],1);dd,jj=tr.query(q);h_=np.sum((q-Vh[jj])*Nh[jj],1);q=q+Nh[jj]*(np.maximum(.0035+.004*min(1,t*3)-h_,0)*(dd<.05))[:,None] if t>0 else q;C.append(q)
                 C=np.stack(C,1);Ns=norm((C-m.hc)*np.array((1,.25,1)));O.append(ribbons(C,Ns,w0,w0*.35,rg.random(n),rg.normal(0,.35,n),np.full((n,k),.80)+.2*rg.random((n,1))))
-            o={kk:np.concatenate([a[kk] for a in O]) for kk in 'PNGURA'};o['F']=np.concatenate([O[0]['F'],O[1]['F']+len(O[0]['P'])]);return o
-        for nm_,n_,k_,w_ in(('hi',300,12,.0046),('lo',80,7,.0095)):
+            o={kk:np.concatenate([a[kk] for a in O]) for kk in 'PNGURA'};o['F']=np.concatenate([O[0]['F'],O[1]['F']+len(O[0]['P'])]);o['U'][:,1]=.42+.58*o['U'][:,1];return o
+        for nm_,n_,k_,w_ in(('hi',430,12,.0048),('lo',110,7,.0098)):
             f=cortina(n_,k_,w_);h={k:X[f'hair_{nm_}_{k}'] for k in'PNGURAF'};f['P']=pose(f['P']);f['N']=f['N']@ROT.T;f['G']=f['G']@ROT.T;f['F']=f['F']+len(h['P'])
             for k in h:X[f'hair_{nm_}_{k}']=np.concatenate([h[k],f[k]])
         f=fly(150);h={k:X[f'hair_hi_{k}'] for k in'PNGURAF'};f['P']=pose(f['P']);f['N']=f['N']@ROT.T;f['G']=f['G']@ROT.T;f['F']=f['F']+len(h['P'])
         for k in h:X[f'hair_hi_{k}']=np.concatenate([h[k],f[k]])
         # coleta: cuelga hacia -Y desde el origen; el juego la orienta y la dobla
         def tail(n,k,w0):
-            a=rg.uniform(0,2*np.pi,n);r=np.sqrt(rg.random(n));L_=rg.uniform(.34,.54,n)*(1-.13*r);t=np.linspace(0,1,k)[None];wv=rg.uniform(0,6.28,n)[:,None];cw=noise3(np.stack([np.cos(a)*2,np.sin(a)*2,r*2],1),4)[:,None];env=.011+.036*sst(0,.30,t)*(1-.45*sst(.50,1,t));y=-L_[:,None]*t;x=np.cos(a)[:,None]*r[:,None]*env*1.15+.010*np.sin(t*7+cw*9)*t+.004*np.sin(t*19+wv)*t;z=np.sin(a)[:,None]*r[:,None]*env*.85+.014*np.sin(t*5.5+cw*7+1)*t+.004*np.cos(t*17+wv)*t
+            a=rg.uniform(0,2*np.pi,n);r=np.sqrt(rg.random(n));L_=rg.uniform(.34,.54,n)*(1-.13*r);t=np.linspace(0,1,k)[None];wv=rg.uniform(0,6.28,n)[:,None];cw=noise3(np.stack([np.cos(a)*2,np.sin(a)*2,r*2],1),4)[:,None];env=.012+.043*sst(0,.30,t)*(1-.45*sst(.50,1,t));y=-L_[:,None]*t;x=np.cos(a)[:,None]*r[:,None]*env*1.15+.017*np.sin(t*11+cw*5)*t+.004*np.sin(t*19+wv)*t;z=np.sin(a)[:,None]*r[:,None]*env*.85+.018*np.sin(t*10+cw*4+1)*t+.004*np.cos(t*17+wv)*t
             C=np.stack([x,y,z],2);Ns=norm(np.stack([x,np.zeros_like(x)+.0,z],2)+rg.normal(0,.004,(n,1,3)));return ribbons(C,Ns,w0,w0*.40,rg.random(n),rg.normal(0,.5,n),np.repeat(np.clip(.38+.62*r,0,1)[:,None],k,1))
-        put('tail_hi',tail(1300,15,.0070),False);put('tail_lo',tail(280,9,.0150),False);X['tie']=pose(tie)
+        put('tail_hi',tail(1300,15,.0070),False);put('tail_lo',tail(280,9,.0150),False);X['tie']=pose(tie);X['ear_']=pose(np.array((m.ear[0]-.006,m.e[1]-.036,m.ear[2]+.004)))
     # ---------- gafas de sol ----------
     from skimage import measure as MC
-    face=V[(V[:,2]>m.e[2]-.02)&(np.abs(V[:,0])<.09)&(np.abs(V[:,1]-m.e[1])<.035)];br=face[(np.abs(face[:,0])<.004)&(np.abs(face[:,1]-m.e[1]-.004)<.006)][:,2].max();cy=m.e[1]-.001;hw,hh=(.0285,.0215) if sex=='male' else (.0300,.0245);cx=.0345;K=2.3;z0=br+.0035
+    face=V[(V[:,2]>m.e[2]-.02)&(np.abs(V[:,0])<.09)&(np.abs(V[:,1]-m.e[1])<.035)];br=face[(np.abs(face[:,0])<.004)&(np.abs(face[:,1]-m.e[1]-.004)<.006)][:,2].max();cy=m.e[1]-.001;ct_=.0025 if sex=='male' else -.0050;gr_=.0024 if sex=='male' else .0017;hw,hh=(.0285,.0215) if sex=='male' else (.0278,.0180);cx=.0345;K=2.3;z0=br+.0035
     q=face[(np.abs(np.abs(face[:,0])-cx)<hw)&(np.abs(face[:,1]-cy)<hh)];need=(q[:,2]+K*q[:,0]**2+.0035).max();z0=max(z0,need);print('gafas',br,z0,need)
     pw=3.2 if sex=='male' else 2.5
-    def sd2(x,y,s=1.):u=np.abs((x-cx)/hw)**pw+np.abs((y-cy+(.0025 if sex=='male' else -.0015)*(x-cx)/hw)/hh)**pw;return (u**(1/pw)-1)*hh
-    res=.00115;xs=np.arange(-.010,.088,res);ys=np.arange(cy-.040,cy+.036,res);zs=np.arange(m.zc-.045,z0+.008,res);Xg,Yg,Zg=np.meshgrid(xs,ys,zs,indexing='ij');ax=np.abs(Xg);zf=z0-K*ax*ax;d2=sd2(ax,Yg);fr=np.maximum(np.abs(d2-.0012)-.0024,np.abs(Zg-zf)-.0021)
+    def sd2(x,y,s=1.):u=np.abs((x-cx)/hw)**pw+np.abs((y-cy+ct_*(x-cx)/hw)/hh)**pw;return (u**(1/pw)-1)*hh
+    res=.00115;xs=np.arange(-.010,.088,res);ys=np.arange(cy-.040,cy+.036,res);zs=np.arange(m.zc-.045,z0+.008,res);Xg,Yg,Zg=np.meshgrid(xs,ys,zs,indexing='ij');ax=np.abs(Xg);zf=z0-K*ax*ax;d2=sd2(ax,Yg);fr=np.maximum(np.abs(d2-.0012)-gr_,np.abs(Zg-zf)-.0021)
     def cap(p,q,r,ky=1.):p,q=np.array(p),np.array(q);b=q-p;h=np.clip(((ax-p[0])*b[0]+(Yg-p[1])*b[1]+(Zg-p[2])*b[2])/(b@b),0,1);return np.sqrt((ax-p[0]-h*b[0])**2+((Yg-p[1]-h*b[1])/ky)**2+(Zg-p[2]-h*b[2])**2)-r
     xe=cx+hw+.0035;ze=z0-K*xe*xe;bx=cx-hw;ex_=m.ear[0]-.010;et=m.eart-.004;fr=np.minimum(fr,cap((0,cy+.0065,z0+.0008),(bx+.002,cy+.0085,z0-K*bx*bx),.0021));fr=np.minimum(fr,cap((xe-.003,cy+.0105,ze+.002),(xe+.002,cy+.0105,ze-.006),.0019,1.9));tx=max(xe+.002,ex_);mid=(m.ear[2]+ze)/2
     side=V[(V[:,0]>.03)&(np.abs(V[:,1]-m.e[1]-.008)<.012)&(V[:,2]>m.ear[2]+.012)];sx_=lambda zz:side[np.abs(side[:,2]-zz)<.012][:,0].max()+.0022 if (np.abs(side[:,2]-zz)<.012).any() else tx
@@ -208,7 +208,7 @@ def accessories(sex,H,m,pose,l2A):
         o=len(LP);c0=[cx,cy];LP.append((s_*cx,cy,z0-K*cx*cx))
         for i in range(1,nu+1):
             for j in range(nvv*2):
-                an=j/(nvv*2)*2*math.pi;c,s1=math.cos(an),math.sin(an);rr=1/((abs(c)**pw+abs(s1)**pw)**(1/pw));xx=cx+hw*c*rr*i/nu;yy=cy+hh*s1*rr*i/nu-(.0025 if sex=='male' else -.0015)*(xx-cx)/hw;LP.append((s_*xx,yy,z0-K*xx*xx))
+                an=j/(nvv*2)*2*math.pi;c,s1=math.cos(an),math.sin(an);rr=1/((abs(c)**pw+abs(s1)**pw)**(1/pw));xx=cx+hw*c*rr*i/nu;yy=cy+hh*s1*rr*i/nu-ct_*(xx-cx)/hw;LP.append((s_*xx,yy,z0-K*xx*xx))
         g_=nvv*2
         for j in range(g_):
             t=(o,o+1+j,o+1+(j+1)%g_);LF.append(t if s_>0 else t[::-1])

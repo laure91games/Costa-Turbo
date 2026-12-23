@@ -18,7 +18,7 @@ async def run(shots,w=1280,h=720,q=QL,cond=None):
             elif 'supabase.co/rest/v1/rpc/' in u:
                 import json;b=json.loads(r.request.post_data or '{}');print('RPC',u.split('/')[-1],json.dumps(b)[:330]);H={'access-control-allow-origin':'*','access-control-allow-headers':'*'}
                 if r.request.method=='OPTIONS':return await r.fulfill(status=204,headers=H)
-                if u.endswith('ct_enviar'):o={'error':'ocupado'} if b['p_apodo']=='Paco' else {'ok':True,'apodo':b['p_apodo']}
+                if u.endswith('ct_tiempo'):o={'error':'ocupado'} if b['p_apodo']=='Paco' else {'ok':True,'apodo':b['p_apodo']}
                 else:
                     o=[dict(puesto=i+1,apodo=a,meta=m,sobra=v,tiempo=150+i,puertas=q,yo=False,total=31) for i,(a,m,v,q) in enumerate([('Marejada',True,81.4,46),('El Lobo de Mar',True,77.2,45),('Nerja27',True,70.9,46),('WWWWWWWWWWWWWWWW',True,64.3,44)])]+[dict(puesto=17,apodo='Laura',meta=True,sobra=48.1,tiempo=160,puertas=44,yo=True,total=31)]
                     if b['p_hoy']:o=[]

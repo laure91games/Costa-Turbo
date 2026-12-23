@@ -10,6 +10,7 @@ nrm=lambda a:a/np.maximum(np.linalg.norm(a,axis=1,keepdims=True),1e-9)
 for sx in('male','female'):
     z=Z[sx]=dict(np.load(f'beach_{sx}.npz'));J=json.load(open(f'beach_{sx}.json'));JS[sx[0]]=J
     if 'tie' in z:J['tie']=np.round(z['tie'],4).tolist()
+    if 'ear_' in z:J['ear']=np.round(z['ear_'],4).tolist()
     if 'cap_line' in z:J['cap']=np.round(z['cap_line'],4).tolist()
     for l in('hi','lo'):
         P,F,T=z[f'{l}_P'],z[f'{l}_F'],z[f'{l}_T'];tp=T[F[:,0]]==2

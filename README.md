@@ -4,8 +4,8 @@ Juego de carreras de motos de agua en 3D para PC. Se juega en el navegador, sin 
 
 **Jugar:** <https://laure91games.github.io/Costa-Turbo/>
 
-- **Contrarreloj:** pasa entre las boyas y caza segundos antes de que el reloj llegue a cero
-- **Clasificación en línea**, de hoy y de siempre, para cada estado de la mar
+- **Dos pruebas contrarreloj de una vuelta**, Las calas y Los islotes: pasa entre las boyas y caza segundos antes de que el reloj llegue a cero
+- **Clasificación en línea** de cada prueba, de hoy y de siempre, para cada estado de la mar
 - Carrera de dos vueltas contra cinco rivales, o paseo libre
 - Mañana, atardecer o temporal con lluvia
 - Olas con física, rampas, trucos, turbo, choques con daños y caídas al agua
@@ -17,7 +17,14 @@ Juego de carreras de motos de agua en 3D para PC. Se juega en el navegador, sin 
 
 ## Cómo funciona el contrarreloj
 
-Sales con 35 segundos (47 con temporal) y tienes que completar dos vueltas. Tu marca son los segundos que te sobran al cruzar la meta.
+Cada prueba es una vuelta con 23 puertas. Tu marca son los segundos que te sobran al cruzar la meta.
+
+| Prueba | Largo | Tiempo de salida | Oro | Plata |
+| --- | --- | --- | --- | --- |
+| 1. Las calas | 2,4 km | 30 s | 35 s | 18 s |
+| 2. Los islotes | 2,0 km | 20 s | 40 s | 20 s |
+
+Con temporal sales con 8 segundos más. El bronce es por llegar.
 
 | Qué | Tiempo |
 | --- | --- |
@@ -26,8 +33,6 @@ Sales con 35 segundos (47 con temporal) y tienes que completar dos vueltas. Tu m
 | Cronómetro dorado | +5 s |
 | Cinco puertas seguidas | +3 s |
 | Saltarse una puerta | −3 s |
-
-Medalla de oro con 45 segundos sobrantes, plata con 22 y bronce por llegar.
 
 ## Probarlo en tu ordenador
 
@@ -57,7 +62,7 @@ Después abre <http://localhost:8000> en Chrome o Edge, con la aceleración grá
 
 ## Publicación
 
-La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio que se sube a esa rama se publica solo. No hay paso de compilación.
+La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio que se sube a esa rama se publica solo. No hay paso de compilación, pero antes de subir cambios en `src` hay que ejecutar `python tools/versiones.py` para que los navegadores no mezclen archivos viejos y nuevos.
 
 ## Qué hay en cada carpeta
 
@@ -79,7 +84,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `tools/mundo` | Generadores del terreno, las rocas y las plantas |
 | `tools/pruebas` | Pruebas de física y capturas |
 
-La clasificación se guarda en Supabase. La clave que aparece en `src/ranking.js` es pública y solo permite dos cosas: leer la lista y enviar una marca, que la base de datos comprueba antes de aceptar. Si cambias los segundos o el número de puertas en `src/crono.js`, hay que cambiarlos también en la función `ct_enviar` de la base de datos.
+La clasificación se guarda en Supabase. La clave que aparece en `src/ranking.js` es pública y solo permite dos cosas: leer la lista y enviar una marca, que la base de datos comprueba antes de aceptar. Si cambias los segundos o el número de puertas en `src/crono.js`, hay que cambiarlos también en la función `ct_tiempo` de la base de datos.
 
 Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del equipo donde se crearon y necesitan los originales de Poly Haven y MakeHuman, que no están en el repositorio.
 
