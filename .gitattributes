@@ -1,6 +1,6 @@
 * text=auto eol=lf
 *.webp binary
 *.woff2 binary
-site/src/model.js -diff linguist-generated=true
-site/data/terrain.json -diff linguist-generated=true
-site/lib/** linguist-vendored
+src/model.js -diff linguist-generated=true
+data/terrain.json -diff linguist-generated=true
+lib/** linguist-vendored
