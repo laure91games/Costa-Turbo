@@ -8,14 +8,16 @@ export const ramps=[90,262,470].map(i=>{const k=i%course.N;return{i:k,x:course.x
 const rampY=t=>.12+2.15*t*t*(1.6-.6*t),rampS=t=>2.15*(3.2*t-1.8*t*t)/9;
 const KEEL=[[1.4,-.05],[.8,.26],[0,.34],[-1.35,.31]]; // puntos de apoyo de la quilla: distancia al centro y calado
 // boyas de las puertas: flotan, se apartan al golpearlas y vuelven a su sitio
-export const buoys=course.gates.flatMap((g,i)=>[1,-1].map(s=>{const x=g.x-g.tz*g.w*s,z=g.z+g.tx*g.w*s;return{i,s,x0:x,z0:z,x,z,vx:0,vz:0}}));
+export const buoys=[];
+export function setGates(L){buoys.length=0;L.forEach((g,i)=>{for(const s of[1,-1]){const x=g.x-g.tz*g.w*s,z=g.z+g.tx*g.w*s;buoys.push({i,s,x0:x,z0:z,x,z,vx:0,vz:0})}})}
+setGates(course.gates);
 // obstáculos fijos: patas del arco y veleros fondeados (los añade el juego)
 export const fixed=[];
 const v=new THREE.Vector3(),fw=new THREE.Vector3(),e=new THREE.Euler(0,0,0,'YXZ'),qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),qC=new THREE.Quaternion(),SEAT=new THREE.Vector3(0,1.12,-.12);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Craft{
- constructor(model,ai){this.m=model;this.ai=ai;this.p=new THREE.Vector3();this.v=new THREE.Vector3();this.q=new THREE.Quaternion();this.pd=PT.map(()=>0);this.ev=[];this.dm=[0,0,0,0];this.repair();this.reset(0,0,0)}
- reset(x,z,yaw){this.p.set(x,0,z);this.v.set(0,0,0);this.yaw=yaw;this.pitch=this.roll=this.vy=this.vp=this.vr=0;this.air=0;this.wet=1;this.spd=0;this.lat=0;this.thr=0;this.tr=null;this.stun=0;this.wy=0;this.land=0;this.pd.fill(0);this.stuck=0;this.dr=this.slip=this.draft=this.scr=0;this.down=null;this.safe=0;this.fallK=0;this.ev.length=0;[this.idx]=nearest(x,z);this.sx=x;this.sz=z}
+ constructor(model,ai){this.m=model;this.ai=ai;this.pl=ai?0:1;this.p=new THREE.Vector3();this.v=new THREE.Vector3();this.q=new THREE.Quaternion();this.pd=PT.map(()=>0);this.ev=[];this.dm=[0,0,0,0];this.repair();this.reset(0,0,0)}
+ reset(x,z,yaw){this.p.set(x,0,z);this.v.set(0,0,0);this.yaw=yaw;this.pitch=this.roll=this.vy=this.vp=this.vr=0;this.air=0;this.wet=1;this.spd=0;this.lat=0;this.thr=0;this.tr=null;this.stun=0;this.wy=0;this.land=0;this.pd.fill(0);this.stuck=0;this.eg=0;this.dr=this.slip=this.draft=this.scr=0;this.down=null;this.safe=0;this.fallK=0;this.ev.length=0;[this.idx]=nearest(x,z);this.sx=x;this.sz=z}
  repair(){this.dm.fill(0);this.kill=0;this.mf=0;this.m?.repair?.()}
  get dmg(){const d=this.dm;return clamp(Math.max(...d)*.6+(d[0]+d[1]+d[2]+d[3])*.2)}
  surf(W,x,z){let h=W.hull(x,z,Math.max(0,this.spd));return h}
@@ -44,7 +46,8 @@ export class Craft{
   // motor: pierde fuerza con la popa dañada y, si está muy tocado, da tirones
   let eng=this.kill>0?0:1-.24*D[1];if(D[1]>.55){this.mf-=h;if(this.mf<-.14)this.mf=.25+Math.random()*1.3*(1.4-D[1]);if(this.mf<0)eng*=.2}
   if(this.rT>0)this.rT-=h;this.onR=this.rT>0;
-  const thr=c.thr*eng*(this.stun>0?.4:1),st=clamp(c.steer+(D[3]-D[2])*.15*clamp(sp/10),-1,1),as=Math.abs(st);
+  const tc=c.thr*eng*(this.stun>0?.4:1);this.eg+=(tc-this.eg)*(1-Math.exp(-h*(tc>this.eg?3.4:4.6))); // el jugador nota cómo sube y baja de vueltas el motor
+  const pl=this.pl,thr=pl&&!this.down?Math.max(this.eg,c.boost?tc:0):tc,st=clamp(c.steer+(D[3]-D[2])*.15*clamp(sp/10),-1,1),as=Math.abs(st);
   // flotación en cinco puntos: muelle, amortiguación y planeo
   let fy=0,tp=0,tr=0,nw=0,front=0,back=0,imp=0;const plane=.06*sstep(6,16,sp);
   for(let i=0;i<5;i++){const l=PT[i];v.set(l[0],l[1],l[2]).applyQuaternion(this.q);const wy=this.surf(W,this.p.x+v.x,this.p.z+v.z),d=wy-(this.p.y+v.y)-plane;if(i===0)front=wy;if(i>2)back+=wy*.5;const dd=clamp((d-this.pd[i])/h,-9,14);this.pd[i]=d;
@@ -56,17 +59,17 @@ export class Craft{
   // derrape: freno + giro suelta la popa
   const wd=inW&&c.brk>.25&&as>.25&&u>9?1:0;this.dr+=(wd-this.dr)*(1-Math.exp(-h*(wd?7:2.6)));if(this.slip>0)this.slip=Math.max(0,this.slip-h/.75);
   if(inW){const hump=Math.exp(-(((sp-6)/4.5)**2)),trim=(.015+.10*hump)*thr+(c.boost?.04:0)-.07*c.brk*clamp(u/12);
-   this.vp-=trim*66*h;this.vr+=(st*(.40+.10*this.dr)*clamp(sp/9)*67-22*this.roll)*h;this.vp*=Math.exp(-h*4);this.vr*=Math.exp(-h*7)}
+   this.vp-=trim*66*h;this.vr+=(st*(.40+.10*this.dr)*clamp(sp/9)*(pl?.45+.55*thr:1)*67-22*this.roll)*h;this.vp*=Math.exp(-h*4);this.vr*=Math.exp(-h*7)}
   else{const tg=clamp(Math.atan2(-this.v.y,Math.max(6,sp))*.6,-.5,.42)+(c.lean||0)*.75;this.vp+=(tg-this.pitch)*3.6*h;this.vr+=(st*.34-this.roll)*10*h;this.vp*=Math.exp(-h*2.6);this.vr*=Math.exp(-h*2.6)}
   // empuje del chorro, freno, resistencia y pendiente de la ola
   const top=(c.top||33.5)*(1-.12*D[0])*(1+.075*this.draft),A0=c.boost?18:12.2,k=u/top;let ax=0;
   if(stern){ax+=thr*A0*(1-.25*clamp(sp/30));ax-=c.brk*(10.5-9.3*this.dr)*clamp(u/4,-.35,1)}
-  ax-=inW?A0*.75*(.22*k+.78*k*Math.abs(k))*(wf*.45+.62)+clamp((front-back)/2.4,-.5,.5)*G*.42+this.dr*.6:.012*u;
+  ax-=inW?A0*.75*(.22*k+.78*k*Math.abs(k))*(wf*.45+.62)+clamp((front-back)/2.4,-.5,.5)*G*.42+this.dr*.6+(pl?as*clamp(sp/22)*1.5:0):.012*u;
   if(this.down)ax-=u*1.6;this.v.x+=sy*ax*h;this.v.z+=cy*ax*h;
   // agarre lateral del canto
-  const lat=this.v.x*cy-this.v.z*sy,gr=inW?1-Math.exp(-h*(3.9-1.0*as)*(1-.58*this.dr)*(1-.85*this.slip)*(.35+.65*wf)):0;this.v.x-=cy*lat*gr;this.v.z+=sy*lat*gr;this.lat=lat;
+  const lat=this.v.x*cy-this.v.z*sy,gr=inW?1-Math.exp(-h*(pl?2.7+1.5*Math.min(1,Math.abs(this.roll)*2)-.8*as:3.9-1.0*as)*(1-.58*this.dr)*(1-.85*this.slip)*(.35+.65*wf)):0;this.v.x-=cy*lat*gr;this.v.z+=sy*lat*gr;this.lat=lat;
   if(inW)this.v.addScaledVector(fw.set(sy,0,cy),lat*lat/Math.max(6,Math.hypot(u,lat))*gr*.92);
-  const yr=inW?-st*1.28*clamp(sp/5)*(1-.40*clamp(sp/36))*(.62+.38*Math.max(c.thr,this.dr*.85))*(1+.6*this.dr):-st*.3;this.vy+=(yr-this.vy)*(1-Math.exp(-h*(inW?6*(1-.82*this.slip):.9)));
+  const yr=inW?-st*1.28*clamp(sp/5)*(1-.40*clamp(sp/36))*(pl?(.30+.78*Math.max(thr,this.dr*.9)):(.62+.38*Math.max(c.thr,this.dr*.85)))*(1+.6*this.dr):-st*.3;this.vy+=(yr-this.vy)*(1-Math.exp(-h*(inW?(pl?3.9:6)*(1-.82*this.slip):.9)));
   this.vy=clamp(this.vy,-5,5);this.yaw+=this.vy*h;this.pitch=clamp(this.pitch+this.vp*h,-1.05,.95);this.roll=clamp(this.roll+this.vr*h,-1.15,1.15);this.p.addScaledVector(this.v,h);this.ramp_(h);
   this.v.y=clamp(this.v.y,-15,8.2);this.spd=u;this.thr+=(thr-this.thr)*(1-Math.exp(-h*6));
   // aterrizaje: cuenta si el casco cae paralelo a la ola

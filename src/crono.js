@@ -1,0 +1,31 @@
+// Contrarreloj: puertas estrechas en eslalon, objetos que suman segundos y cuenta atrás. Solo lógica, sin dibujo
+import {course,rng,hAt,clamp} from './world.js';
+import {ramps} from './sim.js';
+export const CR={laps:2,t0:35,gate:1.5,miss:3,ring:1,clock:5,run:5,runS:3,extra:{manana:0,atardecer:0,temporal:12},oro:45,plata:22};
+const N=course.N,START=30,at=(i,l)=>{const k=((Math.round(i)%N)+N)%N;return{i:k,o:l,x:course.x[k]-course.tz[k]*l,z:course.z[k]+course.tx[k]*l,tx:course.tx[k],tz:course.tz[k]}};
+const deep=(p,r)=>{for(let a=0;a<8;a++)if(hAt(p.x+Math.cos(a*.785)*r,p.z+Math.sin(a*.785)*r)>-1.3)return false;return true};
+const after=(i,j)=>((i-j)%N+N)%N; // índices que hay de j a i en el sentido de la marcha
+function layout(){const r=rng(77),G=[{...at(START,0),w:15}],n=24;let sd=1;
+ for(let k=1;k<n;k++){let i=START+k*N/n,o=sd*(2.4+r()*3.8);sd=-sd;for(const q of ramps){const d=after(i,q.i),b=after(q.i,i);if(b<11){i-=11-b;o=0}else if(d<21){i+=21-d;const c=at(i,0),D=21*course.len/N;o=clamp(((q.x+q.tx*D-c.x)*-c.tz+(q.z+q.tz*D-c.z)*c.tx)*.85,-9,9)}} // tras la rampa, la puerta espera donde cae la moto
+  const g=at(i,o),p=G[G.length-1];if(after(g.i,p.i)<13)continue;g.w=5.6;while(Math.abs(g.o)>.5&&!deep(at(g.i,g.o+Math.sign(g.o)*g.w),2)){Object.assign(g,at(g.i,g.o*.7))}G.push(g)}
+ const I=[];let c=0;
+ for(let k=0;k<G.length;k++){const a=G[k],b=G[(k+1)%G.length],L=after(b.i,a.i)||N,rp=ramps.some(q=>after(q.i,a.i)<L);if(rp||L<20)continue;
+  if(c++%4===3){for(const s of[Math.sign(a.o+b.o)||1,-(Math.sign(a.o+b.o)||1)]){const p=at(a.i+L*.5,s*13.5);if(deep(p,4)){I.push({...p,k:'reloj',y:1.55,air:0});break}}continue} // reloj fuera de la trazada
+  const bow=(r()-.5)*5;for(let j=0;j<3;j++){const t=.28+.22*j,e=t*t*(3-2*t),p=at(a.i+L*t,a.o+(b.o-a.o)*e+bow*Math.sin(t*Math.PI));if(deep(p,1.5))I.push({...p,k:'aro',y:0,air:0})}}
+ for(const q of ramps){const p=at(q.i,0),d=24;I.push({i:(q.i+6)%N,o:0,x:p.x+q.tx*d,z:p.z+q.tz*d,tx:q.tx,tz:q.tz,k:'reloj',y:5.5,air:1})} // reloj en el aire: hay que saltar
+ return{gates:G,items:I}}
+export class Crono{
+ constructor(){Object.assign(this,layout());this.reset()}
+ reset(cond='manana'){this.left=CR.t0+(CR.extra[cond]||0);this.el=0;this.next=0;this.rachas=0;this.pass=this.miss=this.run=this.best=this.aros=this.relojes=0;this.chain=0;this.ct=0;this.done=0;this.items.forEach(q=>{q.on=1;q.a=1})}
+ get lap(){return clamp(Math.floor((this.next-1)/this.gates.length)+1,1,CR.laps)}
+ get gate(){return this.gates[this.next%this.gates.length]}
+ add(s){this.left=Math.max(0,this.left+s)}
+ // devuelve los sucesos del fotograma: {k,s}
+ update(me,dt,E=[]){if(this.done)return E;const was=this.left;this.left-=dt;this.el+=dt;if((this.ct-=dt)<=0)this.chain=0;
+  for(const q of this.items){if(!q.on)continue;const x=q.x-me.p.x,z=q.z-me.p.z;if(x*x+z*z>(q.k==='aro'?6.2:7.8))continue;const y=me.p.y+.7-(q.air?q.y:q.y*.5+(q.h||0));if(Math.abs(y)>(q.air?2.6:2.1))continue;q.on=0;this.chain=this.ct>0?this.chain+1:0;this.ct=2.2;if(q.k==='aro'){this.aros++;this.add(CR.ring);E.push({k:'aro',s:CR.ring,q,n:this.chain})}else{this.relojes++;this.add(CR.clock);E.push({k:'reloj',s:CR.clock,q,n:this.chain})}}
+  const g=this.gate,n=this.gates.length,L=Math.floor(this.next/n);if(me.prog>=after(g.i,START)+L*N){
+   if(this.next%n===0){this.next++;if(L>=CR.laps){this.done=1;E.push({k:'meta'});return E}if(L>0){this.items.forEach(q=>q.on=1);E.push({k:'vuelta',n:L+1})}}
+   else{this.next++;if(Math.abs(me.side-g.o)<g.w+.5){this.pass++;this.run++;this.best=Math.max(this.best,this.run);this.add(CR.gate);E.push({k:'puerta',s:CR.gate});if(this.run%CR.run===0){this.rachas++;this.add(CR.runS);E.push({k:'racha',s:CR.runS,n:this.run})}}else{this.miss++;this.run=0;this.add(-CR.miss);E.push({k:'fallo',s:-CR.miss})}}}
+  if(this.left<10&&Math.ceil(this.left)<Math.ceil(was)&&this.left>0)E.push({k:'tic'});if(this.left<=0){this.left=0;this.done=2;E.push({k:'fin'})}return E}
+ medal(){return this.done!==1?'':this.left>=CR.oro?'oro':this.left>=CR.plata?'plata':'bronce'}
+}

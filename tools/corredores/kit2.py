@@ -36,11 +36,11 @@ def fields(sex,H,P,N): # distancias con signo de cada prenda sobre el cuerpo de 
         top=wj-.002;bot=kn+.085;R=mi(top-.010-y,y-(bot+.012));fr=sst(sh[2]-.02,sh[2]+.02,z);nk=hj['neck01'];t,l=along(H,P,'upperarm01','lowerarm01');arm=x>sh[0]-.02
         dn=np.linalg.norm((P-(nk+np.array((0,.012,0))))*np.array((1,1.15,1)),axis=1);yv=sh[1]-.150;v=np.where(y>yv,x*.88-(y-yv)*.42,np.hypot(x,mx(yv-y,0)));A=mi(dn-.068,np.where(fr>.5,v+.0,1));A=mi(A,np.where(arm,l*.70-t,1));A=mi(A,y-(hp[1]+.014))
         el=lambda cy,ry_:(np.hypot(x/.088,(y-cy)/ry_)-1)*.085;nkl=np.where(fr>.5,el(sh[1]+.055,.165),el(sh[1]+.055,.095));ah=.128+mx(0,sh[1]-.010-y)*.62-x;ah=np.where(y<sh[1]-.135,1,ah);B=mi(mi(nkl,ah),y-(hp[1]+.014));B=np.where(arm&(t>.03),-1,B);R=np.where(x>.27,-1,R);up=y>nk[1]+.05;return R,np.where(up,-1,A),np.where(up,-1,B)
-    top=wj+.006;bot=kn+.185;R=mi(top-.010-y,y-(bot+.010));br=hj['breast.L'];tl=H.tail['breast.L'];a=np.array((br[0],tl[1]));zs=sh[2]-.005;fr=sst(zs-.045,zs+.045,z);yb=a[1]-.072
-    yn=a[1]+.012+.075*sst(.0,.100,x);xo=.112+mx(0,a[1]+.092-y)*.95;cup=mi(mi(yn-y,y-yb),(xo-x)*.75);xs=ls(.096,.080,(y-a[1]-.08)/.10);stp=mi(.0125-np.abs(x-xs),y-(a[1]+.05));F_=mx(cup,stp)
+    top=wj+.006;bot=kn+.185;R=mi(top-.010-y,y-(bot+.010));br=hj['breast.L'];tl=H.tail['breast.L'];a=np.array((br[0],tl[1]));zs=sh[2]-.005;fr=sst(zs-.045,zs+.045,z);yb=a[1]-.094
+    yn=a[1]+.020+.078*sst(.0,.105,x);xo=.128+mx(0,a[1]+.092-y)*.85;cup=mi(mi(yn-y,y-yb),(xo-x)*.75);xs=ls(.096,.080,(y-a[1]-.08)/.10);stp=mi(.0125-np.abs(x-xs),y-(a[1]+.05));sx_=lambda p,q,k=.034:mx(p,q)+mx(k-np.abs(p-q),0)**2/(4*k);F_=sx_(cup,stp)
     ys=sh[1]+.03;xb=ls(.018,.080,(y-yb-.04)/(ys-yb-.04));Bk=mx(mi(y-yb,yb+.042-y),mi(.0135-np.abs(x-xb)*.86,y-(yb+.02)));A=Bk*(1-fr)+F_*fr
     cr=H.V[H.used];cr=cr[(np.abs(cr[:,0])<.006)&(cr[:,1]<hp[1])&(cr[:,1]>hp[1]-.2)][:,1].min();lf=(y-(cr+.012+x*.86))*.76;lb=(y-(cr-.012+x*.42))*.92;f2=sst(hp[2]-.05,hp[2]+.03,z);leg=lb*(1-f2)+lf*f2;brief=mi(leg,wj-.035-y);A=mx(A,brief)
-    side=sst(.0,1,fr);Fb=mx(mi(yn-y,(xo-x)*.75),stp);Bb=mx(yb-.095+.05*sst(.05,.13,x)-y,mi(.0135-np.abs(x-xb)*.86,y-(yb-.14)));Bb=mx(Bb,np.where(x<.03,-1,-1));B=mi(leg,Bb*(1-fr)+Fb*fr);R=np.where(x>.27,-1,R);up=(y>hj['neck01'][1]+.03)|(x>.30);return R,np.where(up,-1,A),np.where(up,-1,B)
+    side=sst(.0,1,fr);Fb=sx_(mi(yn-y,(xo-x)*.75),stp);Bb=mx(yb-.078+.05*sst(.05,.13,x)-y,mi(.0135-np.abs(x-xb)*.86,y-(yb-.123)));Bb=mx(Bb,np.where(x<.03,-1,-1));B=mi(leg,Bb*(1-fr)+Fb*fr);R=np.where(x>.27,-1,R);up=(y>hj['neck01'][1]+.03)|(x>.30);return R,np.where(up,-1,A),np.where(up,-1,B)
 def skinmap(sex,H,P,N,U,cv,m):
     n=len(P);hj=H.head;x=np.abs(P[:,0]);y=P[:,1];z=P[:,2];rng_=np.random.default_rng(3);o=np.ones((n,3));Q=np.stack([x,y,z],1)
     red=np.zeros(n);ball=lambda c,r:np.exp(-np.sum((Q-c)**2,1)/(r*r))
@@ -55,7 +55,7 @@ def skinmap(sex,H,P,N,U,cv,m):
     # palmas y plantas más claras
     han=grp(H,'wrist','finger','metacarpal')
     # labios (en UV)
-    du=(U[:,0]-.9093)/(.0105 if sex=='male' else .0118);dv=(U[:,1]-.4836)/(.0235 if sex=='male' else .0245);d=np.hypot(du,dv);lip=sst(1.10,.82,d+(c-.5)*.12);lc=np.array((.86,.56,.53)) if sex=='male' else np.array((.92,.46,.47));o=o*(1-lip[:,None])+lip[:,None]*lc*(1+(a-.5)[:,None]*.25)
+    du=(U[:,0]-.9093)/(.0105 if sex=='male' else .0118);dv=(U[:,1]-.4836)/(.0235 if sex=='male' else .0245);d=np.hypot(du,dv);lip=sst(1.10,.82,d+(c-.5)*.12);lc=np.array((.86,.56,.53)) if sex=='male' else np.array((.98,.36,.40));o=o*(1-lip[:,None])+lip[:,None]*lc*(1+(a-.5)[:,None]*.25)
     # párpados algo oscuros
     for s in(1,-1):q=np.hypot((U[:,0]-.8393)/.020,(U[:,1]-(.4836-s*.0335))/.024);o*=1-.22*np.exp(-q*q*1.2)[:,None]*np.array((.7,1,.95))
     if sex=='male':
@@ -86,7 +86,7 @@ def build(sex):
         z=np.load(f'b_{sex}_{name}.npz');n1,n0=int(z['n1']),int(z['n0']);Wb=(z['W']/np.maximum(z['W'].sum(1,keepdims=True),1e-9))@BM;V=z['V'];A=z['V0'];P_.append(dict(part=part,lv=[dict(F=z['F0'],FT=z['FT0'],T=z['T0'],V=V[:n0],A=A[:n0],W=Wb[:n0]),dict(F=z['F1'],FT=z['FT1'],T=z['T1'],V=V[:n1],A=A[:n1],W=Wb[:n1]),dict(F=z['F'],FT=z['FT'],T=z['T'],V=V,A=A,W=Wb)]))
     if sex=='female':
         R,A,B=fields(sex,H,Fc,None);sel=main_(H,(np.maximum(A,B)>-.035)&(fm(hand)<.1)&(fm(arm)<.75)&(fm(hd)<.4));L=levels(H,sel);F,Tg,T,Su=L[2];V=Su@H.V;Wv=np.asarray(Su@W);E=np.sort(np.stack([F,np.roll(F,-1,1)],-1).reshape(-1,2),1);ue,ct=np.unique(E,axis=0,return_counts=True);bd=np.zeros(len(V),bool);bd[ue[ct==1].ravel()]=1
-        sm=smooth(V,F,90,.5,bd*1.);N=normals(sm,F);N=norm(smooth(N,F,10,.5));d=np.sum((V-sm)*N,1);pu=smooth(np.maximum(d,0)[:,None],F,30,.5)[:,0];O=sm+N*(np.maximum(pu,d)+.0030)[:,None];O=smooth(O,F,3,.4);d2=np.sum((O-V)*N,1);O=O+N*np.maximum(.0022-d2,0)[:,None];piece(2,L,H.skin(O,Wv,Rf,Xf),V)
+        sm=smooth(V,F,90,.5,bd*1.);N=normals(sm,F);N=norm(smooth(N,F,10,.5));d=np.sum((V-sm)*N,1);pu=smooth(np.maximum(d,0)[:,None],F,30,.5)[:,0];O=sm+N*(np.maximum(pu,d)+.0030)[:,None];O=smooth(O,F,3,.4);tp_=np.exp(-(((np.abs(V[:,0])-H.tail['breast.L'][0]+.003)**2+(V[:,1]-H.tail['breast.L'][1]+.006)**2)/.034**2)**2)*(V[:,2]>.10);O=O*(1-tp_[:,None])+smooth(O,F,60,.5)*tp_[:,None]+N*(tp_*.0035)[:,None];O=smooth(O,F,4,.5);d2=np.sum((O-V)*N,1);O=O+N*(np.maximum(.0022-d2,0)*(1-tp_))[:,None];piece(2,L,H.skin(O,Wv,Rf,Xf),V)
     # ojos
     g=None;EF={};VT=[]
     for l in open(D+'base.obj'):
@@ -163,13 +163,32 @@ def accessories(sex,H,m,pose,l2A):
             p,nn=roots(n*8);s_=scalp(p,m,sex);i=np.argsort(s_)[:n];p,nn=p[i],nn[i];d=norm(nn*.6+np.array((0,-.1,-1.))+rg.normal(0,.35,(n,3)));C=[p];q=p
             for i in range(1,6):d=norm(d+np.array((0,-.12,-.25))+rg.normal(0,.12,(n,3)));q=q+d*(rg.uniform(.010,.022,n))[:,None];C.append(q)
             C=np.stack(C,1);return ribbons(C,norm(C-m.hc),.0035,.0010,rg.random(n),rg.normal(0,.6,n),np.full((n,6),.95))
+        # mechones sueltos: flequillo abierto y dos mechas que enmarcan la cara
+        def cortina(n,k,w0):
+            O=[]
+            for sd in(1,-1):
+                g=rg.random(n)<.62;xr=np.where(g,rg.uniform(.004,.040,n),rg.uniform(.046,.062,n));p=[]
+                fr=ok&(V[:,2]>m.hc[2])&(s<.022)
+                T_=cKDTree(V[fr][:,:1]*sd);R0=V[fr];_,j=T_.query(xr[:,None],k=10);p=R0[j[np.arange(n),rg.integers(0,10,n)]]+rg.normal(0,.0015,(n,3));_,j=tr.query(p);nn=Nh[j]
+                u=rg.random(n);ex=m.ear[0];ez=m.ear[2];ey=m.e[1];lar=np.where(g,rg.uniform(.055,.105,n),rg.uniform(.10,.185,n))
+                P1=p+nn*(.020+.010*u)[:,None]+np.stack([sd*(.012+.014*u),.010+.006*u,.004*u],1)
+                P2=np.stack([sd*(ex+.006+.012*u),np.full(n,ey+.022)+.012*u,ez+.052-.016*u],1)
+                P3=np.stack([sd*(ex-.004+.016*rg.random(n)+.02*(lar-.05)),ey-lar,ez+.040-.030*u+.02*rg.random(n)],1)
+                C=[];ph=rg.uniform(0,6.28,n)
+                for i in range(k):
+                    t=i/(k-1);q=(1-t)**3*p+3*(1-t)**2*t*P1+3*(1-t)*t*t*P2+t**3*P3;q=q+np.stack([np.sin(t*5+ph*.3)*.006*t,0*t*ph,np.cos(t*6+ph*.35)*.006*t],1);dd,jj=tr.query(q);h_=np.sum((q-Vh[jj])*Nh[jj],1);q=q+Nh[jj]*(np.maximum(.0035+.004*min(1,t*3)-h_,0)*(dd<.05))[:,None] if t>0 else q;C.append(q)
+                C=np.stack(C,1);Ns=norm((C-m.hc)*np.array((1,.25,1)));O.append(ribbons(C,Ns,w0,w0*.35,rg.random(n),rg.normal(0,.35,n),np.full((n,k),.80)+.2*rg.random((n,1))))
+            o={kk:np.concatenate([a[kk] for a in O]) for kk in 'PNGURA'};o['F']=np.concatenate([O[0]['F'],O[1]['F']+len(O[0]['P'])]);return o
+        for nm_,n_,k_,w_ in(('hi',300,12,.0046),('lo',80,7,.0095)):
+            f=cortina(n_,k_,w_);h={k:X[f'hair_{nm_}_{k}'] for k in'PNGURAF'};f['P']=pose(f['P']);f['N']=f['N']@ROT.T;f['G']=f['G']@ROT.T;f['F']=f['F']+len(h['P'])
+            for k in h:X[f'hair_{nm_}_{k}']=np.concatenate([h[k],f[k]])
         f=fly(150);h={k:X[f'hair_hi_{k}'] for k in'PNGURAF'};f['P']=pose(f['P']);f['N']=f['N']@ROT.T;f['G']=f['G']@ROT.T;f['F']=f['F']+len(h['P'])
         for k in h:X[f'hair_hi_{k}']=np.concatenate([h[k],f[k]])
         # coleta: cuelga hacia -Y desde el origen; el juego la orienta y la dobla
         def tail(n,k,w0):
-            a=rg.uniform(0,2*np.pi,n);r=np.sqrt(rg.random(n));L_=rg.uniform(.27,.43,n)*(1-.15*r);t=np.linspace(0,1,k)[None];wv=rg.uniform(0,6.28,n)[:,None];cw=noise3(np.stack([np.cos(a)*2,np.sin(a)*2,r*2],1),4)[:,None];env=.010+.030*sst(0,.35,t)*(1-.35*sst(.55,1,t));y=-L_[:,None]*t;x=np.cos(a)[:,None]*r[:,None]*env*1.15+.010*np.sin(t*7+cw*9)*t+.004*np.sin(t*19+wv)*t;z=np.sin(a)[:,None]*r[:,None]*env*.85+.014*np.sin(t*5.5+cw*7+1)*t+.004*np.cos(t*17+wv)*t
+            a=rg.uniform(0,2*np.pi,n);r=np.sqrt(rg.random(n));L_=rg.uniform(.34,.54,n)*(1-.13*r);t=np.linspace(0,1,k)[None];wv=rg.uniform(0,6.28,n)[:,None];cw=noise3(np.stack([np.cos(a)*2,np.sin(a)*2,r*2],1),4)[:,None];env=.011+.036*sst(0,.30,t)*(1-.45*sst(.50,1,t));y=-L_[:,None]*t;x=np.cos(a)[:,None]*r[:,None]*env*1.15+.010*np.sin(t*7+cw*9)*t+.004*np.sin(t*19+wv)*t;z=np.sin(a)[:,None]*r[:,None]*env*.85+.014*np.sin(t*5.5+cw*7+1)*t+.004*np.cos(t*17+wv)*t
             C=np.stack([x,y,z],2);Ns=norm(np.stack([x,np.zeros_like(x)+.0,z],2)+rg.normal(0,.004,(n,1,3)));return ribbons(C,Ns,w0,w0*.40,rg.random(n),rg.normal(0,.5,n),np.repeat(np.clip(.38+.62*r,0,1)[:,None],k,1))
-        put('tail_hi',tail(1100,11,.0068),False);put('tail_lo',tail(260,6,.0145),False);X['tie']=pose(tie)
+        put('tail_hi',tail(1300,15,.0070),False);put('tail_lo',tail(280,9,.0150),False);X['tie']=pose(tie)
     # ---------- gafas de sol ----------
     from skimage import measure as MC
     face=V[(V[:,2]>m.e[2]-.02)&(np.abs(V[:,0])<.09)&(np.abs(V[:,1]-m.e[1])<.035)];br=face[(np.abs(face[:,0])<.004)&(np.abs(face[:,1]-m.e[1]-.004)<.006)][:,2].max();cy=m.e[1]-.001;hw,hh=(.0285,.0215) if sex=='male' else (.0300,.0245);cx=.0345;K=2.3;z0=br+.0035

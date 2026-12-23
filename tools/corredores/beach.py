@@ -2,7 +2,8 @@
 from kit import *
 import ctypes,cv2
 EX={'male':[('macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions',.75),('chin/chin-width-incr',.25),('chin/chin-prominent-incr',.25),('head/head-square',.25),('cheek/l-cheek-bones-incr',.25),('cheek/r-cheek-bones-incr',.25),('nose/nose-base-up',.1),('expression/units/caucasian/mouth-corner-puller',.35),('eyebrows/eyebrows-trans-down',.2)],
- 'female':[('macrodetails/proportions/female-young-maxmuscle-averageweight-idealproportions',.7),('head/head-oval',.35),('cheek/l-cheek-bones-incr',.35),('cheek/r-cheek-bones-incr',.35),('mouth/mouth-lowerlip-volume-incr',.35),('mouth/mouth-upperlip-volume-incr',.35),('expression/units/caucasian/mouth-corner-puller',.55),('neck/neck-scale-vert-incr',.15)]}
+ 'female':[('macrodetails/proportions/female-young-maxmuscle-averageweight-idealproportions',.75),('breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness',.72),('breast/breast-point-decr',.35),('bodyshapes/bodyshapes-elvs-fem-neat-hourglass',.45),('measure/measure-waist-circ-decr',.22),('measure/measure-hips-circ-incr',.16),('measure/measure-shoulder-dist-decr',.25),('measure/measure-upperarm-circ-decr',.25),('measure/measure-neck-circ-decr',.30),
+  ('head/head-oval',.45),('cheek/l-cheek-bones-incr',.40),('cheek/r-cheek-bones-incr',.40),('mouth/mouth-lowerlip-volume-incr',.50),('mouth/mouth-upperlip-volume-incr',.55),('expression/units/caucasian/mouth-corner-puller',.55),('neck/neck-scale-vert-incr',.20),('nose/nose-scale-horiz-decr',.25),('chin/chin-width-decr',.25)]}
 def human2(sex):
     c=CFG[sex];H=Human(sex,c['h'],c['m'],EX[sex]);return H,dict(hip=c['hip'],lean=(1,7,8,7,4,2),neck=-7,elb=(.60,-.05,-.62),an=(.352,.384,-.02))
 def masks(H):

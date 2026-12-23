@@ -1,0 +1,12 @@
+process.argv[2]='lib';const {race}=await import('./phys.mjs');
+import * as THREE from 'three';import {course,Waves,hAt} from './site/src/world.js';import {Craft,ramps} from './site/src/sim.js';
+const mdl=()=>({g:{position:new THREE.Vector3(),quaternion:new THREE.Quaternion()},body:{rotation:new THREE.Euler(),position:new THREE.Vector3()},rg:{position:new THREE.Vector3(),quaternion:new THREE.Quaternion()},pose(){}});
+for(const r of ramps){r.x=1e6}                     // sin rampas
+// aguas abiertas: se coloca lejos y se anula el fondo usando un punto profundo
+let best=null;for(let x=-600;x<600;x+=20)for(let z=-600;z<600;z+=20){let m=-1e9;for(let a=0;a<12;a++)for(const q of[0,60,110])m=Math.max(m,hAt(x+Math.cos(a/12*6.283)*q,z+Math.sin(a/12*6.283)*q));if(!best||m<best[0])best=[m,x,z]}
+console.log('zona',best);
+const run=(amp,T,ctl,v0=0)=>{const wv=new Waves();wv.set(amp,.75);const c=new Craft(mdl(),null);c.reset(best[1],best[2],1.2);c.v.set(Math.sin(1.2)*v0,0,Math.cos(1.2)*v0);const h=1/200,out=[];for(let i=0;i<T/h;i++){const t=i*h;wv.update(t);const x0=c.p.x,z0=c.p.z;c.step(wv,h,{steer:0,thr:1,brk:0,boost:0,lean:0,...ctl(t,c)});c.track();out.push([t,c.spd,c.lat,c.yaw,c.pitch,c.roll,c.p.y,c.air,c.dr]);c.p.x=c.p.x*.0+best[1]+(c.p.x-best[1])*(Math.hypot(c.p.x-best[1],c.p.z-best[2])>100?.0:1);c.p.z=best[2]+(c.p.z-best[2])*(c.p.x===best[1]?0:1);c.ev.length=0}return out};
+const F=x=>x.toFixed(2);
+for(const amp of[.02,.62]){const a=run(amp,14,()=>({}));const t=k=>(a.find(q=>q[1]*3.6>=k)||[NaN])[0];const b=run(amp,14,()=>({boost:1,top:40}));console.log('amp',amp,'0-50',F(t(50)),'0-100',F(t(100)),'vmax',F(Math.max(...a.map(q=>q[1]))*3.6),'turbo',F(Math.max(...b.map(q=>q[1]))*3.6),'cabeceo máx',F(Math.min(...a.map(q=>q[4]))),'asiento a tope',F(a.at(-1)[4]));
+ for(const[n,ct]of[['gas+giro',{steer:1}],['medio giro',{steer:.5}],['sin gas',{steer:1,thr:0}],['derrape',{steer:1,brk:1,thr:.8}]]){const g=run(amp,4,t=>t<1?{}:ct,28);const s=g.slice(-1)[0],p=g.slice(-200)[0],mid=g[Math.round(2/ (1/200))];console.log('  ',n,'giro °/s',F(-(s[3]-p[3])/(s[0]-p[0])*57.3),'a 2 s: v',F(mid[1]*3.6),'deriva°',F(Math.atan2(mid[2],mid[1])*57.3),'escora°',F(mid[5]*57.3),'| a 4 s: v',F(s[1]*3.6),'radio m',F(s[1]/Math.max(.01,Math.abs((s[3]-p[3])/(s[0]-p[0])))))}
+ const st=run(amp,6,t=>t<.5?{}:{thr:0,brk:1},28);const s0=st.find(q=>q[0]>.5&&q[1]<1);console.log('   frenada 100-0',s0?F(s0[0]-.5):'—','s')}

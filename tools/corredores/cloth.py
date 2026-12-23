@@ -2,7 +2,7 @@
 import sys,struct;sys.path.insert(0,'.')
 from mh import *
 import scipy.sparse as sp
-CFG={'male':dict(h=1.80,m=.55,hip=(0,.905,-.235)),'female':dict(h=1.73,m=.50,hip=(0,.893,-.225))}
+CFG={'male':dict(h=1.80,m=.55,hip=(0,.905,-.235)),'female':dict(h=1.73,m=.34,hip=(0,.893,-.225))}
 def human(sex):
     c=CFG[sex];H=Human(sex,c['h'],c['m']);return H,dict(hip=c['hip'],lean=(1,7,8,7,4,2),neck=-7,elb=(.60,-.05,-.62))
 def grp(H,*keys):return H.W[:,[i for n,i in H.ix.items() if any(n.startswith(k) for k in keys)]].sum(1)
