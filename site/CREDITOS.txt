@@ -1,0 +1,14 @@
+COSTA TURBO
+
+Rocas, arboles, arbustos, texturas de suelo y cielos: Poly Haven (polyhaven.com), licencia CC0.
+  Rocas: coastal_cliff_02, mountainside, rock_face_01, rock_face_02, namaqualand_cliff_01, namaqualand_cliff_02,
+         coast_land_rocks_02, coast_land_rocks_03, boulder_01, namaqualand_boulder_02
+  Plantas: island_tree_01, island_tree_02, island_tree_03, tree_small_02, searsia_lucida, searsia_burchellii,
+           wild_rooibos_bush, shrub_02, grass_medium_01
+  Suelos: marble_cliff_06, rock_face_03, forrest_ground_01, withered_grass, aerial_beach_01, rocky_trail, coral_ground_02
+  Cielos: kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky, overcast_soil_puresky
+Motor 3D: three.js r170, licencia MIT (lib/three-license.txt).
+Tipografia: Saira Condensed, licencia SIL OFL 1.1.
+Moto, piloto, terreno, pueblo, oceano y sonido: creados para este juego.
+
+Pilotos: cuerpo base de MakeHuman (makehumancommunity.org), licencia CC0. Ropa, equipo, postura y animación propios.
