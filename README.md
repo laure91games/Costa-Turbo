@@ -9,7 +9,7 @@ Juego de carreras de motos de agua en 3D para PC. Se juega en el navegador, sin 
 - Carrera de dos vueltas contra cinco rivales, o paseo libre
 - Mañana, atardecer o temporal con lluvia
 - Olas con física, rampas, trucos, turbo, choques con daños y caídas al agua
-- Hombre o mujer, con tres conjuntos de playa cada uno; la camisa y la coleta se mueven con el viento
+- Hombre o mujer, con tres conjuntos de playa cada uno; parpadean, miran y sonríen, y la camisa y la coleta se mueven con el viento
 - Salpicaduras y gotas en la cámara
 - Teclado o mando, tres calidades gráficas y contador de FPS
 
@@ -80,13 +80,14 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/model.js` | Mallas en binario (generado, no se edita a mano) |
 | `data` | Texturas, terreno y cielos |
 | `lib` | three.js y tipografía |
-| `tools/corredores` | Generadores de la moto, los cuerpos, la ropa y el pelo (Python, Blender y C) |
+| `tools/personas` | Preparación de las personas de Microsoft Rocketbox: postura, gestos, ropa y texturas |
+| `tools/corredores` | Generadores de la moto, la ropa y el pelo (Python, Blender y C) |
 | `tools/mundo` | Generadores del terreno, las rocas y las plantas |
 | `tools/pruebas` | Pruebas de física y capturas |
 
 La clasificación se guarda en Supabase. La clave que aparece en `src/ranking.js` es pública y solo permite dos cosas: leer la lista y enviar una marca, que la base de datos comprueba antes de aceptar. Si cambias los segundos o el número de puertas en `src/crono.js`, hay que cambiarlos también en la función `ct_tiempo` de la base de datos.
 
-Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del equipo donde se crearon y necesitan los originales de Poly Haven y MakeHuman, que no están en el repositorio.
+Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del equipo donde se crearon y necesitan los originales de Poly Haven, Microsoft Rocketbox y MakeHuman, que no están en el repositorio.
 
 ## Créditos
 
