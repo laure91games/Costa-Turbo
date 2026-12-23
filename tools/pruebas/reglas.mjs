@@ -1,2 +1,2 @@
 process.argv[2]='lib';await import('./phys.mjs');const{course,PRUEBA}=await import('./site/src/world.js');const S=await import('./site/src/sim.js'),{Crono}=await import('./site/src/crono.js');
-for(let k=0;k<6;k++){S.setRuta(k);const C=new Crono(),p=PRUEBA[k],n=x=>C.items.filter(q=>q.k===x).length;console.log(`(${k+1},${p.t0},${Math.floor(course.len/42)},${C.gates.length-1},${n('aro')},${n('reloj')})`,p.n,p.c,(course.len/1000).toFixed(1))}
+for(const k of process.env.L?[+process.env.R]:[0,1,2,3,4,5]){S.setRuta(k);const C=new Crono(),p=PRUEBA[k],n=x=>C.items.filter(q=>q.k===x).length;console.log(`(${k+1},${p.t0},${Math.floor(course.len/42)},${C.gates.length-1},${n('aro')},${n('reloj')})`,p.n,p.c,(course.len/1000).toFixed(1))}

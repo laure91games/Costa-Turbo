@@ -13,6 +13,12 @@ Moto, animacion, terreno, pueblo, oceano y sonido: creados para este juego.
 
 Camisa, pantalones y coleta: propios, ajustados sobre el cuerpo base de MakeHuman (makehumancommunity.org), licencia CC0.
 
+Nerja, Sevilla y Malaga:
+- Edificios, calles, playas, arboles y linea de costa: (c) colaboradores de OpenStreetMap, licencia Open Database License (ODbL) 1.0. https://www.openstreetmap.org/copyright
+  Los archivos data/nerja*.json, data/sevilla*.json y data/malaga*.json son una base de datos derivada y se ofrecen con la misma licencia ODbL.
+- Relieve: obra derivada de MDT05 y MDT25 2008-2015 CC BY 4.0 scne.es, Instituto Geografico Nacional. https://www.scne.es
+- Los monumentos estan modelados para este juego, de forma simplificada. El juego no tiene relacion con los establecimientos ni las instituciones que aparecen.
+
 Personas: Microsoft Rocketbox Avatar Library (Sports_Female_01 y Sports_Male_01), con cambios de postura, forma, ropa y color.
 https://github.com/microsoft/Microsoft-Rocketbox
 

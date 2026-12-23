@@ -1,7 +1,7 @@
 import fs from 'node:fs';import * as THREE from 'three';
 import {course,W,loadWorld,hAt,Waves,clamp} from './site/src/world.js';
 import {Craft,collide,obstacles,ramps,buoys,fixed} from './site/src/sim.js';
-const meta=JSON.parse(fs.readFileSync('site/data/world.json')),b=Buffer.from(JSON.parse(fs.readFileSync('site/data/terrain.json')),'base64');
+import {setLugar} from './site/src/world.js';const LG=process.env.L||'calas';setLugar(LG);const meta=JSON.parse(fs.readFileSync(LG==='calas'?'site/data/world.json':`site/data/${LG}.json`)),b=Buffer.from(JSON.parse(fs.readFileSync(LG==='calas'?'site/data/terrain.json':`site/data/${LG}_t.json`)),'base64');
 await loadWorld(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),meta);
 const AMP={manana:.62,atardecer:.78,temporal:1.25};
 const mdl=()=>({g:{position:new THREE.Vector3(),quaternion:new THREE.Quaternion(),visible:true},body:{rotation:new THREE.Euler(),position:new THREE.Vector3()},rg:{position:new THREE.Vector3(),quaternion:new THREE.Quaternion()},pose(){},gesture(){},look:0,n:0,dent(){this.n++},repair(){this.n=0}});

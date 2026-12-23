@@ -4,7 +4,7 @@ import {course,nearest,hAt,slopeAt,clamp,lerp,sstep,setCourse} from './world.js'
 const G=11.2,PT=[[0,-.10,1.25],[.46,-.05,.35],[-.46,-.05,.35],[.42,-.13,-1.2],[-.42,-.13,-1.2]];
 const HL=1.12,HR=.60,INR=1.15;                      // cápsula del casco (media longitud, radio) e inercia de guiñada por unidad de masa
 const IDLE={steer:0,thr:0,brk:0,boost:0,top:33.5};
-const RP=[[90,262,470],[148,302,578],[174,296,570],[92,206,388],[72,270,508],[84,300,474]];export const ramps=RP[0].map(()=>({L:9,W:3.1,H:2.15,y:0}));
+const RP=[[90,262,470],[148,302,578],[174,296,570],[92,206,388],[72,270,508],[84,300,474],[98,240,466],[148,360,502],[82,278,512]];export const ramps=RP[0].map(()=>({L:9,W:3.1,H:2.15,y:0}));
 const ponRampas=()=>ramps.forEach((r,j)=>{const i=RP[course.k][j];Object.assign(r,{i,x:course.x[i],z:course.z[i],tx:course.tx[i],tz:course.tz[i]})});ponRampas();
 const rampY=t=>.12+2.15*t*t*(1.6-.6*t),rampS=t=>2.15*(3.2*t-1.8*t*t)/9;
 const KEEL=[[1.4,-.05],[.8,.26],[0,.34],[-1.35,.31]]; // puntos de apoyo de la quilla: distancia al centro y calado
