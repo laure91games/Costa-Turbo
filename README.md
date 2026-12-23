@@ -99,7 +99,8 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/craft.js` | Moto, corredores, ropa y pelo |
 | `src/fx.js` | Agua pulverizada y posproceso |
 | `src/land.js`, `src/world.js` | Terreno, plantas, recorridos y datos de cada prueba y lugar |
-| `src/ciudad.js` | Edificios, muelles y palmeras de los lugares reales |
+| `src/ciudad.js` | Edificios, muelles y palmeras de los lugares reales, con materiales fotografiados y módulos de fachada |
+| `src/arboles.js` | Árboles de cerca: tronco y racimos de hojas en 3D |
 | `src/monumentos.js` | Balcón de Europa, puente de Triana, Torre del Oro, Farola y demás |
 | `src/model.js` | Mallas en binario (generado, no se edita a mano) |
 | `data` | Texturas, terreno y cielos |
@@ -108,11 +109,12 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `tools/corredores` | Generadores de la moto, la ropa y el pelo (Python, Blender y C) |
 | `tools/mundo` | Generadores del terreno, las rocas y las plantas |
 | `tools/lugares` | Generadores de Nerja, Sevilla y Málaga a partir de OpenStreetMap y del modelo de elevaciones del IGN |
+| `tools/lugares/tx` | Preparación de los materiales de fachadas y suelos, las ventanas y puertas, y los árboles de cerca |
 | `tools/pruebas` | Pruebas de física y capturas |
 
 La clasificación se guarda en Supabase. La clave que aparece en `src/ranking.js` es pública y solo permite dos cosas: leer la lista y enviar una marca, que la base de datos comprueba antes de aceptar. Si cambias el recorrido, los segundos de salida o las puertas de una prueba (`PRUEBA` en `src/world.js`), hay que cambiar también su fila en la tabla `ct_pruebas` de la base de datos.
 
-Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del equipo donde se crearon y necesitan los originales de Poly Haven, Microsoft Rocketbox, MakeHuman, OpenStreetMap y el IGN, que no están en el repositorio.
+Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del equipo donde se crearon y necesitan los originales de Poly Haven, ambientCG, Microsoft Rocketbox, MakeHuman, OpenStreetMap y el IGN, que no están en el repositorio.
 
 ## Créditos
 

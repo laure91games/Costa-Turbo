@@ -6,6 +6,7 @@ export class Pass{constructor(fs,uniforms={},o={}){this.m=new THREE.ShaderMateri
  render(r,t,f=0){r.setRenderTarget(t,f);r.render(this.s,cam)}}
 // Iluminación del mundo: sol con sombras estáticas en dos escalas, irradiancia SH, niebla del cielo, agua sobre el fondo
 export const WORLD=`uniform vec3 sun,sunL,sh[9];uniform samplerCube sky;uniform float fogB,time,uwOn;uniform highp sampler2DShadow smA,smB;uniform mat4 smMA,smMB;uniform sampler2D ter,caus,noi;
+float gSh=1.;
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 const vec2 PD[8]=vec2[8](vec2(-.326,-.406),vec2(-.840,-.074),vec2(-.696,.457),vec2(-.203,.621),vec2(.962,-.195),vec2(.473,-.480),vec2(.519,.767),vec2(.185,-.893));
 float smp(highp sampler2DShadow m,mat4 M,vec3 p,float r,float rot,out float in_){vec3 q=(M*vec4(p,1.)).xyz;vec2 e=abs(q.xy-.5);in_=step(max(e.x,e.y),.495)*step(q.z,1.);if(in_<.5)return 1.;float c=cos(rot),s=sin(rot),a=0.;for(int i=0;i<8;i++){vec2 o=mat2(c,s,-s,c)*PD[i]*r;a+=textureLod(m,vec3(q.xy+o,q.z),0.);}return a*.125;}
@@ -16,7 +17,7 @@ vec3 applyFog(vec3 c,vec3 v,float d,float y){float h=max(y,0.);float f=1.-exp(-d
 const vec3 AB=vec3(.42,.075,.052);
 vec3 under(vec3 E,vec3 Es,vec3 p,out vec3 Eo){float d=max(-p.y,0.);vec3 T=exp(-AB*d*1.15);float c=1.;if(d>.02){vec2 u=p.xz+sun.xz/max(sun.y,.2)*d*.4;float a=textureLod(caus,u/7.3+vec2(time*.013,time*.009),0.).r,b=textureLod(caus,u/9.1-vec2(time*.011,-time*.012)+.4,0.).r;c=mix(1.,min(a*a,b*b)*6.*2.6+.25,min(1.,d*.9)*exp(-d*.10));}Eo=Es*T*c;return E*T;}
 // iluminación difusa + brillo de una superficie rugosa
-vec3 lit(vec3 al,vec3 N,vec3 Ng,vec3 V,vec3 p,float rough,float ao,float spec,float rot){float nl=max(dot(N,sun),0.)*smoothstep(-.08,.10,dot(Ng,sun));float v=nl>.001?sunVis(p,Ng,rot):0.;vec3 Es=sunL*nl*v,E=irr(N)*ao+sunL*max(sun.y,.1)*.055*ao*(1.-.5*N.y)*vec3(1.,.90,.76);if(p.y<0.){vec3 o;E=under(E,Es,p,o);Es=o;}
+vec3 lit(vec3 al,vec3 N,vec3 Ng,vec3 V,vec3 p,float rough,float ao,float spec,float rot){float nl=max(dot(N,sun),0.)*smoothstep(-.08,.10,dot(Ng,sun));float v=nl>.001?sunVis(p,Ng,rot)*gSh:0.;vec3 Es=sunL*nl*v,E=irr(N)*ao+sunL*max(sun.y,.1)*.055*ao*(1.-.5*N.y)*vec3(1.,.90,.76);if(p.y<0.){vec3 o;E=under(E,Es,p,o);Es=o;}
  vec3 c=al*.31831*(Es+E);vec3 h=normalize(V+sun);float a=rough*rough,a2=a*a,nh=max(dot(N,h),0.),nv=max(dot(N,V),.03),d=nh*nh*(a2-1.)+1.;float D=a2/(3.1416*d*d),k=a*.5;float G=.25/((nl*(1.-k)+k)*(nv*(1.-k)+k));float F=.04+.96*pow(1.-max(dot(h,V),0.),5.);c+=Es*min(D*G*F,12.)*spec;
  float Fe=(.04+max(1.-rough,.04)*pow(1.-nv,5.))*spec;vec3 R=reflect(-V,N);c+=textureLod(sky,vec3(R.x,abs(R.y),R.z),rough*7.).rgb*Fe*ao*ao;return c;}`;
 // ---- parche para los materiales estándar de three: misma sombra y niebla ----

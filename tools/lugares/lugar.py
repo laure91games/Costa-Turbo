@@ -137,33 +137,28 @@ for u,p in fin:
         tej=1 if(len(a)<=5 and q.area<260 and hh<15 and est in(1,2) and rs.rand()<{'mal':.45,'ner':.42,'sev':.5}[k]) else 0
         E.append((a,y0,yb,hh,est,rs.randint(0,256),tej))
 print('edificios',len(E),'vertices',sum(len(e[0]) for e in E),collections.Counter(e[4] for e in E) if 'collections' in globals() else '',round(time.time()-t0,1))
-# ---------- suelo pintado (color + peso urbano) ----------
-G=np.zeros((N,N,4),np.uint8);SR=lambda r,g,b:(int(b),int(g),int(r))
-urbano=np.zeros((N,N),np.uint8)
-ciu=unary_union([p.buffer(24) for _,p in fin if p.intersects(B0)]).buffer(-6) if k=='ner' else None
-urbano[:]=255 if k!='ner' else 0
-if k=='ner':urbano=pinta([ciu])
-col=np.zeros((N,N,3),np.uint8);col[:]=SR(168,160,146) if k!='ner' else SR(186,176,160)
+# ---------- clases de suelo: R asfalto, G pavimento (y edificios, con R), B arena; 0 = terreno natural ----------
+ciu=unary_union([p.buffer(24) for _,p in fin if p.intersects(B0)]).buffer(-10) if k=='ner' else None
+pav=np.full((N,N),255,np.uint8) if k!='ner' else pinta([ciu]);asf=np.zeros((N,N),np.uint8);are=np.zeros((N,N),np.uint8)
 AN={'primary':15,'secondary':12,'tertiary':10,'residential':7,'unclassified':8,'living_street':6,'pedestrian':7}
 calles=[]
 for e in D['O']:
     u=e[1];hw=u.get('hw')
     if hw and e[0]==1:
         a=dec(e[2][0],c);w=num(u.get('w')) or AN.get(hw,6);calles.append((hw,w,a))
-for paso in(0,1):
-    for hw,w,a in calles:
-        ped=hw in('pedestrian','living_street');wd=w+(5 if paso==0 else 0)
-        colr=(SR(196,188,172) if paso==0 else (SR(190,176,156) if ped else SR(84,84,86)));cv2.polylines(col,[px(a,N)],False,colr,max(1,round(wd/S*N)),cv2.LINE_AA,4)
-        if paso==0 and k=='ner':cv2.polylines(urbano,[px(a,N)],False,255,max(1,round((w+6)/S*N)),cv2.LINE_AA,4)
 verde=[p for e in D['O'] if e[1].get('le') in('park','garden') or e[1].get('nat') in('scrub','heath','wood','grassland') for p in polis(e,c)]
-pinta(verde,I=urbano,v=0)
-if k=='mal':urbano=np.where(T>14,0,urbano)
-if k=='sev':urbano=np.where(((urb<.5)&(d<30)),0,urbano).astype(np.uint8)
-pinta([p for _,p in fin],I=urbano,v=255) if k!='ner' else 0
-if k=='ner':
-    m=pinta([p.buffer(3) for p in playas]);sec=ss(.8,2.6,T)[...,None];col=np.where(m[...,None]>0,(np.array(SR(142,122,100))*(1-sec)+np.array(SR(171,150,124))*sec).astype(np.uint8),col);urbano=np.where(m>0,255,urbano).astype(np.uint8)
-urbano=cv2.GaussianBlur(urbano.astype(np.uint8),(0,0),1.2)
-nz=(ruido(6,21,3)*22+ruido(60,22,3)*16)[...,None];col=np.clip(col.astype(float)+nz,0,255).astype(np.uint8);G=np.dstack([col,urbano]);cv2.imwrite(f'out/suelo_{k}.webp',G[::-1],[cv2.IMWRITE_WEBP_QUALITY,72])
+pinta(verde,I=pav,v=0)
+if k=='mal':pav=np.where(T>14,0,pav)
+if k=='sev':pav=np.where(((urb<.5)&(d<30)),0,pav).astype(np.uint8)
+for hw,w,a in calles:
+    ped=hw in('pedestrian','living_street')
+    cv2.polylines(pav,[px(a,N)],False,255,max(1,round((w+5)/S*N)),cv2.LINE_AA,4)
+    if not ped:cv2.polylines(asf,[px(a,N)],False,255,max(1,round(w/S*N)),cv2.LINE_AA,4)
+if k=='ner':m=pinta([p.buffer(3) for p in playas]);are[m>0]=255
+if k=='mal':are[(X<-262)&(T<3.2)&(T>-3)&(m>0)&((X>-330)|(Z>-420)|(d<70))]=255
+pav[(are>0)]=0;asf[are>0]=0
+G=np.dstack([are,pav,asf]);G=cv2.GaussianBlur(G,(0,0),.8);ed=pinta([p for _,p in fin if p.intersects(B0)])>0;G[ed]=(0,255,255);G[T<-2.5]=(0,0,0) if k!='mal' else (255,0,0)
+cv2.imwrite(f'out/suelo_{k}.webp',G[::-1],[cv2.IMWRITE_WEBP_QUALITY,88]);col=G;urbano=np.maximum(pav,are)
 # ---------- arboles ----------
 A=[];TR=D['T'];ks=TR[2::3];xs=np.array(TR[0::3],float);zs=np.array(TR[1::3],float)
 PAL={'Pho','Was','pal','Tra','Cha','Bra','Syr','But','Liv'}

@@ -128,6 +128,33 @@ for p in RP:
 print('bolos',gr)
 for n,x,z,ya,s,pi,ro,y in(('namaqualand_boulder_02',-344,404,.35,9.2,.05,-.17,-3.1),('boulder_01',-332.5,411.5,.9,3.0,0,.2,-2.0)):add(n,x+180,y,z-150,ya,s,pi,ro)
 print('sueltos',cnt,'islotes',isl)
+# --- 5. ladera: el terreno solo sube junto a la roca donde ya es alto, barrancos y crestas en lo empinado, y mas paredes escaneadas ---
+lib=np.maximum(T2-T,0);tope=.6+1.5*np.clip(T-2.5,0,30);T3=np.where(inl,np.minimum(T2,T+np.maximum(tope,0)),T2);T3=np.where(inl&(T3<T2),T3*.4+gf(T3,1.)*.6,T3)
+def rid(f,sd,o=4):
+    r=np.random.RandomState(sd);v=0;a=1.;tt=0
+    for i in range(o):
+        n=int(np.ceil(S/f*2**i))+3;g=cv2.resize(r.rand(n,n).astype(np.float32),(N,N),interpolation=cv2.INTER_CUBIC);v=v+a*(1-np.abs(2*g-1));tt+=a;a*=.52
+    return v/tt-.6
+gz3,gx3=np.gradient(gf(T3,2.),S/N);s3=np.hypot(gx3,gz3);mk=np.clip((s3-.28)/.5,0,1)*np.clip((T3-1.5)/3,0,1)*np.clip((td-20)/8,0,1);mk=gf(mk,1.5)
+T3=T3+mk*(rid(19,71)*4.2+rid(6.5,72,3)*1.5);Zc=cv2.morphologyEx(Z.astype(np.float32),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8));T3=np.where((Zc>2)&inl,np.minimum(T3,np.maximum(Zc-.5,-2)),T3)
+for q in I:   # las piezas sueltas de la orilla siguen al suelo si ha bajado
+    if q[0][:2] in('bo','na','co') and q[7]<8:
+        dy=at(T3,q[1],q[3])-at(T2,q[1],q[3])
+        if dy<-.15 and q[2]<at(T2,q[1],q[3])+1.5:q[2]+=float(dy)
+T3=np.where(inl,cv2.medianBlur(T3.astype(np.float32),5),T3)
+Z1=raster(I);libre=(Z1<T3-.2);ED=json.load(open('/home/claude/geo/ner.json'));import cv2 as _c
+suelo=_c.imread('/home/claude/geo/out/suelo_ner.webp')[::-1];casa=_c.distanceTransform(((suelo[...,1]>200)&(suelo[...,2]>200)).astype(np.uint8)^1,_c.DIST_L2,5)*S/N
+gz3,gx3=np.gradient(gf(T3,3.),S/N);s3=np.hypot(gx3,gz3);cand=np.argwhere((s3>.55)&(T3>3.)&(td<520)&(td>24)&(casa>3.5)&libre&(suelo[...,0]<90));pr=s3[cand[:,0],cand[:,1]]*np.exp(-td[cand[:,0],cand[:,1]]/220);ord_=np.argsort(-pr*rs.uniform(.5,1,len(pr)));used2=[];tree=np.zeros((N,N),bool)
+for q_ in ord_:
+    if len(used2)>=230:break
+    j,i=cand[q_]
+    if tree[j,i]:continue
+    x,z=((i+.5)/N-.5)*S,((j+.5)/N-.5)*S;r_=8;tree[max(0,j-r_):j+r_+1,max(0,i-r_):i+r_+1]=1
+    n=rs.choice(['mountainside','rock_face_01','rock_face_02','namaqualand_cliff_02'],p=[.34,.28,.21,.17]);sc=rs.uniform(*{'mountainside':(.9,1.9),'rock_face_01':(2.,4.2),'rock_face_02':(2.4,5.),'namaqualand_cliff_02':(.9,1.7),'coastal_cliff_02':(.7,1.2)}[n]);d_=dim(n)
+    sc=min(sc,(casa[j,i]+2.)/(d_[0]*.5));o=-np.array([gx3[j,i],gz3[j,i]]);o/=np.linalg.norm(o);cy=(M[n]['lo'][1]+M[n]['hi'][1])/2*sc;lean=(math.pi/2-math.atan(s3[j,i]))*.62
+    used2.append(1);add(n,x-o[0]*d_[2]*sc*.42,T3[j,i]-cy-d_[1]*sc*.06,z-o[1]*d_[2]*sc*.42,math.atan2(o[0],o[1])+rs.uniform(-.3,.3),sc,-lean,rs.uniform(-.12,.12))
+T3=np.where(inl,cv2.medianBlur(T3.astype(np.float32),5),T3);k_=np.ones((5,5),np.uint8);T3=np.where(inl&(td>8),np.minimum(T3,cv2.dilate(cv2.erode(T3.astype(np.float32),k_),k_)+1.2),T3)   # sin agujas
+print('laderas',len(used2),'terreno: baja',float((T2-T3).max()),'sube',float((T3-T2).max()));T2=T3
 Z=raster(I);U=np.maximum(T2,np.where(Z>-20,Z,-99))
 # comprobar pasillo libre
 bad=(U>-1.2)&(td<15);print('obstaculos en pasillo',bad.sum())

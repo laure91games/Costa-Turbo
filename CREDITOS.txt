@@ -6,7 +6,12 @@ Rocas, arboles, arbustos, texturas de suelo y cielos: Poly Haven (polyhaven.com)
   Plantas: island_tree_01, island_tree_02, island_tree_03, tree_small_02, searsia_lucida, searsia_burchellii,
            wild_rooibos_bush, shrub_02, grass_medium_01
   Suelos: marble_cliff_06, rock_face_03, forrest_ground_01, withered_grass, aerial_beach_01, rocky_trail, coral_ground_02
+  Fachadas, muros y pavimentos: white_plaster_02, concrete_wall_003, brick_wall_09, clay_roof_tiles_02, sandstone_blocks_05, rock_wall_11,
+         stone_wall_05, pavement_06, asphalt_02, concrete_layers_02, red_brick_floor, brown_planks_03, painted_metal_shutter, container_side,
+         coast_sand_01, coast_sand_03
   Cielos: kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky, overcast_soil_puresky, qwantani_dawn_puresky (con el color retocado y nubes añadidas)
+Brezo y cesped: ThatchedRoof001A y Grass001, de ambientCG (ambientcg.com), licencia CC0.
+Ventanas, puertas, rejas, toldos y locales de las fachadas: dibujados para este juego con esos materiales.
 Motor 3D: three.js r170, licencia MIT (lib/three-license.txt).
 Tipografia: Saira Condensed, licencia SIL OFL 1.1.
 Moto, animacion, terreno, pueblo, oceano y sonido: creados para este juego.

@@ -4,6 +4,7 @@ import {Loader,tex,arrayTex,setWorldUniforms,worldMat,T as TS} from './gl.js';
 import {Sky} from './sky.js';
 import {Ocean,Wake,Detail,noiseTextures} from './ocean.js';
 import {buildLand,buildPlants,buildFar,Rocks} from './land.js';
+import {Arboles,cargaArboles} from './arboles.js';
 import {buildProps,buildBoat} from './props.js';
 import {CraftModel,setKits,LOOKS,PAL} from './craft.js';
 import {Spray,Post} from './fx.js';
@@ -38,23 +39,25 @@ let prueba=store.get('prueba',0);if(!PRUEBA[prueba])prueba=0;let libre=store.get
 // una prueba de otro lugar recarga la página con ese escenario y sale directamente
 const SAL=(()=>{let v=store.get('salida',null);store.set('salida',null);if(!v&&/^#s-/.test(location.hash)){const[,k,p,l]=location.hash.split('-');v={k,p:+p,l,t:Date.now()}}if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return v&&Date.now()-v.t<120000&&LUGAR[v.l]&&PRUEBA[v.p]?v:null})();
 if(SAL)prueba=SAL.p;let sitio=store.get('lugar','');if(!LUGAR[sitio])sitio=PRUEBA[prueba].m||'calas';setLugar(SAL?SAL.l:PRUEBA[prueba].m||'calas');LAPS=LUGAR[lugar].laps;const BASE=primera(lugar);
-let cond=SAL&&SAL.k!=='crono'?libre:PRUEBA[prueba].c;let ciu=null;let C=COND[cond],time=20,mode='menu',camMode=store.get('cam',0)%2,shake=0,boost=.5,next=0,lapT=0,raceT=0,count=0,paused=false,resScale=1,laps=[],free=false,penal=0,acc=0,msgT=0,cut=true,kind='crono',cro=false,prem,cr;
+let cond=SAL&&SAL.k!=='crono'?libre:PRUEBA[prueba].c;let ciu=null,ciuT=null,arb=null;let C=COND[cond],time=20,mode='menu',camMode=store.get('cam',0)%2,shake=0,boost=.5,next=0,lapT=0,raceT=0,count=0,paused=false,resScale=1,laps=[],free=false,penal=0,acc=0,msgT=0,cut=true,kind='crono',cro=false,prem,cr;
 const inp={l:0,r:0,u:0,d:0,b:0,gx:0,gt:0,gb:0,gk:0,pad:0};
 const frame=()=>arg.sync?Promise.resolve():new Promise(r=>{const t=setTimeout(r,120);requestAnimationFrame(()=>{clearTimeout(t);r()})});
-const TOTAL=arg.total||42469524;let pct=0;const prog=v=>{pct=Math.max(pct,v);$('pf').style.width=(pct*100).toFixed(1)+'%'};
+let pct=0;const prog=v=>{pct=Math.max(pct,v);$('pf').style.width=(pct*100).toFixed(1)+'%'};
 export async function boot(){
  const cv=$('gl');try{R=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance',alpha:false,stencil:false,preserveDrawingBuffer:!!arg.keep})}catch(e){$('ld').textContent='Este navegador no puede mostrar gráficos 3D (WebGL 2). Si la gráfica acaba de fallar, el navegador bloquea el 3D un par de minutos: espera y recarga. Si no, activa la aceleración por hardware.';return}
  if(!R.extensions.has('EXT_color_buffer_float')){$('ld').textContent='La tarjeta gráfica no admite el color HDR que usa el juego.';return}
  R.extensions.get('OES_texture_float_linear');R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.SRGBColorSpace;R.autoClear=false;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.info.autoReset=false;
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead=true;snd.c?.suspend();$('pause').hidden=$('res').hidden=true;$('lost').hidden=false});$('lostb').onclick=()=>{store.set('q','media');location.reload()};
  scene=new THREE.Scene();wscene=new THREE.Scene();shScene=new THREE.Scene();cam=new THREE.PerspectiveCamera(60,1,.2,16000);vcam=new THREE.PerspectiveCamera();
- $('ls').textContent=lugar==='calas'?'Descargando la costa':'Viajando a '+LUGAR[lugar].n;setRuta(BASE);const real=lugar!=='calas';L=new Loader('data/',d=>prog(Math.min(.62,d/TOTAL*.62)));
+ $('ls').textContent=lugar==='calas'?'Descargando la costa':'Viajando a '+LUGAR[lugar].n;setRuta(BASE);const real=lugar!=='calas';L=new Loader('data/',d=>prog(Math.min(.62,d/(arg.total||{calas:46.2e6,nerja:51.6e6}[lugar]||37.7e6)*.62)));
  const t=Q.tex,json=L.json(real?lugar+'.json':'world.json'),skyP=L.json('sky.json'),pj=L.json('plants.json');
  const G=[0,1,2,3,4,5,6],im=(n,s)=>L.img(n+'.webp',s);
  const [wm,wb,sj,pm]=await Promise.all([json,L.b64(real?lugar+'_t.json':'terrain.json'),skyP,pj]);skyJ={amanecer:{el:.12392,az:-.72,rot:-4.47365},...sj};
  const skyImg=L.img('sky_'+cond+'.webp'),suP=real?L.img('suelo_'+lugar+'.webp'):null,modP=real?Promise.all([import('./ciudad.js'),import('./monumentos.js')]):null;
+ const rg=(n,k)=>Array.from({length:n},(_,i)=>i).map(k),ct1=t>=1024?1024:512,ct3=t>=1024?512:256,cP=real?Promise.all([rg(18,i=>im('c'+i+'_d',ct1)),rg(18,i=>im('c'+i+'_n',ct1)),rg(34,i=>im('m'+i+'_d',ct3)),rg(34,i=>im('m'+i+'_n',ct3))].map(q=>Promise.all(q))):Promise.all([im('c0_d',ct1),im('c1_d',ct1),im('c0_n',ct1)]);
  const gdP=Promise.all(G.map(i=>im('t'+i+'_d',t))),gnP=Promise.all(G.map(i=>im('t'+i+'_n',t)));
  const rk=Object.keys(wm.rocks),rP=Promise.all(rk.flatMap(n=>['_d','_n'].map(async s=>[n+s,await im(n+s,Q.tex<2048&&!/boulder|land|face_02|cliff_01/.test(n)?1024:0)])));
+ const arP=Promise.all([cargaArboles(L),im('racimos_d'),im('racimos_n')]);
  const mP=Promise.all([im('caus'),im('splash'),im('plants_d',Q.tex<2048?2048:0),im('plants_n',2048),...['kit_m_g','kit_m_n','gente_m_c','gente_m_n','gente_m_m','kit_f_g','kit_f_n','gente_f_c','gente_f_n','gente_f_m'].map(k=>im(k))]);
  const [gd,gn,rt,mi,si]=await Promise.all([gdP,gnP,rP,mP,skyImg]);prog(.62);
  $('ls').textContent='Levantando los acantilados';await frame();await loadWorld(wb,wm);prog(.68);await frame();
@@ -63,13 +66,14 @@ export async function boot(){
  const mkS=n=>{const d=new THREE.DepthTexture(n,n,THREE.UnsignedIntType);d.compareFunction=THREE.LessEqualCompare;d.minFilter=d.magFilter=THREE.LinearFilter;const r=new THREE.WebGLRenderTarget(n,n,{format:THREE.RedFormat,depthTexture:d,generateMipmaps:false});return r};smA=mkS(Q.sh);smB=mkS(Q.sh);U.smA.value=smA.depthTexture;U.smB.value=smB.depthTexture;
  setWorldUniforms(U);sky=new Sky(R,Q.sky);U.sky.value=sky.rt.texture;scene.add(sky.mesh);prog(.71);await frame();
  const ground={gD:{value:arrayTex(R,gd,t,true)},gN:{value:arrayTex(R,gn,t,false)}};gd.concat(gn).forEach(b=>b.close());prog(.75);await frame();
+ if(real){const[a,b,c,d]=await cP;ciuT={cD:{value:arrayTex(R,a,ct1,true)},cN:{value:arrayTex(R,b,ct1,false)},mD:{value:arrayTex(R,c,ct3,true)},mN:{value:arrayTex(R,d,ct3,false)}};[a,b,c,d].flat().forEach(q=>q.close());await frame()}
  det=new Detail(Q.det);wake=new Wake(Q.wake);wake.p.u.noi.value=noi;wake.clear(R);
  ocean=new Ocean(Q,U);const o=ocean.u;o.bed.value=bedTexture();o.sA.value=det.a.textures[1];o.dA.value=det.a.textures[0];o.dB.value=det.b.texture;o.foamT.value=foam;o.wkW.value=wake.W;wscene.add(ocean.mesh);
- let verde=null,orto=null;if(real){const b=await suP;orto=tex(b,{clamp:1,an:8});const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,512,512);const d=x.getImageData(0,0,512,512).data;verde=(X,Z)=>{const i=Math.floor((X/S+.5)*512),j=Math.floor((Z/S+.5)*512);return i>=0&&j>=0&&i<512&&j<512&&d[(j*512+i)*4+3]<90}}
- land=buildLand(U,Q,ground,orto);scene.add(land.group);scene.add(buildFar(U,ground,W.far));
+ let verde=null,orto=null;if(real){const b=await suP;orto=tex(b,{clamp:1,an:8});const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,512,512);const d=x.getImageData(0,0,512,512).data;verde=(X,Z)=>{const i=Math.floor((X/S+.5)*512),j=Math.floor((Z/S+.5)*512);return i>=0&&j>=0&&i<512&&j<512&&(q=>d[q]<150&&d[q]+d[q+1]+d[q+2]<150)((j*512+i)*4)}}
+ land=buildLand(U,Q,ground,orto,ciuT||{});scene.add(land.group);scene.add(buildFar(U,ground,W.far));
  const tx={};for(const[n,b]of rt){tx[n]=tex(b,{srgb:n.endsWith('_d')})}rocks=new Rocks(U,ground,tx,Q);scene.add(rocks.g);prog(.80);$('ls').textContent='Plantando la ladera';await frame();
- plants=buildPlants(U,Q,{pD:tex(mi[2],{clamp:1,an:4}),pN:tex(mi[3],{clamp:1,an:4})},pm,verde,real?arboles():null);scene.add(plants.group);await frame();
- let props;if(real){$('ls').textContent='Levantando '+LUGAR[lugar].n;await frame();props=await levanta(await modP);await frame()}else props=buildProps();scene.add(props);prog(.85);
+ plants=buildPlants(U,Q,{pD:tex(mi[2],{clamp:1,an:4}),pN:tex(mi[3],{clamp:1,an:4})},pm,verde,real?arboles():null,LUGAR[lugar].hoja);scene.add(plants.group);{const[G,a,b]=await arP;arb=new Arboles(U,G,tex(a,{clamp:1,an:4}),tex(b,{clamp:1,an:4}),plants.P,{ultra:150,alta:110,media:65}[qn]||80,LUGAR[lugar].hoja||[1,1,1]);plants.u.rA.value=arb.R;scene.add(arb.g)}await frame();
+ let props;if(real){$('ls').textContent='Levantando '+LUGAR[lugar].n;await frame();props=await levanta(await modP);await frame()}else{const[a,b,c]=(await cP).map(q=>tex(q,{srgb:0}));a.colorSpace=b.colorSpace=THREE.SRGBColorSpace;props=buildProps({a,b,c})}scene.add(props);prog(.85);
  // escena de sombras del sol
  {const dm=new THREE.ShaderMaterial({uniforms:{ter:U.ter},side:THREE.DoubleSide,vertexShader:`uniform sampler2D ter;attribute float sk;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y=textureLod(ter,p.xz/${TS}+.5,0.).r-sk;gl_Position=projectionMatrix*viewMatrix*p;}`,fragmentShader:'void main(){gl_FragColor=vec4(1.);}'}),bm=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
   for(const m of land.group.children){const c=new THREE.Mesh(m.geometry,dm);c.position.copy(m.position);c.frustumCulled=false;shScene.add(c)}shScene.add(rocks.shadow,plants.shadow);const pc=real?props.userData.sombra:props.clone(true);pc.traverse(q=>{if(q.isMesh&&!q.userData.sm)q.material=bm});shScene.add(pc)}
@@ -91,7 +95,7 @@ export async function boot(){
  if(!arg.stop)requestAnimationFrame(loop)}
 // árboles del plano: especie y altura según el sitio
 function arboles(){const T=W.d.Tr,r=rng(19),O=[];for(let i=0;i<T.length;i+=3){const x=T[i]/10,z=T[i+1]/10,t=T[i+2],y=tAt(x,z);if(t===1||y<.6)continue;O.push({x,y,z,t:t===2?4+(r()*5|0):[0,0,0,3,1][r()*5|0],h:t===2?1.4+r()*2:(lugar==='sevilla'?8:6)+r()*4.5})}return O}
-async function levanta([K,M]){const G=LUGAR[lugar],g=new THREE.Group(),som=new THREE.Group(),mat=K.matCiudad(U,G.tri),pon=(o,s=1)=>{if(!o.i.length)return;const m=new THREE.Mesh(o.geo(),mat);g.add(m);if(s)som.add(new THREE.Mesh(m.geometry))};
+async function levanta([K,M]){const G=LUGAR[lugar],g=new THREE.Group(),som=new THREE.Group(),mat=K.matCiudad(U,G.tri,ciuT,lugar==='nerja'?5:4),pon=(o,s=1)=>{if(!o.i.length)return;const m=new THREE.Mesh(o.geo(),mat);g.add(m);if(s)som.add(new THREE.Mesh(m.geometry))};
  const{out,fino}=K.barrios(lugar,Q);await frame();for(const o of out.values())pon(o);for(const o of fino.values())pon(o,0);await frame();const mu=new K.Obra(),mf=new K.Obra(),mo=new K.Obra(),lj=new K.Obra();K.muelles(lugar,mu,mf);const R=M.monumentos(lugar,mo,mf);K.lejania(lugar,lj);for(const o of[mu,mo])pon(o);pon(mf,0);pon(lj,0);await frame();
  const r=rng(29),P=[],T=W.d.Tr;for(let i=0;i<T.length;i+=3)if(T[i+2]===1){const x=T[i]/10,z=T[i+1]/10,y=tAt(x,z);if(y>.6)P.push({x,y,z,h:6.5+r()*6.5})}P.push(...R.palmas);for(const p of P){p.d=trackDist(p.x,p.z);p.g=r()*6.283;p.t=.95+r()*.4;p.i=(r()-.5)*1.1;p.s=r()}const pal=K.palmeras(U,P,Q);g.add(pal.g);if(pal.s){pal.s.traverse(q=>{q.userData.sm=1});som.add(pal.s)}
  for(const q of R.rotulos){const t=ct2(1024,Math.round(1024*q.h/q.w),x=>{const w=1024,h=x.canvas.height;x.fillStyle=q.f;x.fillRect(0,0,w,h);x.strokeStyle=q.b;x.lineWidth=16;x.strokeRect(20,20,w-40,h-40);x.fillStyle=q.c;x.font='900 '+Math.round(h*.74)+'px "Saira Condensed","Arial Narrow",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(q.t,w/2,h*.54)}),m=new THREE.Mesh(new THREE.PlaneGeometry(q.w,q.h),worldMat(new THREE.MeshStandardMaterial({map:t,roughness:.6,side:THREE.DoubleSide})));m.position.set(...q.p);m.rotation.y=q.g;g.add(m)}
@@ -157,7 +161,7 @@ let duoT=0;function duo(sal){const o=crafts[1],a=me.yaw,f=2.4,r=1.45;o.reset(me.
 function solo(){const o=crafts[1].m;o.nat=0;o.setRider(o.o.sx||'m',o.o.lk||0);for(const c of crafts){c.m.brisa=0;c.m.look=0;c.m.mira=null;c.m.km.envMapIntensity=c.m.pm.envMapIntensity=1}}
 function toMenu(){mode='menu';free=false;cro=true;ruta(BASE);puertas(true);prem.show(false);grid();document.body.dataset.m='menu';wake.clear(R);const k=(START+LUGAR[lugar].menu);me.reset(course.x[k],course.z[k],Math.atan2(course.tx[k],course.tz[k]));me.p.y=waves.h(me.p.x,me.p.z);me.m.firstPerson(false);duo();$('res').hidden=true;best();document.body.classList.remove('cro','free');setTimeout(()=>$('pru').children[prueba].focus({preventScroll:true}),50)}
 function start(k){kind=k===true?'libre':k===false?'carrera':k;const f=free=kind==='libre';cro=kind==='crono';ruta(cro?prueba:BASE);puertas(cro);prem.show(cro);post.lw=post.fl=0;document.body.classList.toggle('cro',cro);if(mode==='menu')solo();snd.start();grid();if(cro)relojes();wake.clear(R);mode=f?'race':'count';count=f?0:3.6;document.body.dataset.m='race';document.body.classList.toggle('free',f);paused=false;$('pause').hidden=true;$('res').hidden=true;camP.set(0,0,0);if(document.activeElement)document.activeElement.blur();if(f)say('Paseo libre','sin rivales ni reloj',2)}
-const fmt=t=>{const m=t/60|0,s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(2).replace('.',',')};
+const fmt=t=>{t=Math.round(t*100)/100;const m=t/60|0,s=Math.max(0,t-m*60);return m+':'+(s<10?'0':'')+s.toFixed(2).replace('.',',')};
 const s1=v=>v.toFixed(1).replace('.',',');
 const marcas=()=>{let B=store.get('crono6',null);if(!B){const V=store.get('crono1v',{}),m=(...k)=>k.map(q=>V[q]).filter(Boolean).sort((x,y)=>y.left-x.left||y.pass-x.pass)[0];B={};for(const[k,v]of[[0,m('0manana','0atardecer')],[1,m('1atardecer')]])if(v)B[k]=v;store.set('crono6',B)}return B};
 function best(){const B=marcas();[...$('pru').children].forEach((e,k)=>{const b=B[k];e.querySelector('i').textContent=b?b.left>0?'récord '+s1(b.left)+' s':b.pass+(b.pass===1?' puerta':' puertas'):'sin marca';e.toggleAttribute('aria-current',k===prueba)})}
@@ -248,10 +252,10 @@ function camera(dt){const c=me,asp=cam.aspect,s=clamp(c.spd/34);let fov=lerp(50,
 const tgt=new THREE.Vector3(),sunS=new THREE.Vector3();
 function draw(dt){U.time.value=time;cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
  if(Math.hypot(cam.position.x-smPos.x,cam.position.z-smPos.y)>70){const fx=cam.position.x+Math.sin(camYaw)*90,fz=cam.position.z+Math.cos(camYaw)*90;renderSun(smA,U.smMA.value,fx,fz,Q.sh>2048?330:240);smPos.set(cam.position.x,cam.position.z)}
- light.target.position.copy(me.p);light.position.copy(me.p).addScaledVector(U.sun.value,45);det.render(R,time,dt,C.th);ocean.update(cam,post.h);const o=ocean.u;o.fA.value=det.f[0].texture;o.wk.value=wake.a.texture;o.wkC.value.copy(wake.c);rocks.cull(cam);const lh=qn==='ultra'?70:qn==='alta'?26:12;for(const c of crafts)if(c!==me){const D=c.p.distanceTo(cam.position);c.m.lod(D<lh,D<lh*.34)};
+ light.target.position.copy(me.p);light.position.copy(me.p).addScaledVector(U.sun.value,45);det.render(R,time,dt,C.th);ocean.update(cam,post.h);const o=ocean.u;o.fA.value=det.f[0].texture;o.wk.value=wake.a.texture;o.wkC.value.copy(wake.c);rocks.cull(cam);arb.cull(cam);const lh=qn==='ultra'?70:qn==='alta'?26:12;for(const c of crafts)if(c!==me){const D=c.p.distanceTo(cam.position);c.m.lod(D<lh,D<lh*.34)};
  R.shadowMap.needsUpdate=true;
  vcam.copy(cam,false);vcam.position.set(cam.position.x,-cam.position.y,cam.position.z);cam.getWorldDirection(tgt);tgt.y*=-1;tgt.add(vcam.position);vcam.up.set(0,1,0).applyQuaternion(cam.quaternion);vcam.up.y*=-1;vcam.up.multiplyScalar(-1);vcam.up.negate();vcam.lookAt(tgt);vcam.updateMatrixWorld();vcam.matrixWorldInverse.copy(vcam.matrixWorld).invert();o.reflM.value.multiplyMatrices(vcam.projectionMatrix,vcam.matrixWorldInverse);
- sky.mesh.visible=false;const hid=crafts.filter(c=>c.m.g.visible&&c.p.distanceToSquared(cam.position)>4900);for(const c of hid)c.m.g.visible=false;rocks.mirror(true);const cl=v=>{land.u.clip.value=rocks.u.clip.value=v;for(const k of rocks.L)k.I[0].material.uniforms.clip.value=v;if(ciu)for(const c of ciu.clips)c.value=v};cl(-.3);R.setRenderTarget(rrt);R.setClearColor(0,0);R.clear();R.render(scene,vcam);sky.mesh.visible=true;rocks.mirror(false);for(const c of hid)c.m.g.visible=true;cl(-999);
+ sky.mesh.visible=false;const hid=crafts.filter(c=>c.m.g.visible&&c.p.distanceToSquared(cam.position)>4900);for(const c of hid)c.m.g.visible=false;rocks.mirror(true);arb.g.visible=false;plants.u.rA.value=0;const cl=v=>{land.u.clip.value=rocks.u.clip.value=v;for(const k of rocks.L)k.I[0].material.uniforms.clip.value=v;if(ciu)for(const c of ciu.clips)c.value=v};cl(-.3);R.setRenderTarget(rrt);R.setClearColor(0,0);R.clear();R.render(scene,vcam);sky.mesh.visible=true;arb.g.visible=true;plants.u.rA.value=arb.R;rocks.mirror(false);for(const c of hid)c.m.g.visible=true;cl(-999);
  o.shT.value=light.shadow.map?light.shadow.map.texture:null;o.shM.value=light.shadow.matrix;o.shOn.value=o.shT.value&&C.disc>0?1:0;
  R.setRenderTarget(post.A);R.setClearColor(0,1);R.clear();R.render(scene,cam);
  R.setRenderTarget(post.B);R.clear();post.cp.render(R,post.B);const n=post;o.res.value.set(n.w,n.h);spray.u.res.value.set(n.w,n.h);spray.u.nf.value.set(cam.near,cam.far);R.render(wscene,cam);
