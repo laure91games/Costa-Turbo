@@ -14,7 +14,7 @@ function layout(){const P=PRUEBA[course.k],r=rng(P.s),G=[{...at(START,0),w:15}],
   if(c++%4===3){for(const s of[Math.sign(a.o+b.o)||1,-(Math.sign(a.o+b.o)||1)]){const p=at(a.i+L*.5,s*13.5);if(deep(p,4)){I.push({...p,k:'reloj',y:1.55,air:0});break}}continue} // reloj fuera de la trazada
   const bow=(r()-.5)*5;for(let j=0;j<3;j++){const t=.28+.22*j,e=t*t*(3-2*t),p=at(a.i+L*t,a.o+(b.o-a.o)*e+bow*Math.sin(t*Math.PI));if(deep(p,1.5))I.push({...p,k:'aro',y:0,air:0})}}
  for(const q of ramps){const p=at(q.i,0),d=24;I.push({i:(q.i+6)%N,o:0,x:p.x+q.tx*d,z:p.z+q.tz*d,tx:q.tx,tz:q.tz,k:'reloj',y:5.5,air:1})} // reloj en el aire: hay que saltar
- return{gates:G,items:I}}
+ const S0=at(START-6,0);return{gates:G,items:I.filter(q=>Math.hypot(q.x-S0.x,q.z-S0.z)>13)}} // nada encima de la salida
 export class Crono{
  constructor(){this.load()}
  load(){this.k=course.k;Object.assign(this,layout());this.reset()}
