@@ -1,6 +1,6 @@
 import numpy as np,json,zlib,base64,math,sys
 from scipy.ndimage import gaussian_filter as gf
-S=1844.;NOM={'mal':'malaga','sev':'sevilla','ner':'nerja','umb':'umbria'}
+S=1844.;NOM={'bur':'burriana','mal':'malaga','sev':'sevilla','ner':'nerja','umb':'umbria'}
 def mat(i):
     n,x,y,z,ya,pi,ro,s,sy=i;c,k=math.cos,math.sin
     Ry=np.array([[c(ya),0,k(ya)],[0,1,0],[-k(ya),0,c(ya)]]);Rx=np.array([[1,0,0],[0,c(pi),-k(pi)],[0,k(pi),c(pi)]]);Rz=np.array([[c(ro),-k(ro),0],[k(ro),c(ro),0],[0,0,1]]);return Ry@Rx@Rz@np.diag([s,s*sy,s]),np.array([x,y,z])
@@ -14,7 +14,7 @@ for k in sys.argv[1:]:
         u=np.round((np.clip(H,lo,hi)-lo)/(hi-lo)*65535/paso)*paso;u=u.astype(np.uint16);d=u.copy();d[:,1:]=u[:,1:]-u[:,:-1];b=d.view(np.uint8).reshape(*d.shape,2);return np.stack([b[...,0],b[...,1]],0)
     if k=='ner':w=np.load('tmpn/tmp/world.npz');T,U,Z=w['T'],w['U'],w['Z']
     else:T,U,Z=q['h'],q['U'],q['h']
-    put('T',h16(T,paso=4));U2=U.reshape(1024,2,1024,2)
+    put('T',h16(np.where(T>-1.2,T,np.round((T+32)*65535/532/4)*4*532/65535-32),paso=1) if k=='bur' else h16(T,paso=4));U2=U.reshape(1024,2,1024,2)
     U2=U2.max((1,3)) if k=='ner' else U2.mean((1,3));put('U',h16(U2,paso=4))
     ao=np.ones_like(T)
     for s,g in((2,.10),(6,.05),(18,.022)):ao=ao/(1+np.maximum(0,gf(np.maximum(T,Z),s)-T)*g*2.2)
@@ -22,8 +22,8 @@ for k in sys.argv[1:]:
     F,Fm=c['F'],c['Fm'];put('F',h16((F+60)/Fm[3]-32))
     for n in('Ev','En','Eh','Wv','Wn','Wh','Tr','Hv','Hn'):put(n,c[n])
     R={}
-    if k in('ner','umb'):
-        I=json.load(open('tmpn/tmp/inst.json' if k=='ner' else 'out/inst_umb.json'));names=sorted({i[0] for i in I})
+    if k in('ner','umb','bur'):
+        I=json.load(open('tmpn/tmp/inst.json' if k=='ner' else f'out/inst_{k}.json'));names=sorted({i[0] for i in I})
         for n in names:
             d=np.load(f'../pc/tmp/{n}.npz');m={'ps':float(np.abs(d['p0']).max()/32767),'r':float(np.linalg.norm(d['p0'],axis=1).max())}
             for l in range(3):

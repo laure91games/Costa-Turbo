@@ -21,13 +21,18 @@ const TOMAS={
  umbria:[{d:[-560,640,-1250],h:[-470,620,-1230],m:[-310,0,-300],f:52,s:2.5},
   {d:[-440,15,170],h:[-405,12,60],m:[-250,4,60],n:[-170,4,190],f:50,s:2.5,t:'Playa de la Ría'},
   {d:[-640,24,-620],h:[-540,16,-700],m:[-430,4,-560],n:[-416,7,-588],f:48,s:2.5,t:'El espigón'},
-  {d:[60,16,-440],h:[-90,12,-410],m:[-40,5,-280],n:[-190,5,-330],f:50,s:2.5,t:'Playa de Punta Umbría'}]};
+  {d:[60,16,-440],h:[-90,12,-410],m:[-40,5,-280],n:[-190,5,-330],f:50,s:2.5,t:'Playa de Punta Umbría'}],
+ burriana:[{d:[-700,560,-1010],h:[-740,540,-940],m:[-165,0,40],f:52,s:2.5},
+  {d:[-70,17,-60],h:[10,13,-120],m:[150,9,-200],n:[186,10,-226],f:50,s:2.6,t:'El escenario grande'},
+  {d:[-230,20,60],h:[-120,24,170],m:[60,20,250],n:[104,28,330],f:52,s:2.5,t:'La noria y el camping'},
+  {d:[-330,18,250],h:[-420,16,300],m:[-430,4,370],n:[-300,5,430],f:50,s:2.5,t:'El espigón'}]};
 // lo que se señala en la vista general: [nombre, x, altura, z]
 const SITIOS={calas:[['El faro',185,66,-218],['El pueblo',60,30,428],['El paso estrecho',-140,4,160],['El farallón',65,9,-125]],
  nerja:[['Balcón de Europa',258,18,-10],['Playa Carabeo',-25,5,214],['El Cototo',-165,9,255],['Playa de Burriana',-420,4,545],['El Ayo',-590,8,744]],
  sevilla:[['Puente de Triana',309,12,429],['La Maestranza',-42,16,382],['Torre del Oro',-225,36,-12],['Puente de San Telmo',-220,12,-188],['La Giralda',-558,98,407]],
  malaga:[['El Pompidou',-366,12,329],['Muelle Uno',-215,8,30],['La Farola',-201,34,-192],['El crucero',-186,44,-856],['La catedral',284,80,492]],
- umbria:[['Playa de la Ría',-262,6,70],['Puerto deportivo',-190,9,330],['Torre Almenara',335,23,505],['El espigón',-472,6,-246],['Playa de Punta Umbría',235,6,-190],['Isla de Saltés',-770,5,-60]]};
+ umbria:[['Playa de la Ría',-262,6,70],['Puerto deportivo',-190,9,330],['Torre Almenara',335,23,505],['El espigón',-472,6,-246],['Playa de Punta Umbría',235,6,-190],['Isla de Saltés',-770,5,-60]],
+ burriana:[['Escenario grande',186,26,-228],['Escenario de la playa',118,16,62],['La noria',104,58,330],['El espigón',-330,5,415],['Far Negre',-92,10,-491],['El puerto',560,8,-330]]};
 const FIN=3.1,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),suave=t=>t*t*(3-2*t);
 export class Vuelo{
  constructor(k,U,esc,quieto){this.T=quieto?TOMAS[k].slice(0,1):TOMAS[k];this.quieto=quieto;this.k=k;this.i=-1;this.t=0;this.ya=0;

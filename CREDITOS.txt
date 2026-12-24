@@ -9,7 +9,7 @@ Rocas, arboles, arbustos, texturas de suelo y cielos: Poly Haven (polyhaven.com)
   Fachadas, muros y pavimentos: white_plaster_02, concrete_wall_003, brick_wall_09, clay_roof_tiles_02, sandstone_blocks_05, rock_wall_11,
          stone_wall_05, pavement_06, asphalt_02, concrete_layers_02, red_brick_floor, brown_planks_03, painted_metal_shutter, container_side,
          coast_sand_01, coast_sand_03
-  Cielos: kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky, overcast_soil_puresky, qwantani_dawn_puresky (con el color retocado y nubes añadidas)
+  Cielos: kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky, overcast_soil_puresky, qwantani_dawn_puresky (con el color retocado y nubes añadidas), the_sky_is_on_fire (sin los edificios del horizonte)
 Brezo y cesped: ThatchedRoof001A y Grass001, de ambientCG (ambientcg.com), licencia CC0.
 Ventanas, puertas, rejas, toldos y locales de las fachadas: dibujados para este juego con esos materiales.
 Motor 3D: three.js r170, licencia MIT (lib/three-license.txt).
@@ -18,14 +18,16 @@ Moto, animacion, terreno, pueblo, oceano y sonido: creados para este juego.
 
 Camisa, pantalones y coleta: propios, ajustados sobre el cuerpo base de MakeHuman (makehumancommunity.org), licencia CC0.
 
-Nerja, Sevilla, Malaga y Punta Umbria:
+Nerja, Sevilla, Malaga, Punta Umbria y Burriana:
 - Edificios, calles, playas, arboles y linea de costa: (c) colaboradores de OpenStreetMap, licencia Open Database License (ODbL) 1.0. https://www.openstreetmap.org/copyright
-  Los archivos data/nerja*.json, data/sevilla*.json, data/malaga*.json y data/umbria*.json son una base de datos derivada y se ofrecen con la misma licencia ODbL.
-- Relieve: obra derivada de MDT05 y MDT25 2008-2015 CC BY 4.0 scne.es, Instituto Geografico Nacional. https://www.scne.es
+  Los archivos data/nerja*.json, data/sevilla*.json, data/malaga*.json, data/umbria*.json y data/burriana*.json son una base de datos derivada y se ofrecen con la misma licencia ODbL.
+- Relieve (salvo Burriana): obra derivada de MDT05 y MDT25 2008-2015 CC BY 4.0 scne.es, Instituto Geografico Nacional. https://www.scne.es
 - En Punta Umbria, los chalets, la altura de los edificios y los barcos son aproximados, y el tramo final del espigon mide la mitad de lo real para que la vuelta no sea eterna.
+- En Burriana, la costa, los espigones, el puerto, las calles y el paseo salen del plano; el relieve de la playa, las casas, la silueta de las sierras y todo el festival (escenarios, publico, noria, globo, camping y musica) son decorado propio. No hay marcas ni relacion con ningun festival.
 - Los monumentos estan modelados para este juego, de forma simplificada. El juego no tiene relacion con los establecimientos ni las instituciones que aparecen.
 
-Personas: Microsoft Rocketbox Avatar Library (Sports_Female_01 y Sports_Male_01), con cambios de postura, forma, ropa y color.
+Personas: Microsoft Rocketbox Avatar Library, con cambios de postura, forma, ropa y color. Corredores: Sports_Female_01 y Sports_Male_01.
+Publico del festival: Female_Adult_08, Female_Adult_17, Female_Party_01, Male_Adult_01, Male_Adult_16, Sports_Female_01, Sports_Female_02, Sports_Male_01 y Sports_Male_04.
 https://github.com/microsoft/Microsoft-Rocketbox
 
 MIT License

@@ -6,7 +6,7 @@ const HL=1.12,HR=.60,INR=1.15;                      // cápsula del casco (media
 const IDLE={steer:0,thr:0,brk:0,boost:0,top:33.5};
 // rampas, carriles de turbo y barreras de flotadores del recorrido; cfg: vueltas y nivel de los rivales
 export const ramps=[],carriles=[],vallas=[],cfg={laps:2,nivel:.35,atajos:true};
-const ponPista=()=>{ramps.splice(0,99,...course.rampas.map(q=>({L:9,W:3.1,H:2.15,y:0,i:q.i,l:q.l,at:q.at,x:q.x,z:q.z,tx:q.tx,tz:q.tz})));carriles.splice(0,99,...course.turbo.map(q=>({y0:0,L:15,W:2.7,i:q.i,l:q.l,x:q.x,z:q.z,tx:q.tx,tz:q.tz})));
+const ponPista=()=>{ramps.splice(0,99,...course.rampas.map(q=>({L:9,W:q.W||3.1,H:2.15,y:0,i:q.i,l:q.l,at:q.at,x:q.x,z:q.z,tx:q.tx,tz:q.tz})));carriles.splice(0,99,...course.turbo.map(q=>({y0:0,L:15,W:2.7,i:q.i,l:q.l,x:q.x,z:q.z,tx:q.tx,tz:q.tz})));
  vallas.splice(0,99,...course.vallas.map(({i,l,v:[x,z,X,Z]})=>{const h=Math.hypot(X-x,Z-z)/2;return{n:'valla',i,l,x:(x+X)/2,z:(z+Z)/2,ux:(X-x)/h/2,uz:(Z-z)/h/2,h:h-.35,r:.42,e:.3,k:.45,bajo:1}}))};ponPista();
 const rampY=t=>.12+2.15*t*t*(1.6-.6*t),rampS=t=>2.15*(3.2*t-1.8*t*t)/9;
 const KEEL=[[1.4,-.05],[.8,.26],[0,.34],[-1.35,.31]]; // puntos de apoyo de la quilla: distancia al centro y calado
@@ -18,6 +18,8 @@ setGates(course.gates);
 export function setRuta(k){setCourse(k);ponPista();setGates(course.gates)}
 // obstáculos fijos: patas del arco y veleros fondeados (los añade el juego)
 export const fixed=[];
+// paneles de flechas de las curvas: ceden al golpearlos, como las boyas
+export const paneles=[];
 const v=new THREE.Vector3(),fw=new THREE.Vector3(),e=new THREE.Euler(0,0,0,'YXZ'),qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),qC=new THREE.Quaternion(),SEAT=new THREE.Vector3(0,1.12,-.12);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Craft{
@@ -116,7 +118,7 @@ export class Craft{
    if(f&&this.spd>f.spd-1.5){if(fd>10&&cv<.5)lane=lerp(lane,f.side||0,.8);else if(fd<=10){if(a.vf!==f||(a.vt-=dt)<0){a.vf=f;a.vt=1.3;const o=f.side||0,lo=course.lo[kL],hi=course.hi[kL];a.vs=hi-o<3.4?-1:o-lo<3.4?1:Math.sign(course.li[kC]-o)||1}lane=(f.side||0)+a.vs*3.7}}else a.vf=null;
    a.tp=(a.tp??2)-dt;if(b&&!f&&ag>.35&&a.tp<0&&cv<.7){a.tp=5+Math.random()*4-ag*2;a.td=1.1;a.tl=clamp((b.side||0)-(this.side||0),-3.2,3.2)+(this.side||0)}if(a.td>0){a.td-=dt;lane=a.tl}}
   // rampas: la toma o la rodea; carriles de turbo: va a por ellos si no le pillan lejos
-  for(let j=0;j<ramps.length;j++){const r=ramps[j],d=ad(r.i),k='r'+j;if(r.at)continue;if(d<M(75)||d>N-M(7)){a.d[k]??=Math.random()<.3+.6*ag||Math.abs(r.l)<2?1:0;if(a.d[k]){lane=r.l;fijo=1}else if(Math.abs(lane-r.l)<6.3){const s=Math.sign(course.li[r.i]-r.l)||1;lane=r.l+s*6.6}}else delete a.d[k]}
+  for(let j=0;j<ramps.length;j++){const r=ramps[j],d=ad(r.i),k='r'+j;if(r.at)continue;if(d<M(75)||d>N-M(7)){a.d[k]??=Math.random()<.3+.6*ag||Math.abs(r.l)<2?1:0;if(a.d[k]){lane=r.l;fijo=1}else if(Math.abs(lane-r.l)<r.W+3.2){const s=Math.sign(course.li[r.i]-r.l)||1;lane=r.l+s*(r.W+3.5)}}else delete a.d[k]}
   if(!fijo)for(let j=0;j<carriles.length;j++){const r=carriles[j],d=ad(r.i),k='t'+j;if(d<M(60)||d>N-M(6)){a.d[k]??=Math.random()<.45+.4*ag?1:0;if(a.d[k])lane=r.l}else delete a.d[k]}
   if(!fijo)lane=clamp(lane,course.lo[kL]+.6,course.hi[kL]-.6);
   // esquiva al de al lado; los más agresivos aprietan cuando van en paralelo
@@ -125,7 +127,7 @@ export class Craft{
    else if(Math.abs(f)<=3&&Math.abs(s)<3.2)push+=(s>0?1:-1)*(3.2-Math.abs(s))*(o===me&&ag>.6&&Math.sin(t*.7+ag*9)>.35?-.7:1.1)}
   a.av=lerp(a.av||0,clamp(push*1.6,-4,4)*(fijo?.4:1),1-Math.exp(-dt*5));a.l=lerp(a.l??lane,lane,1-Math.exp(-dt*(fijo?2.6:1.7)));const ln=a.l+a.av;
   let X,Z,vt;const cq=Q?.v?cercano(Q,this.p):null; // si el atajo se tuerce mucho, manda el punto más cercano del propio atajo
-  if(cq&&cq.d<34&&cq.j>0){const n=Q.x.length-1,j=Math.min(n,cq.j+Math.round((7+sp*.5)/(Q.len/n)));if(cq.j<n-3){X=Q.x[j]-Q.tz[j]*a.av*.3;Z=Q.z[j]+Q.tx[j]*a.av*.3;vt=cq.j<n*.26?Q.v+2*ag:40}}
+  if(cq&&cq.d<34&&cq.j>0){const n=Q.x.length-1,j=Math.min(n,cq.j+Math.round((7+sp*.5)/(Q.len/n)));if(cq.j<n-3){X=Q.x[j]-Q.tz[j]*a.av*.3;Z=Q.z[j]+Q.tx[j]*a.av*.3;vt=cq.j<n*(Q.k||.26)?Q.v+2*ag:40}}
   else if(Q&&!Q.v){const n=Q.x.length-1,w=j=>{const f=j-Q.a;return((f+N/2)%N+N)%N-N/2},u=clamp((w((i+M(5+sp*.45))%N)-w(Q.a))/Q.L*n,-1,n),m=ad(Q.b)<M(26)&&ad(Q.b)<N/2;if(u>=0&&!(m&&u>=n)){const j=Math.min(n,Math.ceil(u));X=Q.x[j]-Q.tz[j]*a.av*.3;Z=Q.z[j]+Q.tx[j]*a.av*.3;vt=ad(Q.a)>N/2||ad(Q.a)<M(12)?26+3*ag:40}}
   if(X==null){X=course.x[kL]-course.tz[kL]*ln;Z=course.z[kL]+course.tx[kL]*ln;vt=course.vm[(i+M(sp*.3))%N]*(a.cv??1);if(Q?.v&&ad(Q.a)<M(80))vt=Math.min(vt,Q.v+2+ad(Q.a)*seg*.14)}
   const d=wrap(Math.atan2(X-this.p.x,Z-this.p.z)-this.yaw);
@@ -162,8 +164,9 @@ function bump(c,o,im,el,k,kind){const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),X=o.
  const vx=(o.vx||0)-c.v.x-c.vy*rz,vz=(o.vz||0)-c.v.z+c.vy*rx,vn=vx*nx+vz*nz;if(vn>=0)return 0;const rn=rz*nx-rx*nz,J=-(1+el)*vn/(1+im+rn*rn/INR),tx=-nz,tz=nx,vt=vx*tx+vz*tz,Jt=clamp(-vt*.4,-.2*J,.2*J);c.kick(rx,rz,-nx*J-tx*Jt,-nz*J-tz*Jt);if(im){o.vx+=(nx*J+tx*Jt)*im;o.vz+=(nz*J+tz*Jt)*im}
  const s=-vn*k;if(s>1)c.hitBy(kind,s,rx,.3,rz,-nx,-nz,null,14);return s}
 const tmp={x:0,z:0,ux:0,uz:1,h:0,r:0};
-export function obstacles(L,h){for(const b of buoys){const k=Math.exp(-h*1.3);b.vx=(b.vx+(b.x0-b.x)*2.2*h)*k;b.vz=(b.vz+(b.z0-b.z)*2.2*h)*k;b.x+=b.vx*h;b.z+=b.vz*h}
- for(const c of L){for(const b of buoys){const X=b.x-c.p.x,Z=b.z-c.p.z;if(X*X+Z*Z>12||c.p.y>2.2)continue;b.ux=0;b.uz=1;b.h=0;b.r=.78;bump(c,b,3.2,.35,.42,'boya')}
+export function obstacles(L,h){for(const b of buoys){const k=Math.exp(-h*1.3);b.vx=(b.vx+(b.x0-b.x)*2.2*h)*k;b.vz=(b.vz+(b.z0-b.z)*2.2*h)*k;b.x+=b.vx*h;b.z+=b.vz*h}for(const b of paneles){const k=Math.exp(-h*1.3);b.vx=(b.vx+(b.x0-b.x)*2.2*h)*k;b.vz=(b.vz+(b.z0-b.z)*2.2*h)*k;b.x+=b.vx*h;b.z+=b.vz*h}
+ for(const c of L){for(const b of paneles){const X=b.x-c.p.x,Z=b.z-c.p.z;if(X*X+Z*Z<16&&c.p.y<2.4)bump(c,b,2.2,.3,.42,'panel')}
+  for(const b of buoys){const X=b.x-c.p.x,Z=b.z-c.p.z;if(X*X+Z*Z>12||c.p.y>2.2)continue;b.ux=0;b.uz=1;b.h=0;b.r=.78;bump(c,b,3.2,.35,.42,'boya')}
   for(const o of fixed)if(!o.off)bump(c,o,0,o.e??.3,o.k??1,o.n);if(c.air<.08||c.p.y<c.wy+.75)for(const o of vallas)bump(c,o,0,o.e,o.k,o.n);
   for(const r of ramps){const dx=c.p.x-r.x,dz=c.p.z-r.z;if(dx*dx+dz*dz>60)continue;const a=dx*r.tx+dz*r.tz,b=dx*-r.tz+dz*r.tx,y=r.y+rampY(clamp((a+r.L/2)/r.L));
    if(a>-.6&&c.p.y<y-.55&&Math.abs(b)>r.W-.4){const s=Math.sign(b);tmp.x=r.x+r.tx*2.3-r.tz*s*(r.W-.05);tmp.z=r.z+r.tz*2.3+r.tx*s*(r.W-.05);tmp.ux=r.tx;tmp.uz=r.tz;tmp.h=2.2;tmp.r=.42;bump(c,tmp,0,.3,.7,'rampa')}

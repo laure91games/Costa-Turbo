@@ -4,9 +4,9 @@ import {MOVIL} from './disp.js';
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
 export const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 export function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
-// las cinco fases: una por lugar, con su recorrido, su tiempo fijo y sus elementos. id: fila de la clasificación (si cambia el recorrido o el reloj, hace falta una fila nueva)
+// las seis fases: una por lugar, con su recorrido, su tiempo fijo y sus elementos. id: fila de la clasificación (si cambia el recorrido o el reloj, hace falta una fila nueva)
 // P trazado · laps vueltas de la carrera · ng puertas de la carrera · g, t0, oro, plata y s: puertas, segundos al salir, medallas y semilla del contrarreloj
-// rampas y turbo: [x,z] (y su rumbo, si no es el de la trazada) · vallas: barreras de flotadores [x1,z1,x2,z2], que se rodean o se saltan por su rampa · atajos: pasos alternativos que se saltan un trozo; con arco si llevan cartel
+// rampas y turbo: [x,z] (y su rumbo, si no es el de la trazada, y su media anchura) · vallas: barreras de flotadores [x1,z1,x2,z2], que se rodean o se saltan por su rampa · atajos: pasos alternativos que se saltan un trozo; con arco si llevan cartel
 export const PRUEBA=[
  {id:10,n:'Las calas',m:'calas',c:'amanecer',laps:3,ng:13,g:20,t0:18,oro:42,plata:22,s:77,
   P:[[-30,303],[20,309],[90,312],[180,300],[262,244],[308,170],[322,95],[326,32],[288,-32],[215,-58],[150,-76],[106,-122],[70,-165],[22,-152],[-2,-106],[-50,-66],[-100,-30],[-131,20],[-135,70],[-134,105],[-139,140],[-142,176],[-130,218],[-95,268]],
@@ -27,13 +27,18 @@ export const PRUEBA=[
  {id:14,n:'Punta Umbría',m:'umbria',c:'manana',laps:2,ng:19,g:26,t0:30,oro:42,plata:20,s:907,
   P:[[-374,84],[-362,16],[-376,-48],[-430,-92],[-490,-146],[-545,-222],[-590,-310],[-607,-400],[-596,-490],[-556,-575],[-500,-636],[-432,-662],[-372,-640],[-333,-576],[-290,-512],[-215,-476],[-140,-428],[-55,-412],[18,-388],[70,-400],[86,-444],[56,-486],[-12,-498],[-78,-540],[-150,-552],[-212,-612],[-262,-698],[-346,-754],[-446,-764],[-534,-724],[-592,-652],[-650,-574],[-684,-470],[-668,-368],[-618,-290],[-588,-214],[-606,-132],[-576,-54],[-540,12],[-528,82],[-484,134],[-420,138]],
   rampas:[[-481.6,-545.05,.985,.172],[-560,-248],[-92,-420],[-243,-668],[-592,-196]],turbo:[[-366,20],[-250,-494],[-44,-520],[-616,-618],[-548,-6]],vallas:[],
-  atajos:[{arco:1,v:21,P:[[-603,-452],[-598,-490],[-577,-524],[-538,-542],[-481.6,-545.05],[-440,-538],[-392,-525],[-340,-511],[-296,-513],[-262,-500]]}]}];
+  atajos:[{arco:1,v:21,P:[[-603,-452],[-598,-490],[-577,-524],[-538,-542],[-481.6,-545.05],[-440,-538],[-392,-525],[-340,-511],[-296,-513],[-262,-500]]}]},
+ {id:15,n:'Burriana',m:'burriana',c:'anochecer',laps:2,ng:22,g:26,t0:30,oro:42,plata:20,s:1013,
+  P:[[-22,-408],[24,-390],[51,-345],[63,-287],[56,-227],[35,-160],[9,-90],[-17,-19],[-47,56],[-85,136],[-135,211],[-200,270],[-282,303],[-362,308],[-436,282],[-498,266],[-548,292],[-566,346],[-554,402],[-566,460],[-614,492],[-664,466],[-676,402],[-650,326],[-600,256],[-532,200],[-452,154],[-370,120],[-296,78],[-250,20],[-248,-48],[-276,-112],[-282,-178],[-246,-238],[-190,-282],[-150,-338],[-112,-388],[-68,-412]],
+  rampas:[[-421.5,353.7,-0.463,0.886,4.4],[47.6,-196.8,null,null,4.6],[16.9,-111.1,null,null,4.6],[-14.4,-25.7,null,null,4.6],[-77.2,125.9,null,null,3.4],[-564.1,365.3,null,null,3.1],[-643.7,316.4,null,null,3.6],[-533.0,197.0,null,null,3.1],[-448.3,155.6,null,null,3.1],[-343.2,107.0,null,null,3.6],[-254.1,-65.8,null,null,3.4],[-190.0,-282.0,null,null,4.2]],turbo:[[-42.3,45.0],[-131.9,207.3],[-678.1,403.7],[-597.7,256.5],[-256.6,33.7],[-283.6,-167.1],[-131.3,-365.3]],vallas:[],
+  atajos:[{arco:1,v:24,lim:262,k:.44,P:[[-200,270],[-280,284],[-352,279],[-396,304],[-421.5,353.7],[-436,382],[-462,420],[-505,456],[-560,482],[-614,492]]}]}];
 // lugares: ol olas respecto al tiempo elegido, az rumbo del sol, agua, color de los recercados y a qué punto del recorrido mira el menú
 export const LUGAR={calas:{n:'Las calas',ol:1,menu:34},
  nerja:{n:'Nerja',con:{amanecer:1.09},fog:{amanecer:.75},hoja:[.86,.94,.92],ol:.9,menu:22,az:{amanecer:-2.62,manana:-1.95,atardecer:-.42,temporal:-1.6},agua:[1.0,1.18,1.12],tri:['#d9c9a4','#b9c9cf']},
  sevilla:{n:'Sevilla',hoja:[.66,.86,.86],ol:.24,menu:74,rio:1,az:{amanecer:-2.75,manana:-1.9,atardecer:-.30,temporal:-1.6},deep:[.0085,.0125,.0060],scat:[.034,.045,.019],tri:['#d9a035','#a8492f']},
  malaga:{n:'Málaga',hoja:[.72,.88,.86],ol:.40,menu:76,ex:{temporal:1.5},con:{temporal:1.12},sat:{temporal:1.12},fog:{temporal:.5},az:{amanecer:-2.7,manana:-1.9,atardecer:-.4,temporal:-1.6},deep:[.0050,.0200,.0250],scat:[.0170,.0640,.0600],tri:['#e4d6b6','#c98a5a']},
- umbria:{n:'Punta Umbría',hoja:[.80,.92,.80],ol:1.12,menu:14,ex:{manana:1.24},sat:{manana:1.05},az:{amanecer:-1.5,manana:-2.35,atardecer:-.6,temporal:-1.6},agua:[1.15,.92,.86],tri:['#d9a24a','#b9c9cf']}};
+ umbria:{n:'Punta Umbría',hoja:[.80,.92,.80],ol:1.12,menu:14,ex:{manana:1.24},sat:{manana:1.05},az:{amanecer:-1.5,manana:-2.35,atardecer:-.6,temporal:-1.6},agua:[1.15,.92,.86],tri:['#d9a24a','#b9c9cf']},
+ burriana:{n:'Burriana',fog:{anochecer:.55},hoja:[.82,.92,.80],ol:.80,menu:180,az:{amanecer:-2.7,manana:-1.95,atardecer:.36,temporal:-1.6,anochecer:.42},agua:[1.0,1.05,1.0],tri:['#d9b27a','#b9c9cf']}};
 // en Punta Umbría la ría queda resguardada: menos ola y agua más turbia que en el mar abierto (1 mar, .45 ría)
 const RB=[[-588,-416],[-478,-508],[-300,-350],[-100,-150],[500,900]];
 export function kRia(x,z){if(lugar!=='umbria')return 1;let b=RB[0][1];for(let i=0;i<4;i++)if(z>RB[i][0])b=lerp(RB[i][1],RB[i+1][1],clamp((z-RB[i][0])/(RB[i+1][0]-RB[i][0])));return x>b?1:lerp(.45,1,sstep(-330,-588,z))}
@@ -45,11 +50,11 @@ const curva=(P,c,n)=>{const cv=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vec
 const cerca=(o,x,z)=>{let b=1e9,i=0;o.x.forEach((X,k)=>{const d=(X-x)**2+(o.z[k]-z)**2;if(d<b){b=d;i=k}});return{i,l:(x-o.x[i])*-o.tz[i]+(z-o.z[i])*o.tx[i],x,z,tx:o.tx[i],tz:o.tz[i]}};
 const REC=PRUEBA.map(p=>{const N=course.N,o=curva(p.P,true,N),seg=o.len/N;
  // los datos tercero y cuarto, si están, son el rumbo; si no, sigue la trazada
- const A=(p.atajos||[]).map(q=>({...curva(q.P,false),arco:q.arco,v:q.v})),pon=L=>L.map(([x,z,dx,dz])=>{const q=cerca(o,x,z),w=A.map(a=>cerca(a,x,z)).find(w=>Math.hypot(w.x-x,w.z-z,w.l)<4&&w.i>0);if(w&&Math.abs(q.l)>10)Object.assign(q,{at:1,tx:w.tx,tz:w.tz});if(dz!=null){q.tx=dx;q.tz=dz}return q});o.rampas=pon(p.rampas);o.turbo=pon(p.turbo);
+ const A=(p.atajos||[]).map(q=>({...curva(q.P,false),arco:q.arco,v:q.v,lim:q.lim,k:q.k})),pon=L=>L.map(([x,z,dx,dz,W])=>{const q=cerca(o,x,z),w=A.map(a=>cerca(a,x,z)).find(w=>Math.hypot(w.x-x,w.z-z,w.l)<4&&w.i>0);if(w&&Math.abs(q.l)>10)Object.assign(q,{at:1,tx:w.tx,tz:w.tz});if(dz!=null){q.tx=dx;q.tz=dz}if(W)q.W=W;return q});o.rampas=pon(p.rampas);o.turbo=pon(p.turbo);
  o.vallas=p.vallas.map(v=>({...cerca(o,(v[0]+v[2])/2,(v[1]+v[3])/2),v}));
  o.atajos=A.map(r=>{r.a=cerca(o,r.x[0],r.z[0]).i;r.b=cerca(o,r.x.at(-1),r.z.at(-1)).i;r.L=((r.b-r.a)%N+N)%N;return r});
  // zonas sin puertas: de la llegada a una rampa o barrera hasta donde se vuelve a pisar agua
- o.zonas=[...o.rampas.filter(r=>!r.at).map(r=>[r.i-Math.round(24/seg),r.i+Math.round(88/seg)]),...o.atajos.map(q=>[q.b-Math.round(16/seg),q.b+Math.round(38/seg)]),...o.atajos.filter(q=>q.v).map(q=>[q.a,q.a+Math.round(132/seg)]),...o.vallas.filter(v=>Math.abs(v.l)<45&&!(p.atajos?.[0].arco)).map(v=>[v.i-Math.round(24/seg),v.i+Math.round(82/seg)])];
+ o.zonas=[...o.rampas.filter(r=>!r.at).map(r=>[r.i-Math.round(24/seg),r.i+Math.round(88/seg)]),...o.atajos.map(q=>[q.b-Math.round(16/seg),q.b+Math.round(38/seg)]),...o.atajos.filter(q=>q.v).map(q=>[q.a,q.a+Math.round((q.lim||132)/seg)]),...o.vallas.filter(v=>Math.abs(v.l)<45&&!(p.atajos?.[0].arco)).map(v=>[v.i-Math.round(24/seg),v.i+Math.round(82/seg)])];
  const fuera=i=>{for(let n=0;n<9;n++){const z=o.zonas.find(([a,b])=>((i-a)%N+N)%N<b-a);if(!z)break;i=((z[1])%N+N)%N}return i};
  o.gates=[];let u=-99;for(let g=0;g<p.ng;g++){const i=g?fuera(Math.round(g/p.ng*N+START)%N):START,a=((i-START)%N+N)%N;if(g&&(a-u<58/seg||N-a<45/seg))continue;u=a;o.gates.push({i,x:o.x[i],z:o.z[i],tx:o.tx[i],tz:o.tz[i],w:g===0?15:11.5})}return o});
 export function setCourse(k){const r=REC[k];course.k=k;course.len=r.len;course.li=null;for(const a of['x','z','tx','tz','gates','rampas','turbo','vallas','atajos','zonas'])course[a].splice(0,course[a].length,...r[a])}

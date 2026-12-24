@@ -2,6 +2,7 @@
 import {K,HEX,Obra} from './ciudad.js';
 import {tAt,hAt,W,rng,clamp,trackDist} from './world.js';
 import {LITE} from './gl.js';
+import {estructuras} from './festival.js';
 const L=(h,e=0,s=0)=>({k:K.LISO,c:HEX(h),e,s}),M=(k,h,s=0)=>({k,c:HEX(h),s}),BL='#f2efe7',HI='#2a2c2e';
 const lineal=(a,b,t)=>a+(b-a)*t;
 function almenas(o,ax,az,bx,bz,y,w,O,p=1.9,h=1.15){const l=Math.hypot(bx-ax,bz-az),n=Math.floor(l/p),g=Math.atan2(bx-ax,bz-az)+1.5708;for(let i=0;i<n;i++){const t=(i+.5)/n;o.caja(lineal(ax,bx,t),y,lineal(az,bz,t),.95,h,w,g,O)}}
@@ -180,4 +181,22 @@ function umbria(o,f,R){const r=rng(71),BLC=L('#f6f4ee',88);
  // al fondo, Huelva: chimeneas del polo químico, depósitos y el monumento de la Punta del Sebo
  {const CH=L('#d8d4cb',85),RJ=L('#b5402c',85);for(const[x,z,h,w]of[[-1750,5650,95,4],[-1620,5900,70,3.4],[-2050,5300,60,3],[-1500,6500,85,3.6],[-4700,1900,110,4.4],[-4950,2350,80,3.6],[-4400,2700,66,3.2],[-5200,1500,90,3.8]]){o.torno(x,z,[[w*1.3,0],[w,h*.78]],10,CH);o.torno(x,z,[[w,h*.78],[w*.95,h*.86]],10,RJ);o.torno(x,z,[[w*.95,h*.86],[w*.92,h*.93]],10,CH);o.torno(x,z,[[w*.92,h*.93],[w*.9,h]],10,RJ)}for(let i=0;i<34;i++){const a=i<14,x=(a?-1900:-4700)+(r()-.5)*(a?900:1100),z=(a?5500:2100)+(r()-.5)*1300,w=16+r()*20;o.torno(x,z,[[w,0],[w,12+r()*7],[0,15+r()*7]],14,L('#e4e2db',85))}o.caja(-1226,0,4416,9,30,9,.3,M(K.PIEDRA,'#c9bfa8'));o.caja(-1226,24,4416,20,5,6,.3,M(K.PIEDRA,'#c9bfa8'));o.caja(-1226,30,4416,5,7,5,.3,M(K.PIEDRA,'#c9bfa8'))}
 }
-export function monumentos(n,o,f){const R={fijos:[],palmas:[],rotulos:[],humo:[],faro:null};extra.length=0;({malaga,sevilla,nerja,umbria})[n]?.(o,f,R);return R}
+// ---------- BURRIANA ----------
+function faro(o,f,x,z,y,h,w,O,c,R){o.torno(x,z,[[w*1.9,y-1.5],[w*1.8,y+.5],[0,y+.51]],20,L('#bdb8ac',85));o.torno(x,z,[[w,y+.4],[w*.82,y+h],[w*1.5,y+h+.3],[w*1.5,y+h+.5],[w*.55,y+h+.52]],LITE?12:24,O);f.torno(x,z,[[w*1.42,y+h+.5],[w*1.42,y+h+1.5]],24,M(K.BARRA,'#e4e4e0'));o.torno(x,z,[[w*.5,y+h+.5],[w*.5,y+h+1.7]],14,M(K.LUZ,c));o.torno(x,z,[[w*.62,y+h+1.7],[w*.5,y+h+2],[0,y+h+2.4]],14,O)}
+function burriana(o,f,R){const r=rng(83);
+ // faros del puerto: negro el del espigón del Arenal, verde y rojo los de la bocana
+ {const q=(x,z)=>Math.max(1.6,tAt(x,z));faro(o,f,-92,-491,q(-92,-491),6.4,.85,L('#1b1c1e',45),'#fff0cc');faro(o,f,294,-856,q(294,-856),8.6,1.15,L('#1f7a43',45),'#8dffb4');faro(o,f,462,-742,q(462,-742),8.6,1.15,L('#b3261c',45),'#ff8a78')}
+ estructuras(o,f,R,{farolas,socorro});
+ // iglesia de la Virgen del Carmen: nave de ladrillo, faldones de teja y torre
+ {const x=625,z=40,y=tAt(x,z)-.1,g=.64,c=Math.cos(g),s=Math.sin(g),P=(a,h,b)=>[x+a*c+b*s,y+h,z-a*s+b*c],LA=M(K.LADR,'#c08a62'),T0=M(K.TEJA,'#a8623f'),W0=L('#efe8da',85);o.caja(x,y-1,z,14,9,30,g,W0);for(const q of[-7.05,7.05])for(let i=0;i<6;i++){const p=P(q,0,-12+i*4.8);o.caja(p[0],y,p[2],.7,7.6,1.1,g,LA)}o.cara(P(-7.6,7.8,-15.4),P(0,12,-15.4),P(0,12,15.4),P(-7.6,7.8,15.4),T0);o.cara(P(0,12,-15.4),P(7.6,7.8,-15.4),P(7.6,7.8,15.4),P(0,12,15.4),T0);for(const w of[-15,15]){const A=P(-7,8,w),B=P(7,8,w),C=P(0,11.9,w);w<0?o.cara(A,B,C,C,W0):o.cara(B,A,C,C,W0)}const t=P(-9.4,0,12);o.caja(t[0],y-1,t[2],4.6,20,4.6,g,W0);for(const h of[13.2,16.4])for(let i=0;i<4;i++){const a=g+i*1.5708,e=2.34;o.caja(t[0]+Math.sin(a)*e,y+h,t[2]+Math.cos(a)*e,1.3,2.1,.1,a,L('#2b2622',95))}o.caja(t[0],y+19,t[2],5.2,.4,5.2,g,LA);o.cono(t[0],t[2],3.4,4,y+19.4,y+22.4,T0,g+.785);const d=P(0,0,15.06);o.caja(d[0],y,d[2],2.6,4,.14,g,L('#5a3a22',70))}
+ // el puerto: pantalanes con sus barcos, lonja y pesqueros
+ {const GR=L('#b9b7af',70),FL=L('#4a4d50',80),y=.62;for(let k=0;k<9;k++){const q=k/8,x0=905-q*300,z0=-355+q*170,a=-2.3,l=58,tx=Math.sin(a),tz=Math.cos(a),nx=tz,nz=-tx,m=[x0+tx*(l/2+3),z0+tz*(l/2+3)];if(hAt(x0+tx*30,z0+tz*30)>-1.5)continue;o.caja(m[0],-.3,m[1],1.8,.75,l,a,FL);o.caja(m[0],y-.17,m[1],2.2,.17,l,a,M(K.MADERA,'#b8a78c'));for(const e of[-1,1])for(let t=6;t<l;){const L0=7+r()*5,B=L0*.3;t+=B/2+.35;const d=1.2+L0/2+.4,x=x0+tx*(t+3)+nx*e*d,z=z0+tz*(t+3)+nz*e*d;if(hAt(x,z)<-1.5&&r()<.82)yate(o,x,z,Math.atan2(nz*e,nx*e),L0,r);t+=B/2+.35}}
+  for(const[x,z,g,l,c]of[[505,-150,.86,20,'#2a62a0'],[470,-190,.86,18,'#b03a26'],[436,-232,.86,21,'#2d7a56'],[404,-272,.86,17,'#e8e4da']])if(hAt(x,z)<-1.5)pesquero(o,f,x,z,-g,l,c,r)}
+ // chiringuitos, socorro y sombrillas en la playa del norte
+ for(const[x,z,g,an,t,c]of[[-232,560,-2.05,18,'EL ARENAL','#1d6fa5'],[36,140,-2.0,15,'LA PLANA','#c8542a']]){chiringuito(o,R,x,z,g,an,t,c);extra.push([x,z,15])}
+ for(const[x,z,g]of[[92,-330,-1.75],[60,-80,-1.9],[-70,210,-2.1],[-330,520,-1.9],[-392,700,-2.1]]){socorro(o,x,z,g);extra.push([x,z,4])}
+ {let n=0;for(let i=0;i<9000&&n<(LITE?70:150);i++){const z=470+r()*430,x=-200-(z-440)*.5-r()*90,h=tAt(x,z);if(h<1.05||h>2.4||extra.some(e=>Math.hypot(e[0]-x,e[1]-z)<(e[2]||4.6)))continue;extra.push([x,z]);sombrilla(o,x,z,h-.05,r);n++}}
+ // barcos fondeados en mitad de la bahía, mirando los conciertos
+ for(const[x,z,g,l]of[[-150,-70,.5,15],[-168,-22,.9,11],[-128,28,.2,18],[-176,72,.7,12],[-420,-30,.4,21],[-470,-150,1.1,14]]){yate(o,x,z,g,l,r);R.fijos.push({n:'barco',x,z,ux:Math.cos(g),uz:Math.sin(g),h:l/2-1.6,r:l*.14})}
+}
+export function monumentos(n,o,f){const R={fijos:[],palmas:[],rotulos:[],humo:[],faro:null};extra.length=0;({malaga,sevilla,nerja,umbria,burriana})[n]?.(o,f,R);return R}

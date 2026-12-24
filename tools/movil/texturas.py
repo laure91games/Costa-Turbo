@@ -15,6 +15,7 @@ def talla(n,w,h):
     if n=='plants_d':return 1536
     if n in('plants_n','racimos_d','racimos_n','splash') or n.startswith('suelo_'):return 1024
     if n.startswith('portada'):return 1280
+    if n=='publico':return 1440
     if n=='caus' or n.startswith('fase_'):return 0
     return 512
 t=0
@@ -22,7 +23,7 @@ for f in sorted(glob.glob(S+'*.webp')):
     n=os.path.basename(f)[:-5];im=Image.open(f);w,h=im.size;W=talla(n,w,h)
     if not W:continue
     a=np.asarray(im);k=w/W;H=round(h/k);nor=n.endswith('_n')
-    if a.shape[2]==4 and n[0] in 'pr': # recortes con transparencia: el color no se mezcla con el fondo vacío
+    if a.shape[2]==4 and n[0] in 'pr' and n!='publico' or n=='publico': # recortes con transparencia: el color no se mezcla con el fondo vacío
         al=a[...,3:].astype(np.float32)/255;c=a[...,:3].astype(np.float32);q=cv2.resize(np.concatenate([c*al,al],2),(W,H),interpolation=cv2.INTER_AREA);lo=cv2.resize(c,(W,H),interpolation=cv2.INTER_AREA);A=q[...,3:];b=np.where(A>.02,q[...,:3]/np.maximum(A,.02),lo);b=np.concatenate([b,A*255],2)
     else:
         b=cv2.resize(a.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)
@@ -37,7 +38,7 @@ import json,base64
 def paquete(n):
     if n in('c0_d','c1_d','c0_n'):return 'comun'
     if re.match(r'[cm]\d',n):return 'ciudad'
-    if re.match(r'sky_|suelo_|portada',n):return None
+    if re.match(r'sky_|suelo_|portada|publico',n):return None
     if 'boulder' in n:return 'cantos'
     return 'rocas' if re.search('cliff|rock|boulder|mountain',n) else 'comun'
 G={}

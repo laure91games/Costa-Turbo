@@ -4,10 +4,11 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 
 **Jugar:** <https://laure91games.github.io/Costa-Turbo/>
 
-- **Cinco circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, carriles de turbo, barreras que se rodean o se saltan y atajos
+- **Seis circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, carriles de turbo, barreras que se rodean o se saltan y atajos
 - **Carrera contra cinco rivales** que buscan el rebufo, adelantan, cierran la puerta y se equivocan. Su nivel sube si ganas y baja si te quedas atrás
 - **Contrarreloj** de una vuelta, con clasificación en línea de hoy y de siempre
-- **Cuatro lugares reales**, levantados con datos de altura y edificios de verdad: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga y Punta Umbría, con su playa de mar y su playa de ría
+- **Cinco lugares reales**, levantados con mapas públicos: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga, Punta Umbría, con su playa de mar y su playa de ría, y la playa del Arenal de Burriana en pleno festival de música
+- **Recorrido siempre a la vista**: corchera de flotadores a los dos lados (rojo a tu izquierda, amarillo a tu derecha), paneles de flechas en las curvas, la puerta siguiente iluminada, flechas de guía sobre el agua que avisan cuando toca frenar (se pueden quitar) y minimapa con rampas, atajos y rivales
 - **Vista del circuito** antes de cada salida, con los puntos de interés marcados, y vuelo por los sitios más reconocibles
 - Olas con física, rampas, trucos, turbo, choques con daños y caídas al agua
 - Hombre o mujer, con tres conjuntos de playa cada uno; parpadean, miran y sonríen, y la camisa y la coleta se mueven con el viento
@@ -25,6 +26,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 | 3. Sevilla | Atardecer | 2,1 km | 2 |
 | 4. Málaga | Tormenta | 2,3 km | 2 |
 | 5. Punta Umbría | Mañana | 3,4 km | 2 |
+| 6. Burriana | Anochecer | 2,7 km | 2 |
 
 - El turbo se carga con saltos, trucos, derrapes, rebufo, flotadores y carriles luminosos.
 - Las barreras naranjas se rodean, o se saltan por su rampa.
@@ -42,6 +44,7 @@ Pasa entre las boyas y caza segundos antes de que el reloj llegue a cero. Tu mar
 | 3. Sevilla | 17 | 22 s | 17 s | 32 s |
 | 4. Málaga | 20 | 12 s | 22 s | 42 s |
 | 5. Punta Umbría | 21 | 30 s | 20 s | 42 s |
+| 6. Burriana | 22 | 30 s | 20 s | 42 s |
 
 El bronce es por llegar.
 
@@ -61,13 +64,15 @@ El bronce es por llegar.
 | Sevilla | Puente de Triana, calle Betis, Maestranza, Torre del Oro, Giralda, puente de San Telmo y Torre Sevilla |
 | Málaga | Muelle Uno, el cubo del Pompidou, la Farola, el Palmeral, la catedral, la Alcazaba, Gibralfaro y el puerto comercial |
 | Punta Umbría | Playa de la Ría, puerto deportivo de La Canaleta, espigón con su baliza, playa del mar, Torre Almenara, la canoa y las marismas de la isla de Saltés, con Huelva al fondo |
+| Burriana | Playa del Arenal con tres escenarios, miles de personas bailando, noria, globo cautivo, camping y puestos de comida, los espigones, el Far Negre y el puerto, con las sierras detrás |
 
 ![Nerja](data/portada_nerja.webp)
 ![Sevilla](data/portada_sevilla.webp)
 ![Málaga](data/portada_malaga.webp)
 ![Punta Umbría](data/portada_umbria.webp)
+![Burriana](data/portada_burriana.webp)
 
-El relieve, la costa, las calles y los edificios salen de datos públicos. Los monumentos están modelados a mano y simplificados, y el fondo del agua es inventado: no sirve para navegar. En Punta Umbría, el tramo final del espigón mide la mitad de lo real, para que la vuelta no sea eterna, y los chalets están repartidos por las manzanas reales, porque el plano público no los trae.
+El relieve, la costa, las calles y los edificios salen de datos públicos. Los monumentos están modelados a mano y simplificados, y el fondo del agua es inventado: no sirve para navegar. En Punta Umbría, el tramo final del espigón mide la mitad de lo real, para que la vuelta no sea eterna, y los chalets están repartidos por las manzanas reales, porque el plano público no los trae. En Burriana, la costa, los espigones, el puerto, las calles y el paseo salen del plano; el relieve de la playa, las casas y la silueta de las sierras son aproximados, y todo el festival (escenarios, público, noria y música) es decorado propio, sin marcas ni relación con ningún festival.
 
 ## Probarlo en tu ordenador
 
@@ -119,6 +124,8 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/disp.js`, `src/tactil.js` | Detección de teléfonos, sus calidades gráficas y los mandos táctiles |
 | `src/vuelo.js` | Vuelo de presentación del circuito antes de la salida |
 | `src/crono.js` | Reglas del contrarreloj: puertas, objetos, rachas y medallas |
+| `src/balizas.js` | Corchera, paneles de curva, luces de la puerta siguiente y flechas de guía |
+| `src/festival.js`, `src/musica.js` | Festival de Burriana: escenarios, pantallas, focos, público, noria, fuegos artificiales y su música sintetizada |
 | `src/pista.js` | Carriles de turbo, barreras, arco del atajo y flotadores de la carrera |
 | `src/premios.js` | Flotadores y cronómetros |
 | `src/ranking.js` | Clasificación en línea |
@@ -137,6 +144,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `tools/corredores` | Generadores de la moto, la ropa y el pelo (Python, Blender y C) |
 | `tools/mundo` | Generadores del terreno, las rocas y las plantas |
 | `tools/lugares` | Generadores de Nerja, Sevilla, Málaga y Punta Umbría a partir de OpenStreetMap y del modelo de elevaciones del IGN |
+| `tools/burriana` | Generador de Burriana a partir del plano de OpenStreetMap, su cielo y el público del festival |
 | `tools/lugares/tx` | Preparación de los materiales de fachadas y suelos, las ventanas y puertas, y los árboles de cerca |
 | `tools/movil` | Copias reducidas de las texturas para teléfonos (`data/m`) |
 | `tools/pruebas` | Pruebas de física y capturas |
@@ -147,6 +155,6 @@ Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del e
 
 ## Créditos
 
-Mapas de Nerja, Sevilla, Málaga y Punta Umbría: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional.
+Mapas de Nerja, Sevilla, Málaga, Punta Umbría y Burriana: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional.
 
 Los demás recursos de terceros y sus licencias están en [`CREDITOS.txt`](CREDITOS.txt).
