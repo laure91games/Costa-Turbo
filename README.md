@@ -1,6 +1,6 @@
 # Costa Turbo
 
-Juego de carreras de motos de agua en 3D para PC. Se juega en el navegador, sin instalar nada.
+Juego de carreras de motos de agua en 3D para PC y móvil. Se juega en el navegador, sin instalar nada.
 
 **Jugar:** <https://laure91games.github.io/Costa-Turbo/>
 
@@ -12,7 +12,7 @@ Juego de carreras de motos de agua en 3D para PC. Se juega en el navegador, sin 
 - Olas con física, rampas, trucos, turbo, choques con daños y caídas al agua
 - Hombre o mujer, con tres conjuntos de playa cada uno; parpadean, miran y sonríen, y la camisa y la coleta se mueven con el viento
 - Salpicaduras y gotas en la cámara
-- Teclado o mando, también en los menús; tres calidades gráficas y contador de FPS
+- Teclado, mando o pantalla táctil; cuatro calidades gráficas y contador de FPS. En móviles y tabletas entra en «Ligera», que gasta mucha menos memoria
 
 ![Costa Turbo](data/portada.webp)
 
@@ -90,6 +90,16 @@ Después abre <http://localhost:8000> en Chrome o Edge, con la aceleración grá
 | H | Ocultar el marcador |
 | F | Pantalla completa |
 | Esc o P | Pausa |
+
+En el móvil, los botones salen solos en la pantalla:
+
+| Gesto | Acción |
+| --- | --- |
+| Arrastrar el pulgar izquierdo | Girar |
+| Gas, Turbo, Freno | Se puede pasar de uno a otro sin levantar el dedo |
+| Freno + giro | Derrapar y cargar turbo |
+| Freno en el aire | Levantar el morro |
+| Truco | Truco en el aire; se pone amarillo cuando se puede |
 
 ## Publicación
 
