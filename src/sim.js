@@ -124,8 +124,10 @@ export class Craft{
    if(f>1&&f<5+sp*.4&&Math.abs(s)<2.8&&cl>-1){push+=(s>0?1:-1)*(3.1-Math.abs(s))*(1.2-f/(7+sp*.45));if(Math.abs(s)<1.7+cl*.05){const m=sp-o.spd-(f-(o===me&&ag>.7?3.4:4.4))*1.15;if(m>0)slow=Math.min(slow,m>1.6?0:.25)}}
    else if(Math.abs(f)<=3&&Math.abs(s)<3.2)push+=(s>0?1:-1)*(3.2-Math.abs(s))*(o===me&&ag>.6&&Math.sin(t*.7+ag*9)>.35?-.7:1.1)}
   a.av=lerp(a.av||0,clamp(push*1.6,-4,4)*(fijo?.4:1),1-Math.exp(-dt*5));a.l=lerp(a.l??lane,lane,1-Math.exp(-dt*(fijo?2.6:1.7)));const ln=a.l+a.av;
-  let X,Z,vt;if(Q){const n=Q.x.length-1,w=j=>{const f=j-Q.a;return((f+N/2)%N+N)%N-N/2},u=clamp((w((i+M(5+sp*.45))%N)-w(Q.a))/Q.L*n,-1,n),m=ad(Q.b)<M(26)&&ad(Q.b)<N/2;if(u>=0&&!(m&&u>=n)){const j=Math.min(n,Math.ceil(u));X=Q.x[j]-Q.tz[j]*a.av*.3;Z=Q.z[j]+Q.tx[j]*a.av*.3;vt=ad(Q.a)>N/2||ad(Q.a)<M(12)?26+3*ag:40}}
-  if(X==null){X=course.x[kL]-course.tz[kL]*ln;Z=course.z[kL]+course.tx[kL]*ln;vt=course.vm[(i+M(sp*.3))%N]*(a.cv??1)}
+  let X,Z,vt;const cq=Q?.v?cercano(Q,this.p):null; // si el atajo se tuerce mucho, manda el punto más cercano del propio atajo
+  if(cq&&cq.d<34&&cq.j>0){const n=Q.x.length-1,j=Math.min(n,cq.j+Math.round((7+sp*.5)/(Q.len/n)));if(cq.j<n-3){X=Q.x[j]-Q.tz[j]*a.av*.3;Z=Q.z[j]+Q.tx[j]*a.av*.3;vt=cq.j<n*.26?Q.v+2*ag:40}}
+  else if(Q&&!Q.v){const n=Q.x.length-1,w=j=>{const f=j-Q.a;return((f+N/2)%N+N)%N-N/2},u=clamp((w((i+M(5+sp*.45))%N)-w(Q.a))/Q.L*n,-1,n),m=ad(Q.b)<M(26)&&ad(Q.b)<N/2;if(u>=0&&!(m&&u>=n)){const j=Math.min(n,Math.ceil(u));X=Q.x[j]-Q.tz[j]*a.av*.3;Z=Q.z[j]+Q.tx[j]*a.av*.3;vt=ad(Q.a)>N/2||ad(Q.a)<M(12)?26+3*ag:40}}
+  if(X==null){X=course.x[kL]-course.tz[kL]*ln;Z=course.z[kL]+course.tx[kL]*ln;vt=course.vm[(i+M(sp*.3))%N]*(a.cv??1);if(Q?.v&&ad(Q.a)<M(80))vt=Math.min(vt,Q.v+2+ad(Q.a)*seg*.14)}
   const d=wrap(Math.atan2(X-this.p.x,Z-this.p.z)-this.yaw);
   // turbo: se gana con rebufo, saltos y carriles, y se gasta atacando en las rectas
   a.en=clamp((a.en??.35)+dt*(.034+.09*this.draft+(this.air>.35?.12:0)));const atq=gap<-6-26*(1-cfg.nivel)||(fin>.82||Math.abs(gap)<14)&&cfg.nivel>.22;if(!(a.b>0)&&a.en>(atq?.32:.8)+.25*(1-cfg.nivel)&&cv<.5&&!this.down&&gap<30&&this.wet)a.b=.8+a.en*1.6;a.b=a.en>0?Math.max(0,(a.b||0)-dt):0;const bo=a.b>0?1:0;if(bo)a.en=Math.max(0,a.en-dt*.27);
@@ -141,6 +143,7 @@ export class Craft{
   if(dt>0){const ay=(this.v.y-(this.pv||0))/dt;m.ay+=(clamp(ay,-40,60)-m.ay)*(1-Math.exp(-dt*30));this.pv=this.v.y}m.cp=this.pitch;m.cr=this.roll;m.spd=this.spd;const a=this.air>.12?1:0,hd=clamp(this.lat*.02,-.25,.25);m.pose(c.steer,c.steer*clamp(this.spd/12)*1.05+this.roll*.35-hd,a*.9+(this.tr&&!this.tr.done?-.5:0)+clamp(-this.vp*.12,-.2,.35)*(1-a)+Math.min(.18,this.spd*.006),(c.boost?.9:clamp(c.thr*.35-c.brk*.7,-1,1))-(c.lean||0)*-.4*a,dt)}
  trick(st){if(this.down||this.air<.12||(this.tr&&!this.tr.done))return false;this.tr={k:Math.abs(st)>.35?'roll':(this.tc=((this.tc||0)+1))%2?'flip':'spin',s:st<0?-1:1,t:0,d:.82};return true}
 }
+const cercano=(q,p)=>{let d=1e9,j=0;for(let k=0;k<q.x.length;k++){const e=(q.x[k]-p.x)**2+(q.z[k]-p.z)**2;if(e<d){d=e;j=k}}return{j,d:Math.sqrt(d)}};
 // ---------- choques ----------
 // puntos más cercanos entre dos segmentos en planta: A±a·ha, B±b·hb
 const R={d:0,nx:0,nz:0,s:0,t:0};

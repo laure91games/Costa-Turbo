@@ -40,7 +40,7 @@ export class Loader{constructor(base,onp){this.b=base;this.on=onp;this.t=0;this.
  async b64(n){const s=await this.json(n),b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
  async json(n){return JSON.parse(await (await this.blob(n)).text())}
  // teléfono: las texturas reducidas vienen en paquetes (tools/movil), salvo el cielo y el suelo de cada sitio
- async saca(n){const k=n.slice(0,-5),P=this.P||(this.P={}),q=/^(c0_d|c1_d|c0_n)$/.test(k)?'comun':/^[cm]\d/.test(k)?'ciudad':/^(sky|suelo)_/.test(k)?'':/cliff|rock|boulder|mountain/.test(k)?'rocas':'comun';if(!q)return new Blob([await this.blob('m/'+n)],{type:'image/webp'});
+ async saca(n){const k=n.slice(0,-5),P=this.P||(this.P={}),q=/^(c0_d|c1_d|c0_n)$/.test(k)?'comun':/^[cm]\d/.test(k)?'ciudad':/^(sky|suelo)_/.test(k)?'':/boulder/.test(k)?'cantos':/cliff|rock|mountain/.test(k)?'rocas':'comun';if(!q)return new Blob([await this.blob('m/'+n)],{type:'image/webp'});
   const{h,b}=await(P[q]??=this.json('m/'+q+'.json').then(({h,d})=>{const s=atob(d),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return{h,b}})),[i,l]=h[k];return new Blob([b.subarray(i,i+l)],{type:'image/webp'})}
  async img(n,w,h,s){const b=LITE?await this.saca(n):new Blob([await this.blob(n,s)],{type:'image/webp'});if(LITE)w=0;if(!BMP){const i=new Image(),u=URL.createObjectURL(b);i.src=u;await i.decode();URL.revokeObjectURL(u);return i}const o={imageOrientation:'flipY',colorSpaceConversion:'none',premultiplyAlpha:'none'};if(w){o.resizeWidth=w;o.resizeHeight=h||w;o.resizeQuality='high'}return createImageBitmap(b,o)}
 }

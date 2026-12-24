@@ -38,6 +38,7 @@ def paquete(n):
     if n in('c0_d','c1_d','c0_n'):return 'comun'
     if re.match(r'[cm]\d',n):return 'ciudad'
     if re.match(r'sky_|suelo_|portada',n):return None
+    if 'boulder' in n:return 'cantos'
     return 'rocas' if re.search('cliff|rock|boulder|mountain',n) else 'comun'
 G={}
 for f in sorted(glob.glob(D+'*.webp')):

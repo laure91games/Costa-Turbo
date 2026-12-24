@@ -4,10 +4,10 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 
 **Jugar:** <https://laure91games.github.io/Costa-Turbo/>
 
-- **Cuatro circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, carriles de turbo, barreras que se rodean o se saltan y atajos
+- **Cinco circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, carriles de turbo, barreras que se rodean o se saltan y atajos
 - **Carrera contra cinco rivales** que buscan el rebufo, adelantan, cierran la puerta y se equivocan. Su nivel sube si ganas y baja si te quedas atrás
 - **Contrarreloj** de una vuelta, con clasificación en línea de hoy y de siempre
-- **Tres lugares reales**, levantados con datos de altura y edificios de verdad: la costa de Nerja, el Guadalquivir en Sevilla y el puerto de Málaga
+- **Cuatro lugares reales**, levantados con datos de altura y edificios de verdad: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga y Punta Umbría, con su playa de mar y su playa de ría
 - **Vista del circuito** antes de cada salida, con los puntos de interés marcados, y vuelo por los sitios más reconocibles
 - Olas con física, rampas, trucos, turbo, choques con daños y caídas al agua
 - Hombre o mujer, con tres conjuntos de playa cada uno; parpadean, miran y sonríen, y la camisa y la coleta se mueven con el viento
@@ -24,6 +24,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 | 2. Nerja | Amanecer | 2,9 km | 2 |
 | 3. Sevilla | Atardecer | 2,1 km | 2 |
 | 4. Málaga | Tormenta | 2,3 km | 2 |
+| 5. Punta Umbría | Mañana | 3,4 km | 2 |
 
 - El turbo se carga con saltos, trucos, derrapes, rebufo, flotadores y carriles luminosos.
 - Las barreras naranjas se rodean, o se saltan por su rampa.
@@ -40,6 +41,7 @@ Pasa entre las boyas y caza segundos antes de que el reloj llegue a cero. Tu mar
 | 2. Nerja | 21 | 30 s | 20 s | 40 s |
 | 3. Sevilla | 17 | 22 s | 17 s | 32 s |
 | 4. Málaga | 20 | 12 s | 22 s | 42 s |
+| 5. Punta Umbría | 21 | 30 s | 20 s | 42 s |
 
 El bronce es por llegar.
 
@@ -58,12 +60,14 @@ El bronce es por llegar.
 | Nerja | Balcón de Europa, iglesia de El Salvador, playa Carabeo con el Cototo, Burriana y el chiringuito Ayo, con la sierra detrás |
 | Sevilla | Puente de Triana, calle Betis, Maestranza, Torre del Oro, Giralda, puente de San Telmo y Torre Sevilla |
 | Málaga | Muelle Uno, el cubo del Pompidou, la Farola, el Palmeral, la catedral, la Alcazaba, Gibralfaro y el puerto comercial |
+| Punta Umbría | Playa de la Ría, puerto deportivo de La Canaleta, espigón con su baliza, playa del mar, Torre Almenara, la canoa y las marismas de la isla de Saltés, con Huelva al fondo |
 
 ![Nerja](data/portada_nerja.webp)
 ![Sevilla](data/portada_sevilla.webp)
 ![Málaga](data/portada_malaga.webp)
+![Punta Umbría](data/portada_umbria.webp)
 
-El relieve, la costa, las calles y los edificios salen de datos públicos. Los monumentos están modelados a mano y simplificados, y el fondo del agua es inventado: no sirve para navegar.
+El relieve, la costa, las calles y los edificios salen de datos públicos. Los monumentos están modelados a mano y simplificados, y el fondo del agua es inventado: no sirve para navegar. En Punta Umbría, el tramo final del espigón mide la mitad de lo real, para que la vuelta no sea eterna, y los chalets están repartidos por las manzanas reales, porque el plano público no los trae.
 
 ## Probarlo en tu ordenador
 
@@ -132,7 +136,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `tools/personas` | Preparación de las personas de Microsoft Rocketbox: postura, gestos, ropa y texturas |
 | `tools/corredores` | Generadores de la moto, la ropa y el pelo (Python, Blender y C) |
 | `tools/mundo` | Generadores del terreno, las rocas y las plantas |
-| `tools/lugares` | Generadores de Nerja, Sevilla y Málaga a partir de OpenStreetMap y del modelo de elevaciones del IGN |
+| `tools/lugares` | Generadores de Nerja, Sevilla, Málaga y Punta Umbría a partir de OpenStreetMap y del modelo de elevaciones del IGN |
 | `tools/lugares/tx` | Preparación de los materiales de fachadas y suelos, las ventanas y puertas, y los árboles de cerca |
 | `tools/movil` | Copias reducidas de las texturas para teléfonos (`data/m`) |
 | `tools/pruebas` | Pruebas de física y capturas |
@@ -143,6 +147,6 @@ Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del e
 
 ## Créditos
 
-Mapas de Nerja, Sevilla y Málaga: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional.
+Mapas de Nerja, Sevilla, Málaga y Punta Umbría: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional.
 
 Los demás recursos de terceros y sus licencias están en [`CREDITOS.txt`](CREDITOS.txt).

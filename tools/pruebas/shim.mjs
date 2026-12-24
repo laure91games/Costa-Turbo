@@ -1,0 +1,2 @@
+globalThis.window=globalThis;globalThis.matchMedia=()=>({matches:false,addEventListener(){}});globalThis.addEventListener??=()=>{};try{globalThis.screen??={width:1920,height:1080}}catch(e){}
+globalThis.localStorage??={getItem:()=>null,setItem(){}};globalThis.location??={search:'',hash:'',pathname:'/'};globalThis.document??={documentElement:{classList:{add(){},toggle(){}}},createElement:()=>({getContext:()=>null,style:{}}),addEventListener(){},body:{classList:{add(){},toggle(){}}}};

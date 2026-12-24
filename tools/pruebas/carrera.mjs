@@ -3,7 +3,7 @@ process.argv[2]='lib';await import('./phys.mjs');import fs from 'fs';import * as
 import {course,PRUEBA,START,Waves,LUGAR,clamp} from './site/src/world.js';import * as S from './site/src/sim.js';
 const LG=process.env.L||'calas',k=PRUEBA.findIndex(p=>p.m===LG),PR=PRUEBA[k];S.setRuta(k);for(const f of JSON.parse(fs.readFileSync(`/tmp/f_${LG}.json`)))if(f[0]!=='arco'&&f[0]!=='velero')S.fixed.push({n:f[0],x:f[1],z:f[2],ux:f[3],uz:f[4],h:f[5],r:f[6],e:.3,k:.9});
 {const g=course.gates[0];for(const s of[1,-1])S.fixed.push({n:'arco',x:g.x-g.tz*17.3*s,z:g.z+g.tx*17.3*s,ux:0,uz:1,h:0,r:1,e:.55,k:.45})}
-S.trazada();S.setGates(course.gates);const AM={amanecer:.62,atardecer:.78,temporal:1.25}[PR.c]*LUGAR[LG].ol;
+S.trazada();S.setGates(course.gates);const AM={manana:.62,amanecer:.62,atardecer:.78,temporal:1.25}[PR.c]*LUGAR[LG].ol;
 const mdl=()=>({g:{position:new THREE.Vector3(),quaternion:new THREE.Quaternion()},body:{rotation:new THREE.Euler(),position:new THREE.Vector3()},rg:{position:new THREE.Vector3(),quaternion:new THREE.Quaternion()},pose(){},gesture(){}});
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),N=course.N,seg=course.len/N;
 export const HUM={novato:{err:2.6,cv:.84,b:.35,at:0,rp:.2,lag:.6},normal:{err:1.6,cv:.94,b:.7,at:.35,rp:.5,lag:.35},bueno:{err:.8,cv:1.02,b:1,at:1,rp:.8,lag:.15}};
@@ -15,7 +15,8 @@ export function carrera(hm,nivel,o={}){const H=HUM[hm],wv=new Waves();wv.set(AM,
    // jugador: sigue la trazada con retraso de reacción y pulso imperfecto
    const sp=Math.max(6,c.spd),M=m=>Math.round(m/seg),ii=j=>((j%N)+N)%N,kL=ii(c.idx+M(9+sp*.62)),off=H.err*(Math.sin(t*.7+n1)+Math.sin(t*1.63+n1*2))*.6;let ln=clamp(course.li[kL]*.85+off,course.lo[kL],course.hi[kL]),X,Z,vt=course.vm[ii(c.idx+M(sp*.3))]*H.cv;
    for(const r of S.ramps){if(r.at)continue;const d=ii(r.i-c.idx);if(d<M(70)){rp[r.i]??=Math.random()<H.rp;if(rp[r.i])ln=r.l;else if(Math.abs(ln-r.l)<6.3)ln=r.l+(Math.sign(course.li[r.i]-r.l)||1)*6.6}else delete rp[r.i]}
-   for(const q of course.atajos){const d=ii(q.a-c.idx),en=d>N-q.L-1;if(!en&&d<M(60))at??=Math.random()<H.at?1:0;else if(!en)at=null;if(at&&(en||d<M(40))){const m=q.x.length-1,w=j=>ii(j-q.a+N/2)-N/2,u=(w(kL))/q.L*m;if(u>=0&&u<m){const j=Math.ceil(u);X=q.x[j];Z=q.z[j];vt=30}}}
+   for(const q of course.atajos){const d=ii(q.a-c.idx),en=d>N-q.L-1;if(!en&&d<M(60))at??=Math.random()<H.at?1:0;else if(!en)at=null;if(at&&q.v&&(en||d<M(40))){let D=1e9,j0=0;q.x.forEach((x,j)=>{const e=Math.hypot(x-c.p.x,q.z[j]-c.p.z);if(e<D){D=e;j0=j}});const m=q.x.length-1;if(D<34&&j0>0&&j0<m-3){const j=Math.min(m,j0+Math.round((7+sp*.5)/4));X=q.x[j];Z=q.z[j];vt=j0<m*.26?q.v+2:34}}
+    else if(at&&(en||d<M(40))){const m=q.x.length-1,w=j=>ii(j-q.a+N/2)-N/2,u=(w(kL))/q.L*m;if(u>=0&&u<m){const j=Math.ceil(u);X=q.x[j];Z=q.z[j];vt=30}}}
    if(X==null){X=course.x[kL]-course.tz[kL]*ln;Z=course.z[kL]+course.tx[kL]*ln}
    for(const o of L){if(o===c)continue;const x=o.p.x-c.p.x,z=o.p.z-c.p.z,f=x*Math.sin(c.yaw)+z*Math.cos(c.yaw),s=x*Math.cos(c.yaw)-z*Math.sin(c.yaw);if(f>1&&f<14&&Math.abs(s)<2.6){X-=Math.cos(c.yaw)*Math.sign(s||1)*3;Z+=Math.sin(c.yaw)*Math.sign(s||1)*3}}
    const d=wrap(Math.atan2(X-c.p.x,Z-c.p.z)-c.yaw),bo=boost>.12&&Math.abs(d)<.16&&vt>33&&Math.sin(t*.9+n1)>1-2*H.b?1:0;boost=clamp(boost-(bo?dt*.27:0)+dt*(.012+(c.air>.35?.12:0)+.09*c.draft));let st=clamp(-d*2.6+(c.vy)*.35,-1,1);dn+=(st-dn)*(1-Math.exp(-dt/(.05+H.lag*.25)));return{steer:dn,thr:sp<vt?1:.25,brk:sp>vt+5?.6:0,boost:bo,top:bo?42:33.5,lean:0}});

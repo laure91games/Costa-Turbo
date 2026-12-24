@@ -1,6 +1,6 @@
 import numpy as np,json,zlib,base64,math,sys
 from scipy.ndimage import gaussian_filter as gf
-S=1844.;NOM={'mal':'malaga','sev':'sevilla','ner':'nerja'}
+S=1844.;NOM={'mal':'malaga','sev':'sevilla','ner':'nerja','umb':'umbria'}
 def mat(i):
     n,x,y,z,ya,pi,ro,s,sy=i;c,k=math.cos,math.sin
     Ry=np.array([[c(ya),0,k(ya)],[0,1,0],[-k(ya),0,c(ya)]]);Rx=np.array([[1,0,0],[0,c(pi),-k(pi)],[0,k(pi),c(pi)]]);Rz=np.array([[c(ro),-k(ro),0],[k(ro),c(ro),0],[0,0,1]]);return Ry@Rx@Rz@np.diag([s,s*sy,s]),np.array([x,y,z])
@@ -22,8 +22,8 @@ for k in sys.argv[1:]:
     F,Fm=c['F'],c['Fm'];put('F',h16((F+60)/Fm[3]-32))
     for n in('Ev','En','Eh','Wv','Wn','Wh','Tr','Hv','Hn'):put(n,c[n])
     R={}
-    if k=='ner':
-        I=json.load(open('tmpn/tmp/inst.json'));names=sorted({i[0] for i in I})
+    if k in('ner','umb'):
+        I=json.load(open('tmpn/tmp/inst.json' if k=='ner' else 'out/inst_umb.json'));names=sorted({i[0] for i in I})
         for n in names:
             d=np.load(f'../pc/tmp/{n}.npz');m={'ps':float(np.abs(d['p0']).max()/32767),'r':float(np.linalg.norm(d['p0'],axis=1).max())}
             for l in range(3):

@@ -4,7 +4,7 @@ import {MOVIL} from './disp.js';
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
 export const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 export function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
-// las cuatro fases: una por lugar, con su recorrido, su tiempo fijo y sus elementos. id: fila de la clasificación (si cambia el recorrido o el reloj, hace falta una fila nueva)
+// las cinco fases: una por lugar, con su recorrido, su tiempo fijo y sus elementos. id: fila de la clasificación (si cambia el recorrido o el reloj, hace falta una fila nueva)
 // P trazado · laps vueltas de la carrera · ng puertas de la carrera · g, t0, oro, plata y s: puertas, segundos al salir, medallas y semilla del contrarreloj
 // rampas y turbo: [x,z] (y su rumbo, si no es el de la trazada) · vallas: barreras de flotadores [x1,z1,x2,z2], que se rodean o se saltan por su rampa · atajos: pasos alternativos que se saltan un trozo; con arco si llevan cartel
 export const PRUEBA=[
@@ -23,12 +23,21 @@ export const PRUEBA=[
  {id:13,n:'Málaga',m:'malaga',c:'temporal',laps:2,ng:15,g:22,t0:12,oro:42,plata:22,s:811,
   P:[[-20,100],[-95,150],[-168,190],[-226,190],[-240,143],[-203,75],[-158,-15],[-112,-95],[-55,-160],[-28,-228],[-60,-295],[-112,-352],[-110,-420],[-90,-480],[-125,-545],[-140,-620],[-108,-682],[-40,-700],[22,-668],[40,-608],[12,-548],[-22,-492],[-18,-430],[5,-372],[60,-335],[106,-272],[92,-212],[45,-168],[16,-90],[36,-10],[22,55]],
   rampas:[[17,-236],[-182,32],[22,-562]],turbo:[[-222,108],[-136,-600],[32,-635],[26,-50]],vallas:[[34,-233.5,20.9,-235.4],[13.1,-236.6,-7,-239.6]],
-  atajos:[{arco:1,P:[[-13,-412],[-6,-372],[1,-330],[9,-284],[17,-236],[27,-190],[38,-160],[40,-135]]}]}];
+  atajos:[{arco:1,P:[[-13,-412],[-6,-372],[1,-330],[9,-284],[17,-236],[27,-190],[38,-160],[40,-135]]}]},
+ {id:14,n:'Punta Umbría',m:'umbria',c:'manana',laps:2,ng:19,g:26,t0:30,oro:42,plata:20,s:907,
+  P:[[-374,84],[-362,16],[-376,-48],[-430,-92],[-490,-146],[-545,-222],[-590,-310],[-607,-400],[-596,-490],[-556,-575],[-500,-636],[-432,-662],[-372,-640],[-333,-576],[-290,-512],[-215,-476],[-140,-428],[-55,-412],[18,-388],[70,-400],[86,-444],[56,-486],[-12,-498],[-78,-540],[-150,-552],[-212,-612],[-262,-698],[-346,-754],[-446,-764],[-534,-724],[-592,-652],[-650,-574],[-684,-470],[-668,-368],[-618,-290],[-588,-214],[-606,-132],[-576,-54],[-540,12],[-528,82],[-484,134],[-420,138]],
+  rampas:[[-481.6,-545.05,.985,.172],[-560,-248],[-92,-420],[-243,-668],[-592,-196]],turbo:[[-366,20],[-250,-494],[-44,-520],[-616,-618],[-548,-6]],vallas:[],
+  atajos:[{arco:1,v:21,P:[[-603,-452],[-598,-490],[-577,-524],[-538,-542],[-481.6,-545.05],[-440,-538],[-392,-525],[-340,-511],[-296,-513],[-262,-500]]}]}];
 // lugares: ol olas respecto al tiempo elegido, az rumbo del sol, agua, color de los recercados y a qué punto del recorrido mira el menú
 export const LUGAR={calas:{n:'Las calas',ol:1,menu:34},
  nerja:{n:'Nerja',con:{amanecer:1.09},fog:{amanecer:.75},hoja:[.86,.94,.92],ol:.9,menu:22,az:{amanecer:-2.62,manana:-1.95,atardecer:-.42,temporal:-1.6},agua:[1.0,1.18,1.12],tri:['#d9c9a4','#b9c9cf']},
  sevilla:{n:'Sevilla',hoja:[.66,.86,.86],ol:.24,menu:74,rio:1,az:{amanecer:-2.75,manana:-1.9,atardecer:-.30,temporal:-1.6},deep:[.0085,.0125,.0060],scat:[.034,.045,.019],tri:['#d9a035','#a8492f']},
- malaga:{n:'Málaga',hoja:[.72,.88,.86],ol:.40,menu:76,ex:{temporal:1.5},con:{temporal:1.12},sat:{temporal:1.12},fog:{temporal:.5},az:{amanecer:-2.7,manana:-1.9,atardecer:-.4,temporal:-1.6},deep:[.0050,.0200,.0250],scat:[.0170,.0640,.0600],tri:['#e4d6b6','#c98a5a']}};
+ malaga:{n:'Málaga',hoja:[.72,.88,.86],ol:.40,menu:76,ex:{temporal:1.5},con:{temporal:1.12},sat:{temporal:1.12},fog:{temporal:.5},az:{amanecer:-2.7,manana:-1.9,atardecer:-.4,temporal:-1.6},deep:[.0050,.0200,.0250],scat:[.0170,.0640,.0600],tri:['#e4d6b6','#c98a5a']},
+ umbria:{n:'Punta Umbría',hoja:[.80,.92,.80],ol:1.12,menu:14,ex:{manana:1.24},sat:{manana:1.05},az:{amanecer:-1.5,manana:-2.35,atardecer:-.6,temporal:-1.6},agua:[1.15,.92,.86],tri:['#d9a24a','#b9c9cf']}};
+// en Punta Umbría la ría queda resguardada: menos ola y agua más turbia que en el mar abierto (1 mar, .45 ría)
+const RB=[[-588,-416],[-478,-508],[-300,-350],[-100,-150],[500,900]];
+export function kRia(x,z){if(lugar!=='umbria')return 1;let b=RB[0][1];for(let i=0;i<4;i++)if(z>RB[i][0])b=lerp(RB[i][1],RB[i+1][1],clamp((z-RB[i][0])/(RB[i+1][0]-RB[i][0])));return x>b?1:lerp(.45,1,sstep(-330,-588,z))}
+export const riaGL=()=>lugar!=='umbria'?'':`float kRia(vec2 p){float b=-416.;${[0,1,2,3].map(i=>`b=mix(b,${RB[i+1][1]}.,clamp((p.y-(${RB[i][0]}.))/${RB[i+1][0]-RB[i][0]}.,0.,1.));`).join('')}return p.x>b?1.:mix(1.,.45,smoothstep(-588.,-330.,p.y));}`;
 export let lugar='calas';export const setLugar=k=>{lugar=k};
 export const START=30;
 export const course={k:-1,N:640,x:[],z:[],tx:[],tz:[],len:0,gates:[],rampas:[],turbo:[],vallas:[],atajos:[],zonas:[]};
@@ -36,11 +45,11 @@ const curva=(P,c,n)=>{const cv=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vec
 const cerca=(o,x,z)=>{let b=1e9,i=0;o.x.forEach((X,k)=>{const d=(X-x)**2+(o.z[k]-z)**2;if(d<b){b=d;i=k}});return{i,l:(x-o.x[i])*-o.tz[i]+(z-o.z[i])*o.tx[i],x,z,tx:o.tx[i],tz:o.tz[i]}};
 const REC=PRUEBA.map(p=>{const N=course.N,o=curva(p.P,true,N),seg=o.len/N;
  // los datos tercero y cuarto, si están, son el rumbo; si no, sigue la trazada
- const A=(p.atajos||[]).map(q=>({...curva(q.P,false),arco:q.arco})),pon=L=>L.map(([x,z,dx,dz])=>{const q=cerca(o,x,z),w=A.map(a=>cerca(a,x,z)).find(w=>Math.hypot(w.x-x,w.z-z,w.l)<4&&w.i>0);if(w&&Math.abs(q.l)>10)Object.assign(q,{at:1,tx:w.tx,tz:w.tz});if(dz!=null){q.tx=dx;q.tz=dz}return q});o.rampas=pon(p.rampas);o.turbo=pon(p.turbo);
+ const A=(p.atajos||[]).map(q=>({...curva(q.P,false),arco:q.arco,v:q.v})),pon=L=>L.map(([x,z,dx,dz])=>{const q=cerca(o,x,z),w=A.map(a=>cerca(a,x,z)).find(w=>Math.hypot(w.x-x,w.z-z,w.l)<4&&w.i>0);if(w&&Math.abs(q.l)>10)Object.assign(q,{at:1,tx:w.tx,tz:w.tz});if(dz!=null){q.tx=dx;q.tz=dz}return q});o.rampas=pon(p.rampas);o.turbo=pon(p.turbo);
  o.vallas=p.vallas.map(v=>({...cerca(o,(v[0]+v[2])/2,(v[1]+v[3])/2),v}));
  o.atajos=A.map(r=>{r.a=cerca(o,r.x[0],r.z[0]).i;r.b=cerca(o,r.x.at(-1),r.z.at(-1)).i;r.L=((r.b-r.a)%N+N)%N;return r});
  // zonas sin puertas: de la llegada a una rampa o barrera hasta donde se vuelve a pisar agua
- o.zonas=[...o.rampas.filter(r=>!r.at).map(r=>[r.i-Math.round(24/seg),r.i+Math.round(88/seg)]),...o.atajos.map(q=>[q.b-Math.round(16/seg),q.b+Math.round(38/seg)]),...o.vallas.filter(v=>Math.abs(v.l)<45&&!(p.atajos?.[0].arco)).map(v=>[v.i-Math.round(24/seg),v.i+Math.round(82/seg)])];
+ o.zonas=[...o.rampas.filter(r=>!r.at).map(r=>[r.i-Math.round(24/seg),r.i+Math.round(88/seg)]),...o.atajos.map(q=>[q.b-Math.round(16/seg),q.b+Math.round(38/seg)]),...o.atajos.filter(q=>q.v).map(q=>[q.a,q.a+Math.round(132/seg)]),...o.vallas.filter(v=>Math.abs(v.l)<45&&!(p.atajos?.[0].arco)).map(v=>[v.i-Math.round(24/seg),v.i+Math.round(82/seg)])];
  const fuera=i=>{for(let n=0;n<9;n++){const z=o.zonas.find(([a,b])=>((i-a)%N+N)%N<b-a);if(!z)break;i=((z[1])%N+N)%N}return i};
  o.gates=[];let u=-99;for(let g=0;g<p.ng;g++){const i=g?fuera(Math.round(g/p.ng*N+START)%N):START,a=((i-START)%N+N)%N;if(g&&(a-u<58/seg||N-a<45/seg))continue;u=a;o.gates.push({i,x:o.x[i],z:o.z[i],tx:o.tx[i],tz:o.tz[i],w:g===0?15:11.5})}return o});
 export function setCourse(k){const r=REC[k];course.k=k;course.len=r.len;course.li=null;for(const a of['x','z','tx','tz','gates','rampas','turbo','vallas','atajos','zonas'])course[a].splice(0,course[a].length,...r[a])}
@@ -79,7 +88,7 @@ export class Waves{
  set(amp,wind){this.amp=amp;const r=rng(4242);const L=[104,78,61,47,37,29.5,24,19.5,15.8,12.9,10.6,8.8,7.3,6.1],a=[.52,.50,.42,.33,.27,.22,.175,.14,.112,.088,.068,.053,.041,.032];
   this.w=L.map((l,i)=>{const th=wind+(r()+r()-1)*(i<3?.5:1.35),k=2*Math.PI/l,am=a[i]*amp;return{k,dx:Math.cos(th),dz:Math.sin(th),om:Math.sqrt(9.81*k),ph:r()*6.283,a:am,q:Math.min(.84,.62+.26*amp)}});this.update(this.t)}
  update(t){this.t=t;this.w.forEach((w,i)=>{const ph=(w.ph-w.om*t)%(2*Math.PI);w.p=ph;this.A[i].set(w.dx*w.k,w.dz*w.k,ph,w.a);this.B[i].set(w.dx*w.q*w.a,w.dz*w.q*w.a,w.k,w.q)})}
- expo(x,z){return .22+.78*sstep(0,11,-hAt(x,z))}
+ expo(x,z){return(.22+.78*sstep(0,11,-hAt(x,z)))*kRia(x,z)}
  // altura que nota un casco lanzado: corta las olas pequeñas en vez de copiarlas
  hull(x,z,sp){const E=this.expo(x,z);let X=x,Z=z,y=0;for(let it=0;it<3;it++){let sx=0,sz=0;y=0;for(const w of this.w){const th=w.k*(w.dx*X+w.dz*Z)+w.p,s=Math.sin(th);sx+=w.dx*w.q*w.a*s;sz+=w.dz*w.q*w.a*s;const q=w.k*sp*.125,f=1/(1+q*q*q*q);y+=w.a*f*Math.cos(th)}X=x+sx*E;Z=z+sz*E}return y*E}
  h(x,z){const E=this.expo(x,z);let X=x,Z=z,y=0;for(let it=0;it<3;it++){let sx=0,sz=0;y=0;for(const w of this.w){const th=w.k*(w.dx*X+w.dz*Z)+w.p,s=Math.sin(th);sx+=w.dx*w.q*w.a*s;sz+=w.dz*w.q*w.a*s;y+=w.a*Math.cos(th)}X=x+sx*E;Z=z+sz*E}return y*E}

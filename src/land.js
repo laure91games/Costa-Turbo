@@ -1,7 +1,7 @@
 // Tierra: relieve con materiales escaneados, acantilados fotogramétricos y vegetación capturada
 import * as THREE from 'three';
 import {WORLD,T,tex,LITE} from './gl.js';
-import {S,W,tAt,hAt,slopeAt,trackDist,course,rng,clamp,lerp,sstep} from './world.js';
+import {S,W,tAt,hAt,slopeAt,trackDist,course,rng,clamp,lerp,sstep,lugar} from './world.js';
 const SPLAT=`uniform highp sampler2DArray gD,gN;
 vec4 ga(vec2 u,float l){return texture(gD,vec3(u,l));}vec3 gn(vec2 u,float l){return texture(gN,vec3(u,l)).rgb;}
 void lay(float l,vec2 u,float D,out vec3 a,out vec3 n){vec2 v=mat2(.8,.6,-.6,.8)*u*.37+.31;float k=smoothstep(18.,70.,D)*.65+.18;a=mix(ga(u,l).rgb,ga(v,l).rgb,k);${LITE?'n=gn(D>55.?v:u,l);':'n=mix(gn(u,l),gn(v,l),k*.8);'}}
@@ -41,12 +41,14 @@ float plano(vec3 p,vec3 Ng,float st,float D,inout vec3 al,inout vec3 N,inout flo
 const CLIP=LITE?'':'if(vW.y<clip)discard;';
 // teléfono: del fondo hondo solo llega el tono a través del agua, así que basta con el color medio de cada material
 const HONDO=`if(vW.y<-7.){vec2 q=vW.xz;float st=1.-Ng.y,n1=texture2D(noi,q/173.).a,n2=texture2D(noi,q/41.).a,n3=texture2D(noi,q/9.7).a,s=smoothstep(.34,.12,st)*smoothstep(-26.,-3.,vW.y+n1*16.-6.+(n2-.5)*9.)+.02,g=smoothstep(.44,.56,n1*.45+n2*.45+n3*.1+st*.5-vW.y*.004);vec3 al=(vec3(.336,.274,.196)*s+vec3(.174,.129,.073)*g)/(s+g)*(.72+.56*n1)*(.86+.28*n3);al=mix(al,vec3(.31,.24,.165)*(.62+.8*n2),smoothstep(.29,.46,st));vec3 o,E=irr(Ng)+sunL*max(sun.y,.1)*.055*(1.-.5*Ng.y);E=under(E,sunL*max(dot(Ng,sun),0.)*sun1(vW),vW,o);gl_FragColor=vec4(applyFog(al*.31831*(o+E),-V,D,vW.y),1.);return;}`;
-export function buildLand(U,q,ground,orto,cap={}){
+// marisma: almajo y sapina en matas apretadas, con calvas de fango y el veril negro que deja la marea
+const MARIS=`{vec3 kk=texture2D(orto,vW.xz/${T}+.5).rgb;float es=smoothstep(.35,.65,min(kk.r,kk.b));if(es>.01){vec3 b2,M2;rockTri(vW,Ng,D,b2,M2);a=mix(a,b2*vec3(.58,.57,.56),es);N=normalize(mix(N,M2,es));ro=.9;rk=max(rk,es);}vec2 q=vW.xz;float mm=step(q.x,q.y<130.?-560.:mix(-560.,90.,(q.y-130.)/770.));if(mm>.5){float n1=texture2D(noi,q/61.).a,n2=texture2D(noi,q/11.).a,n3=texture2D(noi,q/2.3).a,v=smoothstep(.40,.56,n2*.55+n1*.35+n3*.25-.06)*smoothstep(1.05,1.65,vW.y+(n3-.5)*.5);vec3 fa=vec3(.105,.088,.064)*(.75+.5*n2),ve=mix(vec3(.054,.072,.024),vec3(.122,.122,.046),n1*.6+n3*.4);ve=mix(ve,vec3(.150,.066,.040),smoothstep(.56,.72,n1*.5+n2*.5)*.34);a=mix(a*.35+fa*.65,ve*(.65+.7*n3),v);vec2 e=vec2(.35,0.);N=normalize(mix(N,Ng,.5)-vec3(texture2D(noi,(q+e.xy)/2.3).a-texture2D(noi,(q-e.xy)/2.3).a,0.,texture2D(noi,(q+e.yx)/2.3).a-texture2D(noi,(q-e.yx)/2.3).a)*v*2.6);ro=mix(.62,.96,v);}}`;
+export function buildLand(U,q,ground,orto,cap={}){const MAR=lugar==='umbria';
  const u={...U,...ground,...cap,clip:{value:-999},orto:{value:orto||null}},OR=!!orto;
  const mat=new THREE.ShaderMaterial({uniforms:u,vertexShader:`uniform sampler2D ter;attribute float sk;varying vec3 vW;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y=textureLod(ter,p.xz/${T}+.5,0.).r-sk;vW=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
- fragmentShader:`precision highp float;precision highp sampler2DArray;${WORLD}${SPLAT}${OR?CAPAS:''}uniform float clip;varying vec3 vW;
+ fragmentShader:`precision highp float;precision highp sampler2DArray;${WORLD}${SPLAT}${OR?MAR?CAPAS.replace('vec3(.37,.315,.245)','vec3(.52,.435,.315)').replace('al_*.75);','al_*.22);').replace('vec3(.30,.26,.205)','vec3(.50,.44,.34)'):CAPAS:''}uniform float clip;varying vec3 vW;
  void main(){${CLIP}vec3 V=cameraPosition-vW;float D=length(V);V/=D;vec4 t=texture2D(ter,vW.xz/${T}+.5);vec3 Ng=normalize(vec3(-t.y,1.,-t.z));${LITE?HONDO:''}vec3 a,N;float ro;ground(vW,Ng,D,a,N,ro);float st=1.-Ng.y;
- float rk=smoothstep(.29,.46,st+(texture2D(noi,vW.xz/13.).a-.5)*.22);${OR?`rk*=1.-plano(vW,Ng,st,D,a,N,ro);`:''}if(rk>.01){vec3 b,M;rockTri(vW,Ng,D,b,M);a=mix(a,b,rk);N=normalize(mix(N,M,rk));}
+ float rk=smoothstep(.29,.46,st+(texture2D(noi,vW.xz/13.).a-.5)*.22);${OR?`rk*=1.-plano(vW,Ng,st,D,a,N,ro);`:''}if(rk>.01){vec3 b,M;rockTri(vW,Ng,D,b,M);a=mix(a,b,rk);N=normalize(mix(N,M,rk));}${MAR?MARIS:''}
  float wet=shoreWet(vW,a,rk);float rot=ign(gl_FragCoord.xy)*6.28;vec3 c=lit(a,N,Ng,V,vW,mix(ro,.28,wet*.8),t.a,mix(.5,1.,wet),rot);gl_FragColor=vec4(applyFog(c,-V,D,vW.y),1.);}`});
  const g=new THREE.Group(),C=S/14,geo={};
  const mk=n=>{if(geo[n])return geo[n];const p=[],s=[],ix=[],m=n+3;for(let j=0;j<m;j++)for(let i=0;i<m;i++){const a=clamp(i-1,0,n),b=clamp(j-1,0,n);p.push((a/n-.5)*C,0,(b/n-.5)*C);s.push(i==0||j==0||i==m-1||j==m-1?8:0)}for(let j=0;j<m-1;j++)for(let i=0;i<m-1;i++){const a=j*m+i;ix.push(a,a+m,a+1,a+1,a+m,a+m+1)}const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.Float32BufferAttribute(p,3));e.setAttribute('sk',new THREE.Float32BufferAttribute(s,1));e.setIndex(ix);e.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,120,0),260);return geo[n]=e};

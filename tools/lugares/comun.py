@@ -3,8 +3,15 @@ from shapely.geometry import Polygon,LineString,MultiPolygon,Point,box
 from shapely.ops import unary_union,polygonize,linemerge
 from shapely import affinity
 S=1844.
+# Punta Umbría: el espigón y la playa de La Canaleta miden la mitad de lo real a lo largo, para que la vuelta no sea eterna
+_z=np.arange(-9000.,-99.,2.);_s=1-.52*np.clip((-100-_z)/160,0,1)**2*(3-2*np.clip((-100-_z)/160,0,1));_w=-100-np.cumsum((_s*2.)[::-1])[::-1]
+def encoge(z):z=np.asarray(z,float);return np.where(z<-101,np.interp(z,_z,_w),z)
+def estira(w):w=np.asarray(w,float);return np.where(w<-101,np.interp(w,_w,_z),w)
+WARP=[0]
 def dec(g,c=(0,0)):
-    a=np.array(g,float).reshape(-1,2).cumsum(0)/10;return a-np.array(c)
+    a=np.array(g,float).reshape(-1,2).cumsum(0)/10
+    if WARP[0]:a=np.column_stack([a[:,0],encoge(a[:,1])])
+    return a-np.array(c)
 def num(v,d=None):
     try:return float(str(v).split(';')[0].replace(',','.').replace('m','').strip())
     except Exception:return d
