@@ -32,8 +32,8 @@ for f in sorted(glob.glob(S+'*.webp')):
     Image.fromarray(b).save(D+n+'.webp',quality=q,method=6,exact=True,alpha_quality=92);t+=os.path.getsize(D+n+'.webp')
 print(len(os.listdir(D)),'archivos',t/1e6,'MB')
 import shutil;shutil.copy(S+'caus.webp',D+'caus.webp')
-# Paquetes: menos peticiones desde el teléfono. Cabecera: largo (4 bytes) y JSON {nombre:[inicio,largo]}
-import json,struct
+# Paquetes: menos peticiones desde el teléfono. h: {nombre:[inicio,largo]}, d: los archivos seguidos, en base64
+import json,base64
 def paquete(n):
     if n in('c0_d','c1_d','c0_n'):return 'comun'
     if re.match(r'[cm]\d',n):return 'ciudad'
@@ -46,4 +46,4 @@ for f in sorted(glob.glob(D+'*.webp')):
 for k,L in G.items():
     H={};o=0
     for n,b in L:H[n]=[o,len(b)];o+=len(b)
-    h=json.dumps(H,separators=(',',':')).encode();open(D+k+'.bin','wb').write(struct.pack('<I',len(h))+h+b''.join(b for _,b in L));print(k,len(L),(o/1e6))
+    open(D+k+'.json','w').write(json.dumps({'h':H,'d':base64.b64encode(b''.join(b for _,b in L)).decode()},separators=(',',':')));print(k,len(L),(o/1e6))
