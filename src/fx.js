@@ -1,6 +1,6 @@
 // Agua pulverizada (gotas, láminas animadas, neblina), lluvia y posproceso cinematográfico
 import * as THREE from 'three';
-import {Pass,WORLD} from './gl.js';
+import {Pass,WORLD,LITE} from './gl.js';
 import {clamp} from './world.js';
 const MAX=[8200,900,560]; // gotas, láminas, neblina
 export class Spray{
@@ -30,8 +30,8 @@ export class Spray{
 }
 export class Post{
  constructor(r,q){this.r=r;this.q=q;const o={type:THREE.HalfFloatType,format:THREE.RGBAFormat};const D=()=>{const d=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);d.minFilter=d.magFilter=THREE.NearestFilter;return d};
-  this.A=new THREE.WebGLRenderTarget(4,4,{...o,samples:q.msaa,depthTexture:D()});this.B=new THREE.WebGLRenderTarget(4,4,{...o,samples:q.msaa,depthTexture:D()});this.M=new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false});this.L=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false});this.G=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false}));
-  this.d=Array.from({length:7},()=>new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false}));this.u=Array.from({length:6},()=>new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false}));const v=x=>({value:x});
+  this.A=new THREE.WebGLRenderTarget(4,4,{...o,samples:q.msaa,depthTexture:D()});this.B=new THREE.WebGLRenderTarget(4,4,{...o,samples:q.msaa,depthTexture:D()});this.M=LITE?this.B:new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false});this.L=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false});this.G=[0,1].map(()=>new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false}));
+  this.d=Array.from({length:LITE?5:7},()=>new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false}));this.u=Array.from({length:LITE?4:6},()=>new THREE.WebGLRenderTarget(4,4,{...o,depthBuffer:false}));const v=x=>({value:x});
   this.cp=new Pass(`precision highp float;varying vec2 vUv;uniform sampler2D c,d;void main(){gl_FragColor=vec4(textureLod(c,vUv,0.).rgb,1.);gl_FragDepth=textureLod(d,vUv,0.).r;}`,{c:v(this.A.texture),d:v(this.A.depthTexture)},{depthTest:true,depthWrite:true,depthFunc:THREE.AlwaysDepth});
   // desenfoque de movimiento por reproyección, sin tocar la moto
   this.mb=new Pass(`precision highp float;varying vec2 vUv;uniform sampler2D c,d;uniform mat4 iVP,pVP;uniform vec3 cp;uniform float k;float h(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}void main(){vec3 o=textureLod(c,vUv,0.).rgb;float z=textureLod(d,vUv,0.).r;vec4 w=iVP*vec4(vec3(vUv,z)*2.-1.,1.);w/=w.w;vec4 p=pVP*w;vec2 vel=(vUv-(p.xy/p.w*.5+.5))*k;float near=smoothstep(2.1,3.4,distance(w.xyz,cp));vel*=near;float l=length(vel);vel*=min(1.,.045/max(l,1e-5));if(l>.0007){vec3 s=min(o,vec3(30.));float n=1.,j=h(gl_FragCoord.xy)-.5;for(int i=0;i<10;i++){float t=(float(i)+j)/9.-.5;vec2 u=clamp(vUv+vel*t,.001,.999);float zz=textureLod(d,u,0.).r;vec4 q=iVP*vec4(vec3(u,zz)*2.-1.,1.);float g=smoothstep(2.1,3.4,distance(q.xyz/q.w,cp));s+=min(textureLod(c,u,0.).rgb,vec3(30.))*g;n+=g;}o=s/n;}gl_FragColor=vec4(o,1.);}`,{c:v(this.B.texture),d:v(this.B.depthTexture),iVP:v(new THREE.Matrix4()),pVP:v(new THREE.Matrix4()),cp:v(new THREE.Vector3()),k:v(.5)});
@@ -63,16 +63,16 @@ void main(){vec4 m=textureLod(t,vUv,0.);float nw=L(vec2(-1,-1)),ne=L(vec2(1,-1))
  if(mx-mn>max(.045,mx*.13)){vec2 d=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));float r=max((nw+ne+sw+se)*.03125,.0078);d=clamp(d/(min(abs(d.x),abs(d.y))+r),-8.,8.)*p;vec3 a=.5*(textureLod(t,vUv+d*(1./3.-.5),0.).rgb+textureLod(t,vUv+d*(2./3.-.5),0.).rgb),b=a*.5+.25*(textureLod(t,vUv-d*.5,0.).rgb+textureLod(t,vUv+d*.5,0.).rgb);float lb=dot(b,vec3(.299,.587,.114));c=lb<min(mn,min(min(nw,ne),min(sw,se)))||lb>max(mx,max(max(nw,ne),max(sw,se)))?a:b;}
  float am=clamp(min(mn,1.-mx)/max(mx,.01),0.,1.);float k=-sqrt(am)*sharp;vec3 nb=textureLod(t,vUv+vec2(p.x,0.),0.).rgb+textureLod(t,vUv-vec2(p.x,0.),0.).rgb+textureLod(t,vUv+vec2(0.,p.y),0.).rgb+textureLod(t,vUv-vec2(0.,p.y),0.).rgb;c=clamp((c+nb*k)/(1.+4.*k),0.,1.);
  c+=(h(gl_FragCoord.xy+fract(time)*91.)-.5)*.014;gl_FragColor=vec4(c,1.);}`,{t:v(this.L.texture),p:v(new THREE.Vector2()),time:v(0),sharp:v(.11)});this.pVP=new THREE.Matrix4();this.first=true}
- size(w,h){this.w=w;this.h=h;for(const t of[this.A,this.B,this.M,this.L])t.setSize(w,h);this.G.forEach(t=>t.setSize(w>>2,h>>2));let a=w,b=h;this.d.forEach((t,i)=>{a=Math.max(2,a>>1);b=Math.max(2,b>>1);t.setSize(a,b);if(this.u[i])this.u[i].setSize(a,b)});this.first=true}
+ size(w,h){this.w=w;this.h=h;for(const t of new Set([this.A,this.B,this.M,this.L]))t.setSize(w,h);this.G.forEach(t=>t.setSize(w>>2,h>>2));let a=w,b=h;this.d.forEach((t,i)=>{a=Math.max(2,a>>1);b=Math.max(2,b>>1);t.setSize(a,b);if(this.u[i])this.u[i].setSize(a,b)});this.first=true}
  // moja la lente poco a poco: rociones, estela ajena o lluvia
  mist(k){const w=this.lw||0;this.lw=Math.min(1,w+k*Math.max(0,.72-w)*1.4)}
  splash(k){this.lw=Math.min(1.15,(this.lw||0)+k*.55);this.fl=Math.max(this.fl||0,Math.min(1,k*.9-.15));let n=Math.round(3+k*9);for(const d of this.drops){if(n<=0)break;if(d.w<.25){d.set(.04+Math.random()*.92,.06+Math.random()*.9,.004+Math.random()**3*.016,1);n--}}}
  render(o,cam){const r=this.r;const vp=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(this.first||o.cut){this.pVP.copy(vp);this.first=false}
-  const m=this.mb.u;m.iVP.value.copy(vp).invert();m.pVP.value.copy(this.pVP);m.cp.value.copy(o.me);m.k.value=o.blur*Math.min(1,.0166/Math.max(o.dt,.004));this.mb.render(r,this.M);this.pVP.copy(vp);
+  const m=this.mb.u;m.iVP.value.copy(vp).invert();m.pVP.value.copy(this.pVP);m.cp.value.copy(o.me);m.k.value=o.blur*Math.min(1,.0166/Math.max(o.dt,.004));if(!LITE)this.mb.render(r,this.M);this.pVP.copy(vp);
   for(const d of this.drops)if(d.w>0){d.w-=o.dt*1.0;d.y-=o.dt*d.z*1.8*(1.2-d.w)}const act=this.drops.some(d=>d.w>0);
   let s=this.M;this.d.forEach((t,i)=>{this.dn.u.t.value=s.texture;this.dn.u.p.value.set(1/s.width,1/s.height);this.dn.u.first.value=i?0:1;this.dn.render(r,t);s=t});
-  for(let i=5;i>=0;i--){this.up.u.t.value=s.texture;this.up.u.b.value=this.d[i].texture;this.up.u.p.value.set(1/s.width,1/s.height);this.up.render(r,this.u[i]);s=this.u[i]}
-  const g=this.gr.u,S=o.sunS;let ray=S.z>0&&Math.abs(S.x-.5)<1.1&&Math.abs(S.y-.5)<1.1?o.ray:0;g.s.value.copy(S);g.asp.value=this.w/this.h;if(ray>0){g.mode.value=0;g.c.value=this.d[1].texture;this.gr.render(r,this.G[0]);g.mode.value=1;g.c.value=this.G[0].texture;this.gr.render(r,this.G[1])}
+  for(let i=this.u.length-1;i>=0;i--){this.up.u.t.value=s.texture;this.up.u.b.value=this.d[i].texture;this.up.u.p.value.set(1/s.width,1/s.height);this.up.render(r,this.u[i]);s=this.u[i]}
+  const g=this.gr.u,S=o.sunS;let ray=this.q.ray!==0&&S.z>0&&Math.abs(S.x-.5)<1.1&&Math.abs(S.y-.5)<1.1?o.ray:0;g.s.value.copy(S);g.asp.value=this.w/this.h;if(ray>0){g.mode.value=0;g.c.value=this.d[1].texture;this.gr.render(r,this.G[0]);g.mode.value=1;g.c.value=this.G[0].texture;this.gr.render(r,this.G[1])}
   const u=this.fin.u;u.b.value=s.texture;u.asp.value=this.w/this.h;u.time.value=o.time%100;u.ex.value=o.ex;u.wetn.value=act?1:0;this.lw=Math.max(0,(this.lw||0)*Math.exp(-o.dt*.50)-o.dt*.03);this.fl=Math.max(0,(this.fl||0)-o.dt*1.05);u.lw.value=this.lw;u.film.value=this.fl;u.sat.value=o.sat;u.con.value=o.con;u.ray.value=ray;u.rc.value.set(...o.rc);u.tint.value.setRGB(...o.tint);this.fin.render(r,this.L);
   this.aa.u.p.value.set(1/this.w,1/this.h);this.aa.u.time.value=o.time%100;this.aa.render(r,null)}
 }

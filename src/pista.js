@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {course} from './world.js';
 import {carriles,vallas,fixed} from './sim.js';
-import {worldMat} from './gl.js';
+import {worldMat,LITE} from './gl.js';
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 const O=new THREE.Object3D(),A=new THREE.Vector3(),NX=3,NZ=9;
 export class Pista{
@@ -12,15 +12,15 @@ export class Pista{
   this.mapa=dib('#14181b','#ff7a1a');this.luz=dib('#000','#ff8a24');for(const t of[this.mapa,this.luz]){t.wrapS=t.wrapT=THREE.RepeatWrapping}
   const mat=worldMat(new THREE.MeshPhysicalMaterial({map:this.mapa,emissiveMap:this.luz,emissive:'#ffffff',emissiveIntensity:1.5,roughness:.5,side:THREE.DoubleSide}));this.mat=mat;
   this.car=carriles.map(q=>{const p=new Float32Array(NX*NZ*3),uv=[],ix=[];for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){uv.push(i/(NX-1),j/(NZ-1)*q.L/4.6);if(i<NX-1&&j<NZ-1){const a=j*NX+i;ix.push(a,a+1,a+NX,a+1,a+NX+1,a+NX)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.receiveShadow=true;this.g.add(m);return{q,m,h:new Float32Array(NX*NZ)}});
-  this.tub=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.27,1.62,8,20).rotateX(Math.PI/2),worldMat(new THREE.MeshPhysicalMaterial({color:'#e8ab00',roughness:.4,clearcoat:.4,clearcoatRoughness:.25})),Math.max(1,carriles.length*2*(NZ-1)));
+  this.tub=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.27,1.62,LITE?2:8,LITE?8:20).rotateX(Math.PI/2),worldMat(new THREE.MeshPhysicalMaterial({color:'#e8ab00',roughness:.4,clearcoat:.4,clearcoatRoughness:.25})),Math.max(1,carriles.length*2*(NZ-1)));
   // barreras: flotadores naranjas y blancos ensartados
   this.flo=[];for(const v of vallas){const n=Math.max(1,Math.round(v.h*2/2.05));for(let i=0;i<n;i++){const d=(i+.5)/n*2*v.h-v.h;this.flo.push({x:v.x+v.ux*d,z:v.z+v.uz*d,ux:v.ux,uz:v.uz,c:i%4===3})}}
-  this.val=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.42,1.05,10,24).rotateX(Math.PI/2),worldMat(new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.42,clearcoat:.35,clearcoatRoughness:.3})),Math.max(1,this.flo.length));
+  this.val=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.42,1.05,LITE?4:10,LITE?12:24).rotateX(Math.PI/2),worldMat(new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:.42,clearcoat:.35,clearcoatRoughness:.3})),Math.max(1,this.flo.length));
   const c=new THREE.Color();this.flo.forEach((f,i)=>this.val.setColorAt(i,c.set(f.c?'#f1eee6':'#f0520c')));
   for(const m of[this.tub,this.val]){m.frustumCulled=false;m.castShadow=m.receiveShadow=true;this.g.add(m)}this.tub.count=carriles.length*2*(NZ-1);this.val.count=this.flo.length;
   // arco del atajo
   this.arc=course.atajos.filter(q=>q.arco).map(q=>{const j=2,g=new THREE.Group(),w=7.4,pts=[];for(let i=0;i<=24;i++){const a=i/24*Math.PI;pts.push(new THREE.Vector3(Math.cos(a)*w,Math.pow(Math.sin(a),.55)*5.4-.7,0))}
-   const ray=cv(2048,64,x=>{for(let i=0;i<24;i++){x.fillStyle=i%2?'#14181b':'#f2b705';x.fillRect(i*85.4,0,86,64)}}),t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),90,.55,24),worldMat(new THREE.MeshPhysicalMaterial({map:ray,roughness:.42,clearcoat:.4,clearcoatRoughness:.25})));g.add(t);
+   const ray=cv(2048,64,x=>{for(let i=0;i<24;i++){x.fillStyle=i%2?'#14181b':'#f2b705';x.fillRect(i*85.4,0,86,64)}}),t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),LITE?40:90,.55,LITE?10:24),worldMat(new THREE.MeshPhysicalMaterial({map:ray,roughness:.42,clearcoat:.4,clearcoatRoughness:.25})));g.add(t);
    const txt=cv(1024,256,x=>{x.fillStyle='#14181b';x.fillRect(0,0,1024,256);x.fillStyle='#f2b705';x.font='italic 900 216px "Saira Condensed","Arial Narrow",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ATAJO',512,142)});for(const s of[1,-1]){const b=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.6),worldMat(new THREE.MeshStandardMaterial({map:txt,roughness:.6,emissive:'#ffffff',emissiveMap:txt,emissiveIntensity:.25})));b.position.set(0,3.25,s*.1);if(s<0)b.rotation.y=Math.PI;g.add(b)}
    g.traverse(o=>{o.castShadow=o.receiveShadow=true});g.position.set(q.x[j],0,q.z[j]);g.rotation.y=Math.atan2(q.tx[j],q.tz[j]);this.g.add(g);const f=[1,-1].map(s=>({n:'arco',x:q.x[j]-q.tz[j]*w*s,z:q.z[j]+q.tx[j]*w*s,ux:0,uz:1,h:0,r:.6,e:.5,k:.45}));fixed.push(...f);return{g,f}})}
  // el arco solo cuenta en la carrera: en el contrarreloj hay que pasar por todas las puertas

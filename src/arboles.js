@@ -1,6 +1,6 @@
 // Árboles de cerca: tronco simplificado y copa de racimos fotografiados del propio árbol escaneado (tools/lugares/tx)
 import * as THREE from 'three';
-import {WORLD} from './gl.js';
+import {WORLD,LITE} from './gl.js';
 export async function cargaArboles(L){const j=await L.json('arboles.json'),b=atob(j.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const B=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
  return j.g.map(g=>({...g,p:new Int16Array(B,g.p[0],g.p[1]),nor:new Int8Array(B,g.nor[0],g.nor[1]),uv:new Uint16Array(B,g.uv[0],g.uv[1]),i:new Uint16Array(B,g.i[0],g.i[1])}))}
 export class Arboles{
@@ -9,7 +9,7 @@ export class Arboles{
   this.u={...U,rD:{value:tD},rN:{value:tN},clip:{value:-999},rA:{value:R},tinte:{value:new THREE.Vector3(...tinte)}};
   const mat=new THREE.ShaderMaterial({uniforms:this.u,side:THREE.DoubleSide,alphaToCoverage:true,vertexShader:`attribute vec4 p,nr,ia,ib;attribute vec2 uv0;uniform float time;varying vec3 vW,vN,vO;varying vec2 vU;varying vec4 vK;void main(){float c=cos(ib.x),s=-sin(ib.x);vec3 q=p.xyz*ia.w*ib.w;q=vec3(q.x*c+q.z*s,q.y,-q.x*s+q.z*c);vec3 n=normalize(nr.xyz);vN=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);vO=p.xyz*ib.w;vec3 w=ia.xyz+q;float h=q.y*q.y;w.x+=sin(time*1.4+ia.x*.17+ia.z*.21)*.0026*h;w.z+=cos(time*1.1+ia.x*.13)*.0019*h;if(nr.w>.5/127.){float f=sin(time*3.1+dot(w,vec3(1.7,2.3,1.1)))*.018*ia.w;w+=vN*f;}vW=w;vU=uv0;vK=vec4(nr.w*127.,p.w,ib.y,distance(cameraPosition.xz,ia.xz));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   fragmentShader:`precision highp float;${WORLD}uniform sampler2D rD,rN;uniform float clip,rA;uniform vec3 tinte;varying vec3 vW,vN,vO;varying vec2 vU;varying vec4 vK;void main(){if(vW.y<clip)discard;float ig=ign(gl_FragCoord.xy);if(ig<smoothstep(rA*.86,rA,vK.w))discard;vec3 V=cameraPosition-vW;float D=length(V);V/=D;vec3 N=normalize(vN),al;float a=1.,ao=vK.y;
-   if(vK.x>.5){vec4 t=texture2D(rD,vU);vec2 dx=dFdx(vU)*vec2(2048.,1024.),dy=dFdy(vU)*vec2(2048.,1024.);float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));vec3 Px=dFdx(vW),Py=dFdy(vW),Q=normalize(cross(Px,Py));if(dot(Q,V)<0.)Q=-Q;float al_=t.a*(1.+lod*.13)*smoothstep(.16,.46,dot(Q,V));a=(al_-.42)/max(fwidth(al_),1e-3)+.5;if(a<.08)discard;a=min(a,1.);vec3 n=texture2D(rN,vU).rgb*2.-1.;
+   if(vK.x>.5){vec4 t=texture2D(rD,vU);vec2 dx=dFdx(vU)*vec2(2048.,1024.),dy=dFdy(vU)*vec2(2048.,1024.);float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));vec3 Px=dFdx(vW),Py=dFdy(vW),Q=normalize(cross(Px,Py));if(dot(Q,V)<0.)Q=-Q;float al_=t.a*(1.+lod*.13)*smoothstep(.16,.46,dot(Q,V));a=(al_-.42)/max(fwidth(al_),1e-3)+.5;if(a<${LITE?'.5':'.08'})discard;a=min(a,1.);vec3 n=texture2D(rN,vU).rgb*2.-1.;
     vec2 ux=dFdx(vU),uy=dFdy(vU);vec3 A=cross(Py,Q),B=cross(Q,Px),T=A*ux.x+B*uy.x,C=A*ux.y+B*uy.y;float m=inversesqrt(max(max(dot(T,T),dot(C,C)),1e-20));vec3 H=normalize(Q*max(n.z,.2)+(T*n.x+C*n.y)*m);N=normalize(N*.70+H*.95);
     al=t.rgb*t.rgb*mix(vec3(.80,.90,.70),vec3(1.25,1.10,.85),vK.z)*1.12*tinte*(.82+.36*fract(vK.z*7.+floor(vU.x*4.)*.37));}
    else{float b=texture2D(noi,vec2(atan(vO.x,vO.z)*.6,vO.y*.35)).r,b2=texture2D(noi,vO.xz*1.3+vO.y*.21).a;al=mix(vec3(.060,.050,.040),vec3(.235,.205,.170),b*.7+b2*.3);N=normalize(N+vec3(b-.5,0.,b2-.5)*.7);}

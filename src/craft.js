@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {META,DATA,JOINTS} from './model.js';
 import {worldMat} from './gl.js';
+import {MOVIL} from './disp.js';
 const bin=(()=>{const s=atob(DATA),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer})();
 // paint, gel, rubber, mat, seat, seatside, metal, gloss, glass, grip -> color, rugosidad, metal, barniz, usa decoración
 const MT=[[[1,1,1],.34,0,1,1],[[.012,.013,.015],.25,0,.6,0],[[.020,.020,.021],.6,0,0,0],[[.026,.027,.029],.92,0,0,0],[[.026,.026,.028],.52,0,.15,0],[[1,1,1],.5,0,.15,2],[[.62,.63,.65],.27,1,0,0],[[.006,.007,.008],.08,0,1,0],[[.55,.58,.6],.04,1,1,0],[[.014,.014,.014],.85,0,0,0],[[1.6,.03,.012],.2,0,1,0],[[.78,.77,.73],.45,0,.4,0]];
@@ -57,7 +58,7 @@ export function livery(o,W=2048){const c=document.createElement('canvas');c.widt
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
 // ---------- estampados de playa (dibujados aquí, se repiten sin costura) ----------
 const PR={};
-export function print(k,c){const id=k+c;if(PR[id])return PR[id];const N=1024,q=document.createElement('canvas');q.width=q.height=N;const x=q.getContext('2d');let sd=k.length*97+c.length*31+c.charCodeAt(1)*7+c.charCodeAt(4);const r=()=>(sd=(sd*16807+11)%2147483647)/2147483647,C=c.split(',');x.fillStyle=C[0];x.fillRect(0,0,N,N);
+export function print(k,c){const id=k+c;if(PR[id])return PR[id];const N=MOVIL?512:1024,q=document.createElement('canvas');q.width=q.height=N;const x=q.getContext('2d');let sd=k.length*97+c.length*31+c.charCodeAt(1)*7+c.charCodeAt(4);const r=()=>(sd=(sd*16807+11)%2147483647)/2147483647,C=c.split(',');x.fillStyle=C[0];x.fillRect(0,0,N,N);
  const tile=(X,Y,R,f)=>{for(const a of[-N,0,N])for(const b of[-N,0,N]){if(X+a<-R||X+a>N+R||Y+b<-R||Y+b>N+R)continue;x.save();x.translate(X+a,Y+b);f();x.restore()}};
  const hoja=(L,w,col,ner)=>{x.fillStyle=col;for(let i=0;i<9;i++)for(const d of[-1,1]){const t=i/9,y=-L*(.06+t*.9),l=w*Math.sin(Math.PI*(.16+t*.80));x.beginPath();x.moveTo(0,y);x.quadraticCurveTo(d*l*.55,y-L*.10,d*l,y-L*.02);x.quadraticCurveTo(d*l*.6,y+L*.045,0,y+L*.075);x.fill()}x.strokeStyle=ner;x.lineWidth=L*.014;x.beginPath();x.moveTo(0,L*.12);x.lineTo(0,-L*.98);x.stroke()};
  const flor=(R,a,b,d)=>{for(let i=0;i<5;i++){x.save();x.rotate(i*Math.PI*.4);x.fillStyle=a;x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-R*.62,-R*.30,-R*.66,-R*.98,-R*.16,-R*.94);x.quadraticCurveTo(0,-R*1.10,R*.18,-R*.93);x.bezierCurveTo(R*.66,-R*.95,R*.60,-R*.28,0,0);x.fill();x.strokeStyle=b;x.lineWidth=R*.022;for(const u of[-.22,0,.22]){x.beginPath();x.moveTo(0,-R*.12);x.quadraticCurveTo(u*R*.9,-R*.5,u*R*1.25,-R*.80);x.stroke()}x.fillStyle=b;x.globalAlpha=.75;x.beginPath();x.ellipse(0,-R*.17,R*.085,R*.24,0,0,7);x.fill();x.restore()}x.strokeStyle=d;x.lineWidth=R*.055;x.lineCap='round';x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(R*.22,-R*.22,R*.30,-R*.55);x.stroke();x.fillStyle=d;for(let i=0;i<7;i++){x.beginPath();x.arc(R*.30+Math.cos(i*2.4)*R*.07,-R*.56+Math.sin(i*2.4)*R*.08,R*.034,0,7);x.fill()}};
@@ -210,6 +211,9 @@ export class CraftModel{
  // abolladura en coordenadas del casco: punto, dirección hacia dentro, profundidad y radio
  dent(x,y,z,nx,ny,nz,d,r){const N=this.dn;let k=-1;for(let i=0;i<ND;i++)if(N.D[i].w>0&&Math.hypot(N.P[i].x-x,N.P[i].y-y,N.P[i].z-z)<.30)k=i;if(k<0){k=N.i++%ND;N.P[k].set(x,y,z,r);N.D[k].set(nx,ny,nz,d)}else{N.P[k].w=Math.min(.62,Math.max(N.P[k].w,r)+.03);N.D[k].w=Math.min(.20,N.D[k].w+d*.55)}}
  repair(){for(const q of this.dn.D)q.w=0;this.dn.i=0}
+ // lejos y en pequeño (teléfono) no se dibujan gafas, manillar ni adornos
+ sombra(v){if(v===this.sm_)return;this.sm_=v;for(const k of[this.piel,this.skin,this.tm])k.castShadow=v}
+ detalle(v){if(v===this.dt_)return;this.dt_=v;for(const k of[this.gf,this.gl,this.goma,this.nudo,...this.aro,...this.bars.children])v?k.layers.enable(0):k.layers.disableAll()}
  lod(h,r){if(h!==this.hi){this.hi=h;for(const[k,n]of this.lm)k.geometry=geo(n+(h?'':'_lo'))}if(r!==this.rhi){this.rhi=r;this.rgeo()}}
  firstPerson(v){this.head.visible=!v;this.km.userData.u.fp.value=this.pm.userData.u.fp.value=v?1:0}
 }

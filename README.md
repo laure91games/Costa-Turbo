@@ -1,6 +1,6 @@
 # Costa Turbo
 
-Juego de carreras de motos de agua en 3D para PC. Se juega en el navegador, sin instalar nada.
+Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se juega en el navegador, sin instalar nada, con el mismo enlace en todos.
 
 **Jugar:** <https://laure91games.github.io/Costa-Turbo/>
 
@@ -12,7 +12,7 @@ Juego de carreras de motos de agua en 3D para PC. Se juega en el navegador, sin 
 - Olas con física, rampas, trucos, turbo, choques con daños y caídas al agua
 - Hombre o mujer, con tres conjuntos de playa cada uno; parpadean, miran y sonríen, y la camisa y la coleta se mueven con el viento
 - Salpicaduras y gotas en la cámara
-- Teclado o mando, también en los menús; tres calidades gráficas y contador de FPS
+- Teclado, mando o pantalla táctil; tres calidades gráficas y contador de FPS
 
 ![Costa Turbo](data/portada.webp)
 
@@ -91,6 +91,17 @@ Después abre <http://localhost:8000> en Chrome o Edge, con la aceleración grá
 | F | Pantalla completa |
 | Esc o P | Pausa |
 
+### En el móvil
+
+| Gesto | Qué hace |
+| --- | --- |
+| Arrastrar el pulgar izquierdo | girar; la moto acelera sola |
+| Turbo | turbo; pulsado justo antes del «¡Ya!», salida lanzada |
+| Freno | frenar; girando a la vez, derrapar; en el aire, levantar el morro |
+| Truco | truco en el aire |
+
+Se puede jugar en horizontal o en vertical. En Android va a pantalla completa; en el iPhone, añade la página a la pantalla de inicio. Hacen falta iOS 16.4 o Android con Chrome actualizado.
+
 ## Publicación
 
 La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio que se sube a esa rama se publica solo. No hay paso de compilación, pero antes de subir cambios en `src` hay que ejecutar `python tools/versiones.py` para que los navegadores no mezclen archivos viejos y nuevos.
@@ -101,6 +112,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | --- | --- |
 | `index.html` | Menú, marcador y estilos |
 | `src/game.js` | Bucle del juego, carrera, cámara, espuma y mandos |
+| `src/disp.js`, `src/tactil.js` | Detección de teléfonos, sus calidades gráficas y los mandos táctiles |
 | `src/vuelo.js` | Vuelo de presentación del circuito antes de la salida |
 | `src/crono.js` | Reglas del contrarreloj: puertas, objetos, rachas y medallas |
 | `src/pista.js` | Carriles de turbo, barreras, arco del atajo y flotadores de la carrera |
@@ -122,6 +134,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `tools/mundo` | Generadores del terreno, las rocas y las plantas |
 | `tools/lugares` | Generadores de Nerja, Sevilla y Málaga a partir de OpenStreetMap y del modelo de elevaciones del IGN |
 | `tools/lugares/tx` | Preparación de los materiales de fachadas y suelos, las ventanas y puertas, y los árboles de cerca |
+| `tools/movil` | Copias reducidas de las texturas para teléfonos (`data/m`) |
 | `tools/pruebas` | Pruebas de física y capturas |
 
 La clasificación se guarda en Supabase. La clave que aparece en `src/ranking.js` es pública y solo permite dos cosas: leer la lista y enviar una marca, que la base de datos comprueba antes de aceptar. Los circuitos están en `PRUEBA`, en `src/world.js`, y su `id` es la fila que usa la clasificación. Si cambias el recorrido, los segundos de salida o las puertas de uno, dale un `id` nuevo y añade su fila a la tabla `ct_pruebas` de la base de datos.

@@ -1,5 +1,6 @@
 // Circuito, relieve (precalculado con erosión), rocas escaneadas y olas
 import * as THREE from 'three';
+import {MOVIL} from './disp.js';
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
 export const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 export function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
@@ -66,9 +67,11 @@ const samp=(H,n)=>(x,z)=>{const u=clamp((x/S+.5)*n-.5,0,n-1.001),v=clamp((z/S+.5
 export const hAt=(x,z)=>samp(W.U,W.M)(x,z), tAt=(x,z)=>samp(W.T,W.N)(x,z);
 export function slopeAt(x,z,e=2.5,h=hAt){return[(h(x+e,z)-h(x-e,z))/(2*e),(h(x,z+e)-h(x,z-e))/(2*e)]}
 const c16=(()=>{const f=new Float32Array(1),i=new Int32Array(f.buffer);return v=>{f[0]=v;const x=i[0],s=x>>16&0x8000,e=(x>>23&255)-112,m=x&0x7fffff;if(e<=0)return s;if(e>30)return s|0x7bff;return s|e<<10|m>>13}})();
-export function terrainTexture(){const n=W.N,H=W.T,d=new Uint16Array(n*n*4),q=S/n*2;for(let j=0,o=0;j<n;j++)for(let i=0;i<n;i++,o++){const l=H[i?o-1:o],r=H[i<n-1?o+1:o],u=H[j?o-n:o],v=H[j<n-1?o+n:o];d[o*4]=c16(H[o]);d[o*4+1]=c16((r-l)/q);d[o*4+2]=c16((v-u)/q);d[o*4+3]=c16(W.ao[(j>>1)*1024+(i>>1)]/255)}
+export function terrainTexture(){if(MOVIL)return mitad(W.N,4,(o,i,j,n)=>{const H=W.T,q=S/n*2;return[H[o],((i<n-1?H[o+1]:H[o])-(i?H[o-1]:H[o]))/q,((j<n-1?H[o+n]:H[o])-(j?H[o-n]:H[o]))/q,W.ao[(j>>1)*1024+(i>>1)]/255]},THREE.RGBAFormat);const n=W.N,H=W.T,d=new Uint16Array(n*n*4),q=S/n*2;for(let j=0,o=0;j<n;j++)for(let i=0;i<n;i++,o++){const l=H[i?o-1:o],r=H[i<n-1?o+1:o],u=H[j?o-n:o],v=H[j<n-1?o+n:o];d[o*4]=c16(H[o]);d[o*4+1]=c16((r-l)/q);d[o*4+2]=c16((v-u)/q);d[o*4+3]=c16(W.ao[(j>>1)*1024+(i>>1)]/255)}
  const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t}
-export function bedTexture(){const n=W.M,d=new Uint16Array(n*n);for(let i=0;i<n*n;i++)d[i]=c16(W.U[i]);const t=new THREE.DataTexture(d,n,n,THREE.RedFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t}
+export function bedTexture(){if(MOVIL)return mitad(W.M,1,o=>[W.U[o]],THREE.RedFormat);const n=W.M,d=new Uint16Array(n*n);for(let i=0;i<n*n;i++)d[i]=c16(W.U[i]);const t=new THREE.DataTexture(d,n,n,THREE.RedFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t}
+// teléfono: la mitad de resolución (media de 2×2), y la copia en memoria se suelta al subirla
+function mitad(n,c,f,F){const m=n>>1,d=new Uint16Array(m*m*c),a=[0,0,0,0];for(let j=0,o=0;j<m;j++)for(let i=0;i<m;i++,o++){a.fill(0);for(let k=0;k<4;k++){const x=i*2+(k&1),y=j*2+(k>>1),v=f(y*n+x,x,y,n);for(let q=0;q<c;q++)a[q]+=v[q]*.25}for(let q=0;q<c;q++)d[o*c+q]=c16(a[q])}const t=new THREE.DataTexture(d,m,m,F,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;t.onUpdate=()=>{t.onUpdate=null;t.source.data={width:m,height:m,data:null}};return t}
 // ---------- olas grandes (idénticas en CPU y GPU) ----------
 export const NW=14;
 export class Waves{

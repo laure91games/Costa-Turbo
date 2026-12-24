@@ -1,10 +1,10 @@
 // Océano de PC: olas grandes compartidas con la física, dos espectros de detalle con desplazamiento, espuma persistente,
 // refracción real de la escena, reflejo plano y simulación de estelas
 import * as THREE from 'three';
-import {Pass,WORLD,T} from './gl.js';
+import {Pass,WORLD,T,LITE} from './gl.js';
 import {NW,rng} from './world.js';
 export const WGL=`uniform vec4 wA[${NW}];uniform vec4 wB[${NW}];`;
-const hf=(o={})=>({type:THREE.HalfFloatType,format:THREE.RGBAFormat,depthBuffer:false,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:8,...o});
+const hf=(o={})=>({type:THREE.HalfFloatType,format:THREE.RGBAFormat,depthBuffer:false,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:LITE?2:8,...o});
 export const LA=58,LB=9.4;
 export class Detail{
  constructor(size){const wv=(L,l0,l1,M,wd,sl,seed)=>{const r=rng(seed),a=[];for(let i=0;i<M;i++){const l=l0*Math.pow(l1/l0,(i+r()*.9)/M),m=L/l,th=.75+(r()+r()+r()-1.5)*wd;let nx=Math.round(Math.cos(th)*m),ny=Math.round(Math.sin(th)*m);if(!nx&&!ny)nx=1;a.push(new THREE.Vector4(nx,ny,sl*(.65+.7*r()),r()*6.283))}return a};
@@ -14,11 +14,11 @@ export class Detail{
   this.pf=new Pass(`precision highp float;varying vec2 vUv;uniform sampler2D s,d;uniform float th,dt;void main(){float J=textureLod(d,vUv,0.).a;vec2 e=vec2(1./${size}.,0.);float p=textureLod(s,vUv,0.).r*.6+(textureLod(s,vUv+e,0.).r+textureLod(s,vUv-e,0.).r+textureLod(s,vUv+e.yx,0.).r+textureLod(s,vUv-e.yx,0.).r)*.1;float f=max(p*exp(-dt*.42)-dt*.02,smoothstep(th,th-.30,J));gl_FragColor=vec4(f,0.,0.,1.);}`,{s:{value:null},d:{value:null},th:{value:.6},dt:{value:.016}})}
  render(r,t,dt,th){this.pa.u.t.value=t;this.pa.render(r,this.a);this.pb.u.t.value=t;this.pb.render(r,this.b);const u=this.pf.u;u.s.value=this.f[0].texture;u.d.value=this.a.textures[0];u.th.value=th;u.dt.value=Math.min(dt,.05);this.pf.render(r,this.f[1]);this.f.reverse()}
 }
-export function noiseTextures(r){const mk=n=>new THREE.WebGLRenderTarget(n,n,{format:THREE.RGBAFormat,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,depthBuffer:false,anisotropy:8});
+export function noiseTextures(r){const mk=n=>new THREE.WebGLRenderTarget(n,n,{format:THREE.RGBAFormat,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,depthBuffer:false,anisotropy:LITE?2:8});
  const H=`precision highp float;varying vec2 vUv;vec2 h(vec2 p){p=fract(p*vec2(.1031,.1030)+.13);p+=dot(p,p.yx+33.33);return fract((p.xx+p.yx)*p.xy*vec2(7.1,9.3));}
  vec2 wo(vec2 p,float f,float s){p*=f;vec2 i=floor(p),g=p-i;float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 c=vec2(x,y),o=h(mod(i+c,f)+s);float d=length(c+o-g);if(d<a){b=a;a=d;}else if(d<b)b=d;}return vec2(a,b-a);}
  float vn(vec2 p,float f,float s){p*=f;vec2 i=floor(p),g=p-i;g=g*g*(3.-2.*g);return mix(mix(h(mod(i,f)+s).x,h(mod(i+vec2(1,0),f)+s).x,g.x),mix(h(mod(i+vec2(0,1),f)+s).x,h(mod(i+1.,f)+s).x,g.x),g.y);}`;
- const n=mk(512),f=mk(1024);
+ const n=mk(512),f=mk(LITE?512:1024);
  new Pass(H+`void main(){vec2 u=vUv;float a=0.;float s=.5;float q=4.;for(int i=0;i<6;i++){a+=s*vn(u,q,float(i)*3.+1.);s*=.52;q*=2.;}vec3 c;for(int k=0;k<3;k++){float b=0.;s=.5;q=8.;for(int i=0;i<4;i++){b+=s*vn(u,q,float(i*3+k*17)+5.);s*=.5;q*=2.;}c[k]=b;}gl_FragColor=vec4(c,clamp((a-.5)*1.45+.5,0.,1.));}`).render(r,n);
  // espuma: red de burbujas a cuatro escalas, deformada como si la estirara la corriente
  new Pass(H+`void main(){vec2 u=vUv;vec2 w=vec2(vn(u,6.,1.)+.5*vn(u,14.,3.)+.25*vn(u,30.,8.),vn(u,6.,5.)+.5*vn(u,14.,9.)+.25*vn(u,30.,2.))*.075;vec2 q=fract(u+w);float n=vn(u,5.,11.)*.45+vn(u,13.,2.)*.3+vn(u,37.,8.)*.25;
@@ -74,7 +74,7 @@ void main(){vec3 V=cameraPosition-vW;float D=length(V);V/=D;
  if(mm>0.){float e=1.2/512.;vec4 c=texture2D(wk,w);vec2 q=vec2(texture2D(wk,w+vec2(e,0.)).r-texture2D(wk,w-vec2(e,0.)).r,texture2D(wk,w+vec2(0.,e)).r-texture2D(wk,w-vec2(0.,e)).r)/(2.*e*wkW);sl+=clamp(q,-1.3,1.3)*mm;wf=c.b*mm;wt=c.a*mm;sl+=(b2.xy*2.+b1.yx*1.6+a1.yx*.5)*wt;}
  vec3 N=normalize(vec3(-sl.x,1.,-sl.y));float nv=dot(N,V);if(nv<.02){N=normalize(N+V*(.03-nv));nv=max(dot(N,V),.015);}
  float rot=ign(gl_FragCoord.xy)*6.28;float sh=sunVis(vW,vec3(0.,1.,0.),rot);
- if(shOn>.5){vec4 q=shM*vec4(vW,1.);vec3 p=q.xyz/q.w;vec2 e=abs(p.xy-.5);if(max(e.x,e.y)<.49&&p.z<1.){float a=0.;for(int i=0;i<8;i++)a+=step(p.z-.0015,unp(texture2D(shT,p.xy+PD[i]*.0016+N.xz*.003)));sh*=mix(.08,1.,a*.125);}}
+ if(shOn>.5){vec4 q=shM*vec4(vW,1.);vec3 p=q.xyz/q.w;vec2 e=abs(p.xy-.5);if(max(e.x,e.y)<.49&&p.z<1.){float a=0.;for(int i=0;i<${LITE?4:8};i++)a+=step(p.z-.0015,unp(texture2D(shT,p.xy+PD[${LITE?'i*2':'i'}]*.0016+N.xz*.003)));sh*=mix(.08,1.,a*${LITE?'.25':'.125'});}}
  vec2 tu=vW.xz/${T}+.5;bool inw=max(abs(tu.x-.5),abs(tu.y-.5))<.5;float bd=26.;if(inw)bd=vW.y-texture2D(bed,tu).r;
  // refracción de lo que hay debajo
  vec2 suv=gl_FragCoord.xy/res;float ew=dot(-V,fwd)*D,e0=eye(suv);float th0=max(e0-ew,0.);vec2 of=vec2(dot(N.xz,vec2(viewMatrix[0][0],viewMatrix[2][0])),-dot(N.xz,V.xz)*.6)*min(th0,3.)*.55/max(ew,1.5);vec2 ru0=clamp(suv+of,.001,.999);float e1=eye(ru0);{float k=clamp((e1-ew)/max(min(th0,3.),.05),0.,1.);if(k<.9){ru0=clamp(suv+of*k,.001,.999);e1=eye(ru0);}if(e1<ew+.02){ru0=suv;e1=e0;}}
