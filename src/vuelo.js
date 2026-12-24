@@ -3,37 +3,48 @@ import * as THREE from 'three';
 import {course,clamp,lerp} from './world.js';
 // toma: d y h, de dónde sale y a dónde llega la cámara; m y n, a dónde mira al principio y al final; f, campo de visión; s, segundos; t, rótulo
 const TOMAS={
- calas:[{d:[130,350,-640],h:[40,330,-600],m:[40,0,-60],f:46,s:2.9},
+ calas:[{d:[150,410,-560],h:[40,400,-570],m:[92,0,42],f:46,s:2.4},
   {d:[150,15,285],h:[40,13,300],m:[60,22,420],n:[-10,24,430],f:48,s:2.4,t:'El pueblo'},
   {d:[62,26,-128],h:[70,18,-226],m:[185,44,-218],f:50,s:2.4,t:'El faro'}],
- nerja:[{d:[-230,620,-560],h:[-300,590,-500],m:[-10,0,75],f:55,s:2.9},
+ nerja:[{d:[-330,640,-620],h:[-400,620,-560],m:[-95,0,110],f:52,s:2.5},
   {d:[372,17,-150],h:[215,15,-112],m:[285,14,0],n:[262,14,0],f:44,s:2.5,t:'Balcón de Europa'},
   {d:[120,24,128],h:[-50,15,176],m:[60,12,262],n:[-150,6,254],f:50,s:2.5,t:'Playa Carabeo y el Cototo'},
   {d:[-330,30,470],h:[-455,20,585],m:[-560,6,720],n:[-590,6,744],f:48,s:2.5,t:'Burriana y el Ayo'}],
- sevilla:[{d:[-590,390,-800],h:[-520,350,-710],m:[40,0,40],f:50,s:2.9},
+ sevilla:[{d:[-395,560,-640],h:[-345,560,-670],m:[-60,0,60],f:54,s:2.4},
   {d:[165,15,265],h:[225,12,325],m:[309,9,429],f:50,s:2.4,t:'Puente de Triana'},
   {d:[150,22,205],h:[60,19,110],m:[-60,16,380],n:[-150,20,380],f:46,s:2.4,t:'La Maestranza y la Giralda'},
   {d:[-70,13,40],h:[-138,15,-46],m:[-225,18,-12],f:46,s:2.4,t:'Torre del Oro'}],
- malaga:[{d:[560,380,-960],h:[470,350,-980],m:[90,0,-270],f:50,s:2.9},
+ malaga:[{d:[470,600,-840],h:[510,590,-740],m:[-85,0,-260],f:52,s:2.4},
   {d:[-130,16,110],h:[-215,13,190],m:[-352,12,316],f:46,s:2.4,t:'El Pompidou y el Muelle Uno'},
   {d:[-58,16,-62],h:[-92,14,-150],m:[-201,19,-192],f:44,s:2.4,t:'La Farola'},
   {d:[110,26,-760],h:[10,20,-690],m:[-150,26,-850],n:[-186,26,-856],f:50,s:2.4,t:'El puerto'}]};
+// lo que se señala en la vista general: [nombre, x, altura, z]
+const SITIOS={calas:[['El faro',185,66,-218],['El pueblo',60,30,428],['El paso estrecho',-140,4,160],['El farallón',65,9,-125]],
+ nerja:[['Balcón de Europa',258,18,-10],['Playa Carabeo',-25,5,214],['El Cototo',-165,9,255],['Playa de Burriana',-420,4,545],['El Ayo',-590,8,744]],
+ sevilla:[['Puente de Triana',309,12,429],['La Maestranza',-42,16,382],['Torre del Oro',-225,36,-12],['Puente de San Telmo',-220,12,-188],['La Giralda',-558,98,407]],
+ malaga:[['El Pompidou',-366,12,329],['Muelle Uno',-215,8,30],['La Farola',-201,34,-192],['El crucero',-186,44,-856],['La catedral',284,80,492]]};
 const FIN=3.1,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),suave=t=>t*t*(3-2*t);
 export class Vuelo{
- constructor(k,U,esc){this.T=TOMAS[k];this.i=-1;this.t=0;this.fv=50;
+ constructor(k,U,esc,quieto){this.T=quieto?TOMAS[k].slice(0,1):TOMAS[k];this.quieto=quieto;this.k=k;this.i=-1;this.t=0;this.ya=0;
   // el trazado, pintado sobre el agua con flechas que avanzan
   const N=course.N,p=[],u=[],nl=[],ix=[];for(let i=0;i<=N;i++){const j=i%N;for(const s of[1,-1])p.push(course.x[j],1.5,course.z[j]),nl.push(-course.tz[j]*s,course.tx[j]*s),u.push(s,i/N*course.len);if(i<N){const a=i*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('nl',new THREE.Float32BufferAttribute(nl,2));g.setIndex(ix);
   this.u={time:U.time,a:{value:0},ex:{value:1}};this.g=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:this.u,transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'attribute vec2 nl;varying vec2 vU;varying float vD;void main(){vU=uv;vec4 q=viewMatrix*vec4(position,1.);vD=-q.z;float w=clamp(vD*.0062,2.4,9.);vU.y=uv.y;gl_Position=projectionMatrix*viewMatrix*vec4(position.x+nl.x*w,position.y,position.z+nl.y*w,1.);}',
    fragmentShader:'uniform float time,a,ex;varying vec2 vU;varying float vD;void main(){float w=fwidth(vU.x),b=smoothstep(1.,1.-max(w*1.5,.12),abs(vU.x)),k=vD>330.?60.:20.,f=fract((vU.y+abs(vU.x)*k*.2-time*k*1.7)/k),e=fwidth(vU.y/k),c=smoothstep(0.,e+.04,f)*smoothstep(.62+e,.58,f);c=mix(c,.6,smoothstep(.25,.6,e));float o=a*b*(.30+.62*c)*smoothstep(12.,60.,vD);gl_FragColor=vec4(mix(vec3(1.,.13,.02),vec3(1.,.93,.86),c*.55)*ex,o);}'}));this.g.renderOrder=60;this.g.frustumCulled=false;this.esc=esc;esc.add(this.g)}
  get ultima(){return this.i>=this.T.length}
+ // la vista general espera a que se pulse algo
+ get espera(){return this.i===0&&!this.ya}
+ sigue(){this.ya=1;this.t=99}
  // avanza; devuelve 'corte' al cambiar de toma, 'fin' al acabar
- paso(dt){this.t+=dt;const L=this.i<0?0:this.ultima?FIN:this.T[this.i].s;if(this.t<L)return'';if(this.ultima)return'fin';this.t=this.i<0?0:this.t-L;this.i++;return'corte'}
+ paso(dt){this.t+=dt;if(this.espera)return'';const L=this.i<0?0:this.ultima?FIN:this.T[this.i].s;if(this.t<L)return'';if(this.ultima)return'fin';this.t=this.i<=0?0:this.t-L;this.i++;return'corte'}
  // coloca la cámara en las tomas de paisaje
- pose(cam){const q=this.T[this.i],t=this.t/q.s;cam.position.fromArray(q.d).lerp(A.fromArray(q.h),t);B.fromArray(q.m);if(q.n)B.lerp(A.fromArray(q.n),t);cam.up.set(0,1,0);cam.fov=q.f*(cam.aspect<1.2?1.35:1)-1.5*t;cam.lookAt(B);cam.updateProjectionMatrix();this.u.a.value=this.i?.85:1}
+ pose(cam){const q=this.T[this.i],t=this.i?this.t/q.s:this.quieto?.5:.5-.5*Math.cos(this.t*.16);cam.position.fromArray(q.d).lerp(A.fromArray(q.h),t);B.fromArray(q.m);if(q.n)B.lerp(A.fromArray(q.n),t);cam.up.set(0,1,0);cam.fov=q.f*(cam.aspect<1.2?1.35:1)-1.5*t;cam.lookAt(B);cam.updateProjectionMatrix();this.u.a.value=this.i?.85:1.5}
  // última toma: de lo alto de la salida a la cámara del juego, que ya está puesta en cam
  baja(cam,c){const t=suave(clamp(this.t/FIN)),s=Math.sin(c.yaw),k=Math.cos(c.yaw),f=cam.fov;Q.copy(cam.quaternion);B.copy(cam.position);
   const P=cam.position.set(c.p.x-s*95+k*38,58,c.p.z-k*95-s*38);cam.up.set(0,1,0);cam.lookAt(c.p.x+s*45,0,c.p.z+k*45);cam.quaternion.slerp(Q,suave(clamp(t*1.12)));
   const e=t;P.set(lerp(P.x,B.x,e),lerp(P.y,B.y,1-Math.pow(1-e,1.35)),lerp(P.z,B.z,e));cam.fov=lerp(46,f,t);cam.updateProjectionMatrix();cam.fov=f;this.u.a.value=.85*(1-t)}
+ // rótulos de la vista general: salida, sitios y elementos del circuito, colocados sobre la imagen sin pisarse
+ marca(caja){const N=course.N,g=course.gates[0],P=[];const pon=(c,x,y,z,t='')=>{const e=document.createElement('div');e.className='pi '+c;if(t){const b=document.createElement('b');b.textContent=t;e.append(b)}caja.append(e);P.push({e,p:new THREE.Vector3(x,y,z),t,a:0})};caja.replaceChildren();for(const q of course.rampas)pon('ra',q.x,2,q.z);for(const q of course.turbo)pon('tu',q.x,1,q.z);for(const q of course.atajos)if(q.arco){const j=q.x.length>>1;pon('at',q.x[j],3,q.z[j],'Atajo')}pon('sa',g.x,9,g.z,'Salida');for(const[t,x,y,z]of SITIOS[this.k])pon('si',x,y,z,t);this.P=P}
+ rotulos(cam,w,h){if(!this.P)return;const v=A,L=this.P,S=L.map(q=>{v.copy(q.p).project(cam);return[(v.x*.5+.5)*w,(.5-v.y*.5)*h]});if(!this.pl){this.pl=1;const C=L.map((q,i)=>[S[i][0]-13,S[i][1]-13,26,26]);const K=L.map((q,i)=>i).filter(i=>L[i].t).sort((a,b)=>S[a][1]-S[b][1]);for(const i of K){const q=L[i],W=q.e.firstChild.offsetWidth+14,H=q.e.firstChild.offsetHeight+4;const a0=q.e.className.includes('si')?h*.055:h*.035,libre=(x,y)=>!C.some((c,j)=>j!==i&&x<c[0]+c[2]&&x+W>c[0]&&y<c[1]+c[3]&&y+H>c[1]),V=[[0,a0],[0,a0+H*.6],[0,a0+H*1.2],[W*.5+16,-H*.5],[-W*.5-16,-H*.5],[0,-H-14],[0,a0+H*2],[0,a0+H*3]],[dx,a]=V.find(([d,b])=>libre(S[i][0]+d-W/2,S[i][1]-b-H))||V[0];C.push([S[i][0]+dx-W/2,S[i][1]-a-H,W,H]);q.e.style.setProperty('--x',dx.toFixed(0)+'px');q.e.classList.toggle('sin',a<0);q.e.style.setProperty('--a',a.toFixed(0)+'px')}}L.forEach((q,i)=>{q.e.style.transform=`translate(${S[i][0].toFixed(1)}px,${S[i][1].toFixed(1)}px)`})}
  quita(){this.esc.remove(this.g);this.g.geometry.dispose();this.g.material.dispose()}
 }

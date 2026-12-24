@@ -4,28 +4,42 @@ Juego de carreras de motos de agua en 3D para PC. Se juega en el navegador, sin 
 
 **Jugar:** <https://laure91games.github.io/Costa-Turbo/>
 
-- **Cuatro fases contrarreloj de una vuelta**, cada una en un lugar y con su tiempo fijo
+- **Cuatro circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, carriles de turbo, barreras que se rodean o se saltan y atajos
+- **Carrera contra cinco rivales** que buscan el rebufo, adelantan, cierran la puerta y se equivocan. Su nivel sube si ganas y baja si te quedas atrás
+- **Contrarreloj** de una vuelta, con clasificación en línea de hoy y de siempre
 - **Tres lugares reales**, levantados con datos de altura y edificios de verdad: la costa de Nerja, el Guadalquivir en Sevilla y el puerto de Málaga
-- **Vuelo por el circuito** antes de cada salida, con los sitios más reconocibles (se salta con cualquier tecla)
-- **Clasificación en línea** de cada fase, de hoy y de siempre
-- Carrera contra cinco rivales, o paseo libre, en cualquiera de las cuatro fases
+- **Vista del circuito** antes de cada salida, con los puntos de interés marcados, y vuelo por los sitios más reconocibles
 - Olas con física, rampas, trucos, turbo, choques con daños y caídas al agua
 - Hombre o mujer, con tres conjuntos de playa cada uno; parpadean, miran y sonríen, y la camisa y la coleta se mueven con el viento
 - Salpicaduras y gotas en la cámara
-- Teclado o mando, tres calidades gráficas y contador de FPS
+- Teclado o mando, también en los menús; tres calidades gráficas y contador de FPS
 
 ![Costa Turbo](data/portada.webp)
+
+## Cómo funciona la carrera
+
+| Circuito | Tiempo | Vuelta | Vueltas |
+| --- | --- | --- | --- |
+| 1. Las calas | Amanecer | 1,5 km | 3 |
+| 2. Nerja | Amanecer | 2,9 km | 2 |
+| 3. Sevilla | Atardecer | 2,1 km | 2 |
+| 4. Málaga | Tormenta | 2,3 km | 2 |
+
+- El turbo se carga con saltos, trucos, derrapes, rebufo, flotadores y carriles luminosos.
+- Las barreras naranjas se rodean, o se saltan por su rampa.
+- El arco amarillo marca un atajo.
+- Si aceleras justo antes del «¡Ya!», sales lanzado.
 
 ## Cómo funciona el contrarreloj
 
 Pasa entre las boyas y caza segundos antes de que el reloj llegue a cero. Tu marca son los segundos que te sobran al cruzar la meta. El tiempo de cada fase no se puede cambiar, así que todas las marcas se consiguen con la misma mar.
 
-| Fase | Tiempo | Largo | Puertas | Reloj al salir | Plata | Oro |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1. Las calas | Amanecer | 2,4 km | 23 | 30 s | 18 s | 35 s |
-| 2. Nerja | Amanecer | 3,5 km | 27 | 30 s | 22 s | 45 s |
-| 3. Sevilla | Atardecer | 3,6 km | 25 | 38 s | 20 s | 42 s |
-| 4. Málaga | Tormenta | 3,6 km | 23 | 42 s | 20 s | 42 s |
+| Fase | Puertas | Reloj al salir | Plata | Oro |
+| --- | --- | --- | --- | --- |
+| 1. Las calas | 16 | 18 s | 22 s | 42 s |
+| 2. Nerja | 21 | 30 s | 20 s | 40 s |
+| 3. Sevilla | 17 | 22 s | 17 s | 32 s |
+| 4. Málaga | 20 | 12 s | 22 s | 42 s |
 
 El bronce es por llegar.
 
@@ -89,9 +103,10 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/game.js` | Bucle del juego, carrera, cámara, espuma y mandos |
 | `src/vuelo.js` | Vuelo de presentación del circuito antes de la salida |
 | `src/crono.js` | Reglas del contrarreloj: puertas, objetos, rachas y medallas |
+| `src/pista.js` | Carriles de turbo, barreras, arco del atajo y flotadores de la carrera |
 | `src/premios.js` | Flotadores y cronómetros |
 | `src/ranking.js` | Clasificación en línea |
-| `src/sim.js` | Física de la moto, choques, daños y rivales |
+| `src/sim.js` | Física de la moto, choques, daños, trazada y rivales |
 | `src/ocean.js` | Océano, estelas y espuma |
 | `src/craft.js` | Moto, corredores, ropa y pelo |
 | `src/fx.js` | Agua pulverizada y posproceso |
@@ -109,7 +124,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `tools/lugares/tx` | Preparación de los materiales de fachadas y suelos, las ventanas y puertas, y los árboles de cerca |
 | `tools/pruebas` | Pruebas de física y capturas |
 
-La clasificación se guarda en Supabase. La clave que aparece en `src/ranking.js` es pública y solo permite dos cosas: leer la lista y enviar una marca, que la base de datos comprueba antes de aceptar. Las fases del menú están en `FASES`, en `src/world.js`: son las filas 1, 7, 8 y 9 de `PRUEBA`, y ese número es el que usa la clasificación. Si cambias el recorrido, los segundos de salida o las puertas de una de ellas, hay que cambiar también su fila en la tabla `ct_pruebas` de la base de datos.
+La clasificación se guarda en Supabase. La clave que aparece en `src/ranking.js` es pública y solo permite dos cosas: leer la lista y enviar una marca, que la base de datos comprueba antes de aceptar. Los circuitos están en `PRUEBA`, en `src/world.js`, y su `id` es la fila que usa la clasificación. Si cambias el recorrido, los segundos de salida o las puertas de uno, dale un `id` nuevo y añade su fila a la tabla `ct_pruebas` de la base de datos.
 
 Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del equipo donde se crearon y necesitan los originales de Poly Haven, ambientCG, Microsoft Rocketbox, MakeHuman, OpenStreetMap y el IGN, que no están en el repositorio.
 

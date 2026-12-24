@@ -1,19 +1,20 @@
 // Contrarreloj: puertas estrechas en eslalon, objetos que suman segundos y cuenta atrás. Solo lógica, sin dibujo
-import {course,rng,hAt,clamp,PRUEBA} from './world.js';
-import {ramps} from './sim.js';
+import {course,rng,hAt,clamp,PRUEBA,START} from './world.js';
+import {ramps,vallas,carriles} from './sim.js';
 export const CR={laps:1,gate:1.5,miss:3,ring:1,clock:5,run:5,runS:3};
-const N=course.N,START=30,at=(i,l)=>{const k=((Math.round(i)%N)+N)%N;return{i:k,o:l,x:course.x[k]-course.tz[k]*l,z:course.z[k]+course.tx[k]*l,tx:course.tx[k],tz:course.tz[k]}};
+const N=course.N,at=(i,l)=>{const k=((Math.round(i)%N)+N)%N;return{i:k,o:l,x:course.x[k]-course.tz[k]*l,z:course.z[k]+course.tx[k]*l,tx:course.tx[k],tz:course.tz[k]}};
 const deep=(p,r)=>{for(let a=0;a<8;a++)if(hAt(p.x+Math.cos(a*.785)*r,p.z+Math.sin(a*.785)*r)>-1.3)return false;return true};
 const after=(i,j)=>((i-j)%N+N)%N; // índices que hay de j a i en el sentido de la marcha
-function layout(){const P=PRUEBA[course.k],r=rng(P.s),G=[{...at(START,0),w:15}],n=P.g,min=Math.min(20,N/n*.72);let sd=1;
- for(let k=1;k<n;k++){let hz=0,i=START+k*N/n,o=sd*(2.4+r()*3.8);sd=-sd;for(const q of ramps){const d=after(i,q.i),b=after(q.i,i);if(b<11){i-=11-b;o=0}else if(d<21){i+=21-d;const c=at(i,0),D=21*course.len/N;o=clamp(((q.x+q.tx*D-c.x)*-c.tz+(q.z+q.tz*D-c.z)*c.tx)*.85,-9,9)}} // tras la rampa, la puerta espera donde cae la moto
+function layout(){const M=m=>Math.round(m*N/course.len);const rs=ramps.filter(q=>!q.at),P=PRUEBA[course.k],r=rng(P.s),G=[{...at(START,0),w:15}],n=P.g,min=Math.min(20,N/n*.72);let sd=1;
+ for(let k=1;k<n;k++){let hz=0,i=START+k*N/n,o=sd*(2.4+r()*3.8);sd=-sd;for(const q of rs){const d=after(i,q.i),b=after(q.i,i);if(b<M(42)){i-=M(42)-b;o=q.l*.6}else if(d<M(82)){i+=M(82)-d;hz=1;const c=at(i,0),D=82;o=clamp(((q.x+q.tx*D-c.x)*-c.tz+(q.z+q.tz*D-c.z)*c.tx)*.85,-9,9)}} // tras la rampa, la puerta espera donde cae la moto
+  for(const q of carriles)if(Math.min(after(i,q.i),after(q.i,i))<M(30))o=q.l; // el carril de turbo pasa entre las dos boyas
   if(P.m){const e=k=>Math.atan2(course.tx[((Math.round(k)%N)+N)%N],course.tz[((Math.round(k)%N)+N)%N]),q=e(i+5)-e(i-9);if(Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))>.85)continue;const q2=e(i-9)-e(i-26);if(Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))>.45){o*=.25;hz=1}else if(Math.abs(Math.atan2(Math.sin(q2),Math.cos(q2)))>1.1){o=0;hz=1}} // sin puertas en plena horquilla; cerca de ella van centradas y son más anchas
-  const g=at(i,o),p=G[G.length-1];if(after(g.i,p.i)<(course.k<2?13:60*N/course.len))continue;g.w=hz?9.5:5.6;while(Math.abs(g.o)>.5&&!deep(at(g.i,g.o+Math.sign(g.o)*g.w),2)){Object.assign(g,at(g.i,g.o*.7))}G.push(g)}
+  const g=at(i,o),p=G[G.length-1];if(after(g.i,p.i)<60*N/course.len)continue;g.w=hz?9.5:5.6;while(Math.abs(g.o)>.5&&!deep(at(g.i,g.o+Math.sign(g.o)*g.w),2)){Object.assign(g,at(g.i,g.o*.7))}G.push(g)}
  const I=[];let c=0;
- for(let k=0;k<G.length;k++){const a=G[k],b=G[(k+1)%G.length],L=after(b.i,a.i)||N,rp=ramps.some(q=>after(q.i,a.i)<L);if(rp||L<min)continue;
+ for(let k=0;k<G.length;k++){const a=G[k],b=G[(k+1)%G.length],L=after(b.i,a.i)||N,rp=rs.some(q=>after(q.i,a.i)<L);if(rp||L<min)continue;
   if(c++%4===3){for(const s of[Math.sign(a.o+b.o)||1,-(Math.sign(a.o+b.o)||1)]){const p=at(a.i+L*.5,s*13.5);if(deep(p,4)){I.push({...p,k:'reloj',y:1.55,air:0});break}}continue} // reloj fuera de la trazada
   const bow=(r()-.5)*5;for(let j=0;j<3;j++){const t=.28+.22*j,e=t*t*(3-2*t),p=at(a.i+L*t,a.o+(b.o-a.o)*e+bow*Math.sin(t*Math.PI));if(deep(p,1.5))I.push({...p,k:'aro',y:0,air:0})}}
- for(const q of ramps){const p=at(q.i,0),d=24;I.push({i:(q.i+6)%N,o:0,x:p.x+q.tx*d,z:p.z+q.tz*d,tx:q.tx,tz:q.tz,k:'reloj',y:5.5,air:1})} // reloj en el aire: hay que saltar
+ for(const q of rs.slice(0,4)){const d=24;I.push({i:(q.i+6)%N,o:q.l,x:q.x+q.tx*d,z:q.z+q.tz*d,tx:q.tx,tz:q.tz,k:'reloj',y:5.5,air:1})} // reloj en el aire: hay que saltar
  const S0=at(START-6,0);return{gates:G,items:I.filter(q=>Math.hypot(q.x-S0.x,q.z-S0.z)>13)}} // nada encima de la salida
 export class Crono{
  constructor(){this.load()}

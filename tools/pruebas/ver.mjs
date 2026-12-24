@@ -1,0 +1,7 @@
+// exporta la pista tal y como la calcula el juego
+process.argv[2]='lib';await import('./phys.mjs');import fs from 'fs';import {course,PRUEBA} from './site/src/world.js';import * as S from './site/src/sim.js';import {Crono} from './site/src/crono.js';
+const L=process.env.L,k=PRUEBA.findIndex(p=>p.m===L);S.setRuta(k);for(const f of JSON.parse(fs.readFileSync(`/tmp/f_${L}.json`)))if(f[0]!=='arco'&&f[0]!=='velero')S.fixed.push({n:f[0],x:f[1],z:f[2],ux:f[3],uz:f[4],h:f[5],r:f[6]});
+S.trazada();const C=new Crono(),N=course.N,seg=course.len/N;let t=0;for(let i=0;i<N;i++)t+=seg/Math.min(33.5,course.vm[i]);
+console.log(L,course.len.toFixed(0)+' m','vuelta ideal',t.toFixed(1),'s · vm mín',Math.min(...course.vm).toFixed(1),'margen mín',Math.min(...course.hi.map((h,i)=>h-course.lo[i])).toFixed(1),'· crono puertas',C.gates.length,'aros',C.items.filter(q=>q.k==='aro').length,'relojes',C.items.filter(q=>q.k==='reloj').length,'| rampas',S.ramps.map(r=>r.i+'/'+r.l.toFixed(0)).join(' '),'turbo',S.carriles.map(r=>r.i+'/'+r.l.toFixed(0)).join(' '),'vallas',S.vallas.map(r=>r.i).join(' '),'atajo',course.atajos.map(q=>q.a+'-'+q.b+' '+q.len.toFixed(0)+' m en vez de '+(q.L*seg).toFixed(0)).join());
+const P=(i,o)=>[course.x[i]-course.tz[i]*o,course.z[i]+course.tx[i]*o];
+fs.writeFileSync(`/tmp/p_${L}.json`,JSON.stringify({x:course.x,z:course.z,li:course.li.map((o,i)=>P(i,o)),lo:course.lo.map((o,i)=>P(i,o)),hi:course.hi.map((o,i)=>P(i,o)),vm:course.vm,gates:course.gates,cg:C.gates,items:C.items,ramps:S.ramps,car:S.carriles,val:S.vallas,at:course.atajos}));
