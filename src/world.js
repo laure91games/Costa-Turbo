@@ -49,10 +49,13 @@ export const W={N:2048,M:1024};                       // T: terreno 2048², U: t
 async function inflate(u8){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
 function h16(b,n){const o=new Float32Array(n*n),K=532/65535,m=n*n;for(let j=0,k=0;j<n;j++){let a=0;for(let i=0;i<n;i++,k++){a=(a+(b[k]|b[m+k]<<8))&65535;o[k]=a*K-32}}return o}
 export async function loadWorld(buf,meta){const A=meta.arr,get=async n=>{const[o,l,t,s]=A[n],r=await inflate(new Uint8Array(buf,o,l)),C={uint8:Uint8Array,uint16:Uint16Array,int16:Int16Array}[t];return C===Uint8Array?r:new C(r.buffer)};
- const[t,u,ao]=await Promise.all(['T','U','ao'].map(get));W.T=h16(t,W.N);{const f=await get('F'),n=A.F[3][1],h=h16(f,n),[w,z0,d,fk]=meta.far||[18000,836,9000,3];for(let i=0;i<h.length;i++)h[i]=(h[i]+32)*fk-60;W.far={n,h,w,z0,d}}
+ const[t,u,ao]=await Promise.all(['T','U','ao'].map(get));W.T=h16(t,W.N);{const f=await get('F'),n=A.F[3][1],h=h16(f,n),[w,z0,d,fk]=meta.far||[18000,836,9000,3];for(let i=0;i<h.length;i++)h[i]=(h[i]+32)*fk-60;if(!meta.far)for(let j=0,o=0;j<n;j++)for(let i=0;i<n;i++,o++){const x=(i/(n-1)-.5)*w,z=j/(n-1)*d,c=sstep(880,1500,Math.abs(x)),f=sstep(0,1500,z-260-240*Math.sin(x/610)-130*Math.sin(x/233+1.7));h[o]=lerp(h[o],lerp(-34,h[o],f),c)} // a los lados del mapa la costa lejana baja al mar en vez de acabar en un muro
+ W.far={n,h,w,z0,d}}
  if(A.Ev){W.d={};for(const n of['Ev','En','Eh','Wv','Wn','Wh','Tr','Hv','Hn'])W.d[n]=await get(n)}W.U=h16(u,W.M);W.ao=ao;W.rocks={};
  for(const n in meta.rocks){const m=meta.rocks[n],L=[];for(let l=0;l<3;l++){const[p,uv,a,ix]=await Promise.all(['p','u','a','i'].map(k=>get(n+l+k)));const g=new THREE.BufferGeometry(),P=new Float32Array(p.length);for(let i=0;i<p.length;i++)P[i]=p[i]*m.ps;
    g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2,true));g.setAttribute('ao',new THREE.BufferAttribute(a,1,true));g.setIndex(new THREE.BufferAttribute(ix,1));L.push(g)}
+  // al simplificar, alguna roca dejó vértices disparados fuera de su tamaño real: esos triángulos se quitan
+  L[0].computeBoundingBox();const bb=L[0].boundingBox.clone(),mg=bb.max.distanceTo(bb.min)*.04;bb.expandByScalar(mg);for(const g of L.slice(1)){const p=g.attributes.position,q=new THREE.Vector3(),ma=Array.from({length:p.count},(_,i)=>!bb.containsPoint(q.fromBufferAttribute(p,i)));if(!ma.some(Boolean))continue;const o=g.index.array,I=[];for(let i=0;i<o.length;i+=3)if(!ma[o[i]]&&!ma[o[i+1]]&&!ma[o[i+2]])I.push(o[i],o[i+1],o[i+2]);g.setIndex(I)}
   W.rocks[n]={lod:L,r:m.r,m:m.m}}}
 const samp=(H,n)=>(x,z)=>{const u=clamp((x/S+.5)*n-.5,0,n-1.001),v=clamp((z/S+.5)*n-.5,0,n-1.001),i=u|0,j=v|0,a=u-i,b=v-j,o=j*n+i;return (H[o]*(1-a)+H[o+1]*a)*(1-b)+(H[o+n]*(1-a)+H[o+n+1]*a)*b};
 export const hAt=(x,z)=>samp(W.U,W.M)(x,z), tAt=(x,z)=>samp(W.T,W.N)(x,z);

@@ -6,6 +6,7 @@ Juego de carreras de motos de agua en 3D para PC. Se juega en el navegador, sin 
 
 - **Cuatro fases contrarreloj de una vuelta**, cada una en un lugar y con su tiempo fijo
 - **Tres lugares reales**, levantados con datos de altura y edificios de verdad: la costa de Nerja, el Guadalquivir en Sevilla y el puerto de Málaga
+- **Vuelo por el circuito** antes de cada salida, con los sitios más reconocibles (se salta con cualquier tecla)
 - **Clasificación en línea** de cada fase, de hoy y de siempre
 - Carrera contra cinco rivales, o paseo libre, en cualquiera de las cuatro fases
 - Olas con física, rampas, trucos, turbo, choques con daños y caídas al agua
@@ -86,6 +87,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | --- | --- |
 | `index.html` | Menú, marcador y estilos |
 | `src/game.js` | Bucle del juego, carrera, cámara, espuma y mandos |
+| `src/vuelo.js` | Vuelo de presentación del circuito antes de la salida |
 | `src/crono.js` | Reglas del contrarreloj: puertas, objetos, rachas y medallas |
 | `src/premios.js` | Flotadores y cronómetros |
 | `src/ranking.js` | Clasificación en línea |
