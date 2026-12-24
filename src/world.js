@@ -28,6 +28,8 @@ export const LUGAR={calas:{n:'Las calas',ol:1,laps:2,menu:34},
  nerja:{n:'Nerja',con:{amanecer:1.09},fog:{amanecer:.75},hoja:[.86,.94,.92],ol:.9,laps:1,menu:58,az:{amanecer:-2.62,manana:-1.95,atardecer:-.42,temporal:-1.6},agua:[1.0,1.18,1.12],tri:['#d9c9a4','#b9c9cf']},
  sevilla:{n:'Sevilla',hoja:[.66,.86,.86],ol:.24,laps:1,menu:74,rio:1,az:{amanecer:-2.75,manana:-1.9,atardecer:-.30,temporal:-1.6},deep:[.0085,.0125,.0060],scat:[.034,.045,.019],tri:['#d9a035','#a8492f']},
  malaga:{n:'Málaga',hoja:[.72,.88,.86],ol:.40,laps:1,menu:62,ex:{temporal:1.5},con:{temporal:1.12},sat:{temporal:1.12},fog:{temporal:.5},az:{amanecer:-2.7,manana:-1.9,atardecer:-.4,temporal:-1.6},deep:[.0050,.0200,.0250],scat:[.0170,.0640,.0600],tri:['#e4d6b6','#c98a5a']}};
+// las cuatro fases del menú, una por lugar y con su tiempo fijo. El número de cada una en PRUEBA no cambia: con él se guardan las marcas. Los demás recorridos ya no se ofrecen
+export const FASES=[0,6,7,8];
 export let lugar='calas';export const setLugar=k=>{lugar=k};export const primera=k=>Math.max(0,PRUEBA.findIndex(p=>(p.m||'calas')===k));
 export const course={k:-1,N:640,x:[],z:[],tx:[],tz:[],len:0,gates:[]};
 // cada recorrido se calcula una vez; al cambiar se rellenan las mismas listas, que usa todo el juego
