@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 sombra.json
 out_*.json
 package*.json
