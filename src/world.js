@@ -4,7 +4,7 @@ import {MOVIL} from './disp.js';
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
 export const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 export function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
-// las seis fases: una por lugar, con su recorrido, su tiempo fijo y sus elementos. id: fila de la clasificación (si cambia el recorrido o el reloj, hace falta una fila nueva)
+// las ocho fases: una por lugar, con su recorrido, su tiempo fijo y sus elementos. id: fila de la clasificación (si cambia el recorrido o el reloj, hace falta una fila nueva)
 // P trazado · laps vueltas de la carrera · ng puertas de la carrera · g, t0, oro, plata y s: puertas, segundos al salir, medallas y semilla del contrarreloj
 // rampas y turbo: [x,z] (y su rumbo, si no es el de la trazada, y su media anchura) · vallas: barreras de flotadores [x1,z1,x2,z2], que se rodean o se saltan por su rampa · atajos: pasos alternativos que se saltan un trozo; con arco si llevan cartel
 export const PRUEBA=[
@@ -31,14 +31,24 @@ export const PRUEBA=[
  {id:15,n:'Burriana',m:'burriana',c:'anochecer',laps:2,ng:22,g:26,t0:30,oro:24,plata:12,s:1013,
   P:[[-22,-408],[24,-390],[51,-345],[63,-287],[56,-227],[35,-160],[9,-90],[-17,-19],[-47,56],[-85,136],[-135,211],[-200,270],[-282,303],[-362,308],[-436,282],[-498,266],[-548,292],[-566,346],[-554,402],[-566,460],[-614,492],[-664,466],[-676,402],[-650,326],[-600,256],[-532,200],[-452,154],[-370,120],[-296,78],[-250,20],[-248,-48],[-276,-112],[-282,-178],[-246,-238],[-190,-282],[-150,-338],[-112,-388],[-68,-412]],
   rampas:[[-421.5,353.7,-0.463,0.886,4.4],[47.6,-196.8,null,null,4.6],[16.9,-111.1,null,null,4.6],[-14.4,-25.7,null,null,4.6],[-77.2,125.9,null,null,3.4],[-564.1,365.3,null,null,3.1],[-643.7,316.4,null,null,3.6],[-533.0,197.0,null,null,3.1],[-448.3,155.6,null,null,3.1],[-343.2,107.0,null,null,3.6],[-254.1,-65.8,null,null,3.4],[-190.0,-282.0,null,null,4.2]],turbo:[[-42.3,45.0],[-131.9,207.3],[-678.1,403.7],[-597.7,256.5],[-256.6,33.7],[-283.6,-167.1],[-131.3,-365.3]],vallas:[],
-  atajos:[{arco:1,v:24,lim:262,k:.44,P:[[-200,270],[-280,284],[-352,279],[-396,304],[-421.5,353.7],[-436,382],[-462,420],[-505,456],[-560,482],[-614,492]]}]}];
+  atajos:[{arco:1,v:24,lim:262,k:.44,P:[[-200,270],[-280,284],[-352,279],[-396,304],[-421.5,353.7],[-436,382],[-462,420],[-505,456],[-560,482],[-614,492]]}]},
+ {id:16,n:'Santander',m:'santander',c:'amanecer',laps:2,ng:20,g:28,t0:30,oro:26,plata:14,s:1117,
+  P:[[320,-200],[275,-165],[215,-150],[140,-158],[75,-198],[30,-240],[-25,-240],[-80,-262],[-140,-292],[-215,-290],[-290,-250],[-355,-185],[-385,-105],[-370,-20],[-318,50],[-292,120],[-250,185],[-190,250],[-150,318],[-80,345],[0,330],[75,322],[135,338],[165,385],[130,430],[55,438],[-30,418],[-120,425],[-205,462],[-300,470],[-385,445],[-455,405],[-505,345],[-520,275],[-512,195],[-505,110],[-480,15],[-500,-95],[-478,-190],[-410,-270],[-330,-345],[-235,-395],[-130,-440],[-20,-455],[80,-438],[170,-405],[260,-398],[322,-376],[343,-325],[340,-262]],
+  rampas:[[-452,290],[-133,-290],[-293,122],[12,326],[-505,112],[-380,-301],[-183,-418],[262,-398]],turbo:[[55,-219],[-346,-201],[-174,275],[-14,420],[-304,468],[-495,-142],[40,-450],[272,-164]],vallas:[],
+  atajos:[{arco:1,P:[[-300,470],[-372,425],[-425,362],[-452,290],[-470,215],[-488,150],[-505,110]]}]},
+ {id:17,n:'San Sebastián',m:'donostia',c:'atardecer',laps:2,ng:19,g:27,t0:30,oro:26,plata:14,s:1213,
+  P:[[-420,-400],[-335,-440],[-240,-452],[-150,-425],[-80,-370],[0,-350],[80,-365],[160,-345],[250,-290],[340,-225],[400,-150],[425,-65],[410,25],[440,110],[490,185],[515,262],[475,325],[395,330],[325,285],[250,240],[165,232],[85,268],[10,330],[-60,345],[-120,392],[-168,455],[-225,482],[-262,452],[-228,402],[-182,352],[-140,290],[-130,215],[-170,140],[-245,95],[-330,80],[-405,50],[-470,72],[-530,98],[-588,82],[-635,30],[-682,-50],[-712,-135],[-700,-225],[-645,-295],[-570,-335],[-495,-362]],
+  rampas:[[-428,-2],[285,-267],[412,-7],[471,152],[327,286],[56,289],[-198,370],[-556,-341],[-424,-400]],turbo:[[-183,-439],[100,-361],[387,-172],[517,252],[161,233],[-126,399],[-135,191],[-713,-147]],vallas:[],
+  atajos:[{arco:1,P:[[-245,95],[-315,42],[-390,6],[-465,-8],[-545,-16],[-615,-26],[-682,-50]]}]}];
 // lugares: ol olas respecto al tiempo elegido, az rumbo del sol, agua, color de los recercados y a qué punto del recorrido mira el menú
 export const LUGAR={calas:{n:'Las calas',ol:1,menu:34},
  nerja:{n:'Nerja',orl:2,ex:{manana:1.2},sky:{manana:1.75},sat:{manana:.97},con:{amanecer:1.09},fog:{amanecer:.75},hoja:[.86,.94,.92],ol:.9,menu:138,az:{amanecer:-2.62,manana:-1.0,atardecer:-.42,temporal:-1.6},agua:[1.0,1.18,1.12],tri:['#d9c9a4','#b9c9cf']},
  sevilla:{n:'Sevilla',hoja:[.66,.86,.86],ol:.24,menu:74,rio:1,az:{amanecer:-2.75,manana:-1.9,atardecer:-.30,temporal:-1.6},deep:[.0085,.0125,.0060],scat:[.034,.045,.019],tri:['#d9a035','#a8492f']},
  malaga:{n:'Málaga',hoja:[.72,.88,.86],ol:.40,menu:76,ex:{temporal:1.5},con:{temporal:1.12},sat:{temporal:1.12},fog:{temporal:.5},az:{amanecer:-2.7,manana:-1.9,atardecer:-.4,temporal:-1.6},deep:[.0050,.0200,.0250],scat:[.0170,.0640,.0600],tri:['#e4d6b6','#c98a5a']},
  umbria:{sky:{manana:1.4},n:'Punta Umbría',hoja:[.80,.92,.80],ol:1.12,menu:14,ex:{manana:1.24},sat:{manana:1.05},az:{amanecer:-1.5,manana:-2.35,atardecer:-.6,temporal:-1.6},agua:[1.15,.92,.86],tri:['#d9a24a','#b9c9cf']},
- burriana:{n:'Burriana',fog:{anochecer:.55},hoja:[.82,.92,.80],ol:.80,menu:180,az:{amanecer:-2.7,manana:-1.95,atardecer:.36,temporal:-1.6,anochecer:.42},agua:[1.0,1.05,1.0],tri:['#d9b27a','#b9c9cf']}};
+ burriana:{n:'Burriana',fog:{anochecer:.55},hoja:[.82,.92,.80],ol:.80,menu:180,az:{amanecer:-2.7,manana:-1.95,atardecer:.36,temporal:-1.6,anochecer:.42},agua:[1.0,1.05,1.0],tri:['#d9b27a','#b9c9cf']},
+ santander:{n:'Santander',orl:2,ex:{amanecer:1.12},hoja:[.74,.92,.80],ol:1.10,menu:40,az:{amanecer:-1.9,manana:-1.0,atardecer:-.42,temporal:-1.6},agua:[.80,1.05,1.0],tri:['#d9c9a4','#b9c9cf']},
+ donostia:{n:'San Sebastián',orl:1.6,hoja:[.76,.92,.80],ol:.72,menu:24,az:{amanecer:-2.62,manana:-1.0,atardecer:-.42,temporal:-1.6},agua:[.85,1.1,1.02],tri:['#e0cfa6','#c9b48c']}};
 // en Punta Umbría la ría queda resguardada: menos ola y agua más turbia que en el mar abierto (1 mar, .45 ría)
 const RB=[[-588,-416],[-478,-508],[-300,-350],[-100,-150],[500,900]];
 export function kRia(x,z){if(lugar!=='umbria')return 1;let b=RB[0][1];for(let i=0;i<4;i++)if(z>RB[i][0])b=lerp(RB[i][1],RB[i+1][1],clamp((z-RB[i][0])/(RB[i+1][0]-RB[i][0])));return x>b?1:lerp(.45,1,sstep(-330,-588,z))}

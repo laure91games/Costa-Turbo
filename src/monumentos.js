@@ -5,6 +5,7 @@ import {LITE} from './gl.js';
 import {estructuras} from './festival.js';
 import {playasNerja} from './nerja.js';
 import {balconEuropa,hiedra} from './balcon.js';
+import {santander,donostia,matasNorte} from './norte.js';
 const L=(h,e=0,s=0)=>({k:K.LISO,c:HEX(h),e,s}),M=(k,h,s=0)=>({k,c:HEX(h),s}),BL='#f2efe7',HI='#2a2c2e';
 const lineal=(a,b,t)=>a+(b-a)*t;
 function almenas(o,ax,az,bx,bz,y,w,O,p=1.9,h=1.15){const l=Math.hypot(bx-ax,bz-az),n=Math.floor(l/p),g=Math.atan2(bx-ax,bz-az)+1.5708;for(let i=0;i<n;i++){const t=(i+.5)/n;o.caja(lineal(ax,bx,t),y,lineal(az,bz,t),.95,h,w,g,O)}}
@@ -190,7 +191,8 @@ function burriana(o,f,R){const r=rng(83);
  for(const[x,z,g,l]of[[-150,-70,.5,15],[-168,-22,.9,11],[-128,28,.2,18],[-176,72,.7,12],[-420,-30,.4,21],[-470,-150,1.1,14]]){yate(o,x,z,g,l,r);R.fijos.push({n:'barco',x,z,ux:Math.cos(g),uz:Math.sin(g),h:l/2-1.6,r:l*.14})}
 }
 // matas que no están en el plano: van sobre muros y repisas
-export const matas=n=>n==='nerja'?hiedra():[];
-export function monumentos(n,o,f){const R={gente:[],fijos:[],palmas:[],rotulos:[],humo:[],faro:null};extra.length=0;SB.length=0;({malaga,sevilla,nerja,umbria,burriana})[n]?.(o,f,R);if(n==='umbria')bajoSombrillas(R);return R}
+export const matas=n=>n==='nerja'?hiedra():matasNorte(n);
+const PIEZAS={yate,contorno,tronco,casco,faro,socorro,pesquero,farolas};
+export function monumentos(n,o,f){const R={gente:[],fijos:[],palmas:[],rotulos:[],humo:[],faro:null};extra.length=0;SB.length=0;({malaga,sevilla,nerja,umbria,burriana,santander,donostia})[n]?.(o,f,R,PIEZAS);if(n==='umbria')bajoSombrillas(R);return R}
 // alrededor de cada sombrilla fija: quien toma el sol, quien charla y quien pasea por la orilla
 function bajoSombrillas(R){const r=rng(909),G=R.gente;for(const[x,z]of SB){if(r()<(LITE?.6:.12))continue;for(let k=0,m=1+(r()*3.2|0);k<m;k++){const a=r()*6.28,d=1.9+r()*.9,X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d,q=r();G.push([X,-99,Z,r()*6.28,q<.42?'sent':q<.72?'tumb':'pie'])}if(r()<.62){for(let d=4;d<46;d+=2)for(const s of[1,-1]){const X=x+s*d*.7,Z=z-d*.7,h=hAt(X,Z);if(h>.15&&h<.75){G.push([X,-99,Z,r()<.5?.8:3.9,r()<.55?'pasea':'pie']);d=99;break}if(h<-.45&&h>-1&&r()<.5){G.push([X,h,Z,r()*6.28,'agua']);d=99;break}}}}}

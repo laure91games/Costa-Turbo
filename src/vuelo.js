@@ -25,14 +25,24 @@ const TOMAS={
  burriana:[{d:[-700,560,-1010],h:[-740,540,-940],m:[-165,0,40],f:52,s:2.5},
   {d:[-70,17,-60],h:[10,13,-120],m:[150,9,-200],n:[186,10,-226],f:50,s:2.6,t:'El escenario grande'},
   {d:[-230,20,60],h:[-120,24,170],m:[60,20,250],n:[104,28,330],f:52,s:2.5,t:'La noria y el camping'},
-  {d:[-330,18,250],h:[-420,16,300],m:[-430,4,370],n:[-300,5,430],f:50,s:2.5,t:'El espigón'}]};
+  {d:[-330,18,250],h:[-420,16,300],m:[-430,4,370],n:[-300,5,430],f:50,s:2.5,t:'El espigón'}],
+ santander:[{d:[-520,600,-900],h:[-450,580,-880],m:[-90,0,0],f:54,s:2.5},
+  {d:[250,22,-238],h:[120,16,-222],m:[60,8,-80],n:[-60,10,-60],f:52,s:2.6,t:'Playas de la Magdalena y Bikini'},
+  {d:[-330,34,120],h:[-262,44,180],m:[-128,46,64],f:46,s:2.7,t:'Palacio de la Magdalena'},
+  {d:[-430,20,-250],h:[-380,16,-210],m:[-287,18,-158],f:46,s:2.3,t:'Faro de la Cerda'}],
+ donostia:[{d:[250,640,980],h:[180,620,960],m:[-180,0,-60],f:54,s:2.5},
+  {d:[-330,16,-350],h:[-470,14,-330],m:[-520,6,-520],n:[-700,8,-330],f:54,s:2.7,t:'Playa de la Concha'},
+  {d:[-640,24,-30],h:[-690,20,-20],m:[-812,18,68],f:48,s:2.4,t:'El ayuntamiento'},
+  {d:[-120,30,230],h:[-150,34,330],m:[-593,120,398],n:[-560,118,390],f:46,s:2.4,t:'Monte Urgull'}]};
 // lo que se señala en la vista general: [nombre, x, altura, z]
 const SITIOS={calas:[['El faro',185,66,-218],['El pueblo',60,30,428],['El paso estrecho',-140,4,160],['El farallón',65,9,-125]],
  nerja:[['Balcón de Europa',258,18,-10],['Playa Carabeo',12,5,222],['Carabeo 60',64,30,232],['El Cototo',-100,9,221],['Carabeillo',-150,5,362],['Playa de Burriana',-420,4,545],['El Ayo',-590,8,744]],
  sevilla:[['Puente de Triana',309,12,429],['La Maestranza',-42,16,382],['Torre del Oro',-225,36,-12],['Puente de San Telmo',-220,12,-188],['La Giralda',-558,98,407]],
  malaga:[['El Pompidou',-366,12,329],['Muelle Uno',-215,8,30],['La Farola',-201,34,-192],['El crucero',-186,44,-856],['La catedral',284,80,492]],
  umbria:[['Playa de la Ría',-262,6,70],['Puerto deportivo',-190,9,330],['Torre Almenara',335,23,505],['El espigón',-472,6,-246],['Playa de Punta Umbría',235,6,-190],['Isla de Saltés',-770,5,-60]],
- burriana:[['Escenario grande',186,26,-228],['Escenario de la playa',118,16,62],['La noria',104,58,330],['El espigón',-330,5,415],['Far Negre',-92,10,-491],['El puerto',560,8,-330]]};
+ burriana:[['Escenario grande',186,26,-228],['Escenario de la playa',118,16,62],['La noria',104,58,330],['El espigón',-330,5,415],['Far Negre',-92,10,-491],['El puerto',560,8,-330]],
+ santander:[['Palacio de la Magdalena',-128,62,64],['Playa de la Magdalena',190,6,-52],['Bikini',-70,6,-150],['Isla de la Torre',222,14,-326],['Faro de la Cerda',-287,26,-158],['El Camello',470,6,110],['El Sardinero',960,26,330],['Isla de Mouro',-787,36,432]],
+ donostia:[['La Concha',-560,8,-440],['Ondarreta',250,8,-400],['Palacio de Miramar',48,42,-588],['Monte Igueldo',828,205,54],['Isla de Santa Clara',100,54,85],['Monte Urgull',-593,152,398],['El ayuntamiento',-812,42,68],['El puerto',-530,10,190]]};
 const FIN=3.1,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),suave=t=>t*t*(3-2*t);
 export class Vuelo{
  constructor(k,U,esc,quieto){this.T=quieto?TOMAS[k].slice(0,1):TOMAS[k];this.quieto=quieto;this.k=k;this.i=-1;this.t=0;this.ya=0;
