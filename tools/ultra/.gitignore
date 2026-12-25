@@ -1,0 +1,5 @@
+node_modules/
+sombra.json
+out_*.json
+package*.json
+__pycache__/

@@ -1,0 +1,6 @@
+// Aire con luz: se recorre el rayo de cada píxel mirando si el sol llega a cada tramo; los acantilados y edificios recortan haces
+struct P{iVP:mat4x4f,smA:mat4x4f,cam:vec3f,k:f32,sun:vec3f,g:f32,sunL:vec3f,n:f32,res:vec2f,t:f32,al:f32};
+@group(0) @binding(0) var<uniform> p:P;@group(0) @binding(1) var zt:texture_depth_2d;@group(0) @binding(2) var sA:texture_depth_2d;@group(0) @binding(3) var ss:sampler_comparison;@group(0) @binding(4) var o:texture_storage_2d<rgba16float,write>;
+@compute @workgroup_size(8,8) fn cs(@builtin(global_invocation_id) g:vec3u){let q=vec2i(g.xy);let px=min(q*2,vec2i(p.res)-1);let z=max(textureLoad(zt,px,0),1e-5);let uv=(vec2f(px)+.5)/p.res;let h=p.iVP*vec4f(uv.x*2.-1.,1.-uv.y*2.,z,1.);let w=h.xyz/h.w;var d=w-p.cam;let L=length(d);d/=L;let mx=min(L,320.);
+ let j=fract(52.9829189*fract(dot(vec2f(q)+5.588238*(p.t%64.),vec2f(.06711056,.00583715))));var s=0.;const K=22;var a=0.;for(var i=0;i<K;i++){let t=(f32(i)+j)/f32(K);let b=mx*t*t;let da=mx*(2.*t)/f32(K);let x=p.cam+d*b;let c=(p.smA*vec4f(x,1.)).xyz;var v=1.;if(all(abs(c.xy-.5)<vec2f(.495))&&c.z<1.){v=textureSampleCompareLevel(sA,ss,c.xy,c.z-.0004);}s+=v*da*exp(-max(x.y,0.)/p.al)*exp(-b*p.k*.6);}
+ let m=dot(d,p.sun);let ph=(1.-p.g*p.g)/(12.566*pow(1.+p.g*p.g-2.*p.g*m,1.5))+.02;textureStore(o,q,vec4f(p.sunL*(s*p.k*ph),1.));}

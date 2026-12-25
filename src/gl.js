@@ -19,7 +19,7 @@ vec3 applyFog(vec3 c,vec3 v,float d,float y){float h=max(y,0.);float f=1.-exp(-d
 const vec3 AB=vec3(.42,.075,.052);
 vec3 under(vec3 E,vec3 Es,vec3 p,out vec3 Eo){float d=max(-p.y,0.);vec3 T=exp(-AB*d*1.15);float c=1.;if(d>.02){vec2 u=p.xz+sun.xz/max(sun.y,.2)*d*.4;float a=textureLod(caus,u/7.3+vec2(time*.013,time*.009),0.).r,b=textureLod(caus,u/9.1-vec2(time*.011,-time*.012)+.4,0.).r;c=mix(1.,min(a*a,b*b)*6.*2.6+.25,min(1.,d*.9)*exp(-d*.10));}Eo=Es*T*c;return E*T;}
 // iluminación difusa + brillo de una superficie rugosa
-vec3 lit(vec3 al,vec3 N,vec3 Ng,vec3 V,vec3 p,float rough,float ao,float spec,float rot){float nl=max(dot(N,sun),0.)*smoothstep(-.08,.10,dot(Ng,sun));float v=nl>.001?sunVis(p,Ng,rot)*gSh:0.;vec3 Es=sunL*nl*v,E=irr(N)*ao+sunL*max(sun.y,.1)*.055*ao*(1.-.5*N.y)*vec3(1.,.90,.76);if(p.y<0.){vec3 o;E=under(E,Es,p,o);Es=o;}
+vec3 lit(vec3 al,vec3 N,vec3 Ng,vec3 V,vec3 p,float rough,float ao,float spec,float rot){float nl=max(dot(N,sun),0.)*smoothstep(-.08,.10,dot(Ng,sun));float v=nl>.001?sunVis(p,Ng,rot)*gSh:0.;vec3 Es=sunL*nl*v,E=irr(N)*ao+sunL*max(sun.y,.1)*.055*ao*(1.-.5*N.y)*vec3(1.,.90,.76);if(p.y<0.){vec3 o;E=under(E,Es,p,o);Es=o;spec*=clamp(1.+p.y*4.,0.,1.);}
  vec3 c=al*.31831*(Es+E);vec3 h=normalize(V+sun);float a=rough*rough,a2=a*a,nh=max(dot(N,h),0.),nv=max(dot(N,V),.03),d=nh*nh*(a2-1.)+1.;float D=a2/(3.1416*d*d),k=a*.5;float G=.25/((nl*(1.-k)+k)*(nv*(1.-k)+k));float F=.04+.96*pow(1.-max(dot(h,V),0.),5.);c+=Es*min(D*G*F,12.)*spec;
  float Fe=(.04+max(1.-rough,.04)*pow(1.-nv,5.))*spec;vec3 R=reflect(-V,N);c+=textureLod(sky,vec3(R.x,abs(R.y),R.z),rough*7.).rgb*Fe*ao*ao;return c;}`;
 // ---- parche para los materiales estándar de three: misma sombra y niebla ----

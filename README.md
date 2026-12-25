@@ -14,6 +14,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 - Hombre o mujer, con tres conjuntos de playa cada uno; parpadean, miran y sonríen, y la camisa y la coleta se mueven con el viento
 - Salpicaduras y gotas en la cámara
 - Teclado, mando o pantalla táctil; tres calidades gráficas y contador de FPS
+- Modo Ultra para PC con motor gráfico propio sobre WebGPU (Three.js no dibuja nada en él)
 
 ![Costa Turbo](data/portada.webp)
 
@@ -111,6 +112,21 @@ Después abre <http://localhost:8000> en Chrome o Edge, con la aceleración grá
 
 Se puede jugar en horizontal o en vertical. En Android va a pantalla completa; en el iPhone, añade la página a la pantalla de inicio. Hacen falta iOS 16.4 o Android con Chrome actualizado.
 
+## El modo Ultra
+
+En un PC con WebGPU, la calidad **Ultra** cambia de motor: el juego deja de dibujar con Three.js y usa uno propio, escrito para este juego (`src/u`). Las calidades Alta y Media, los móviles y los navegadores sin WebGPU siguen con la versión WebGL. Si no se ha elegido calidad, Ultra se estrena solo en gráficas dedicadas recientes.
+
+Three.js se sigue cargando porque la física, las mallas y las matrices del juego usan sus clases como datos; el motor las lee y hace el resto:
+
+- **Mar:** el oleaje pequeño sale de tres espectros completos pasados a relieve por transformada de Fourier en la gráfica. Las 14 olas grandes son las mismas que nota la física.
+- **Espuma y estela:** dibujo de encaje igualado (con cobertura *c* tapa justo *c* de la superficie), burbujas hundidas que tiñen el agua de turquesa y rompiente en la orilla.
+- **Gotas:** hasta 196.000 a la vez, calculadas en la gráfica.
+- **Luz:** sombras de contacto y luz rebotada en pantalla, tres mapas de sombra, reflejo del cielo según la rugosidad, haces de sol en el aire y focos de los escenarios.
+- **Personas:** piel que deja pasar la luz, tela mate y pelo con brillo propio.
+- **Imagen:** suavizado temporal con reescalado, desenfoque con la velocidad real de cada objeto y color por fase.
+
+Los sombreadores se escriben en GLSL y WGSL en `tools/ultra` y se convierten con `tools/ultra/hazlo.sh`. **Si se cambia un sombreador de la versión WebGL hay que volver a pasarlo**, porque el motor los reconoce por su huella.
+
 ## Publicación
 
 La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio que se sube a esa rama se publica solo. No hay paso de compilación, pero antes de subir cambios en `src` hay que ejecutar `python tools/versiones.py` para que los navegadores no mezclen archivos viejos y nuevos.
@@ -139,6 +155,9 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/monumentos.js` | Balcón de Europa, puente de Triana, Torre del Oro, Farola y demás |
 | `src/model.js` | Mallas en binario (generado, no se edita a mano) |
 | `data` | Texturas, terreno y cielos |
+| `src/u/motor.js` | Motor Ultra: texturas, mallas, materiales y tuberías sobre WebGPU |
+| `src/u/ultra.js` | Motor Ultra: pases de cada cuadro, mar, estelas, gotas, cielo y revelado |
+| `src/u/wgsl.js` | Sombreadores del motor Ultra (generado con `tools/ultra`, no se edita a mano) |
 | `lib` | three.js y tipografía |
 | `tools/personas` | Preparación de las personas de Microsoft Rocketbox: postura, gestos, ropa y texturas |
 | `tools/corredores` | Generadores de la moto, la ropa y el pelo (Python, Blender y C) |

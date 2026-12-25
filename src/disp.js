@@ -11,3 +11,9 @@ export const QT={
  ligera:{name:'Ligera',px:.48e6,pr:1.5,msaa:0,refl:.28,sh:1024,shB:1024,csh:512,land:24,rock:10,na:110,nr:170,det:128,wake:256,tex:512,sky:256,trees:500,bushes:1200,tufts:500,spray:.2,arb:28,ray:0,fino:150}};
 // la de partida: los modelos sencillos empiezan en la ligera
 export const inicial=g=>!IOS&&((n.deviceMemory||8)<=4||/Adreno \(TM\) ([1-5]\d\d|6[01]\d)\b|Mali-(4|T|G3|G5[0-2])|PowerVR/i.test(g))?'ligera':'movil';
+
+// Motor Ultra: WebGPU, solo en ordenador y si se ha elegido. Si el navegador o la gráfica no lo admiten, se sigue con la versión WebGL
+export const HAYGPU=!MOVIL&&!!n.gpu;
+// si el jugador no ha elegido calidad, se estrena en Ultra solo con gráficas dedicadas recientes
+const elegida=()=>{try{return JSON.parse(localStorage.getItem('marejada:q'))}catch(e){return null}},fuerte=i=>!!i&&(i.vendor==='nvidia'&&/turing|ampere|lovelace|blackwell/.test(i.architecture)||i.vendor==='amd'&&/rdna-[2-9]/.test(i.architecture));
+export const GPU=HAYGPU&&!a.gl?await(async()=>{const q=elegida();if(q&&q!=='ultra')return null;const g=await n.gpu.requestAdapter({powerPreference:'high-performance'});if(!g)return null;if(a.gpu)return g;if(g.isFallbackAdapter||g.info?.isFallbackAdapter||!q&&!fuerte(g.info))return null;return g})().catch(()=>null):null;

@@ -12,7 +12,8 @@ Rocas, arboles, arbustos, texturas de suelo y cielos: Poly Haven (polyhaven.com)
   Cielos: kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky, overcast_soil_puresky, qwantani_dawn_puresky (con el color retocado y nubes añadidas), the_sky_is_on_fire (sin los edificios del horizonte)
 Brezo y cesped: ThatchedRoof001A y Grass001, de ambientCG (ambientcg.com), licencia CC0.
 Ventanas, puertas, rejas, toldos y locales de las fachadas: dibujados para este juego con esos materiales.
-Motor 3D: three.js r170, licencia MIT (lib/three-license.txt).
+Motor 3D: three.js r170, licencia MIT (lib/three-license.txt). El modo Ultra dibuja con un motor propio sobre WebGPU;
+sus sombreadores se convierten con glslang (BSD) y naga (MIT/Apache 2.0), que no se incluyen en el juego.
 Tipografia: Saira Condensed, licencia SIL OFL 1.1.
 Moto, animacion, terreno, pueblo, oceano y sonido: creados para este juego.
 
