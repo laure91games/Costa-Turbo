@@ -7,6 +7,7 @@ const tierra={fr:[[F1,'sale(applyFog(c,-V,D,vW.y),1.,N,a,t.a);']]};
 const OP=[
  [e=>e.fs.includes('uniform sampler2D atl;'),{fr:[[F1,'sale(applyFog(c,-V,D,vW.y),1.,N,al,ao);']]}],
  [e=>e.fs.includes('shoreWet(vW,a,rk)'),tierra],
+ [e=>e.fs.includes('uniform vec3 tono;'),{fr:[[F1,'sale(applyFog(c,-V,D,vW.y),1.,N,a,ao);']]}],
  [e=>e.fs.includes('float hf(vec2 q)'),{fr:[['gl_FragColor=vec4(applyFog(c,-V,D,vW.y*.5),1.);','sale(applyFog(c,-V,D,vW.y*.5),1.,N,a,1.);']]}],
  [e=>e.fs.includes('varying mat3 vR;'),{fr:[[F1,'sale(applyFog(c,-V,D,vW.y),1.,N,a,ao);']]}],
  [e=>e.fs.includes('uniform sampler2D pD,pN;'),{fr:[['gl_FragColor=vec4(applyFog(c,-V,D,vW.y),clamp(a,0.,1.));','sale(applyFog(c,-V,D,vW.y),clamp(a,0.,1.),N,al,.45+.55*smoothstep(0.,.35,vY));'],['if(clip>-900.){','if(espejo>.5){'],['&&rA>0.)','&&rA>0.&&espejo<.5)']]}],

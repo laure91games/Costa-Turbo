@@ -88,7 +88,8 @@ export class Obra{
  constructor(){this.p=[];this.n=[];this.a=[];this.b=[];this.c=[];this.i=[]}
  pon(x,y,z,nx,ny,nz,u,v,L,H,o){this.p.push(x,y,z);this.n.push(nx,ny,nz);this.a.push(u,v,L,H);this.b.push(o.s||0,o.e||0,o.k??3,o.w??100);const c=o.c||[200,196,188];this.c.push(c[0],c[1],c[2])}
  // cara de 4 puntos, contraria a las agujas del reloj vista desde fuera
- cara(a,b,c,d,o,f){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;const L=Math.hypot(ux,uy,uz),H=Math.hypot(vx,vy,vz),[u0,v0,L2,H2]=f||[0,0,L,H],k=this.p.length/3;
+ cara(a,b,c,d,o,f){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,l=Math.hypot(x,y,z);if(l<1e-7){const p=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],q=[d[0]-b[0],d[1]-b[1],d[2]-b[2]];x=p[1]*q[2]-p[2]*q[1];y=p[2]*q[0]-p[0]*q[2];z=p[0]*q[1]-p[1]*q[0];l=Math.hypot(x,y,z);if(l<1e-9){y=l=1;x=z=0}} // con dos esquinas juntas la normal sale de las diagonales
+  x/=l;y/=l;z/=l;const L=Math.hypot(ux,uy,uz),H=Math.hypot(vx,vy,vz),[u0,v0,L2,H2]=f||[0,0,L,H],k=this.p.length/3;
   this.pon(...a,x,y,z,u0,v0,L2,H2,o);this.pon(...b,x,y,z,u0+L,v0,L2,H2,o);this.pon(...c,x,y,z,u0+L,v0+H,L2,H2,o);this.pon(...d,x,y,z,u0,v0+H,L2,H2,o);this.i.push(k,k+1,k+2,k,k+2,k+3)}
  // pared de a hacia b (la cara buena queda a la derecha de la marcha en planta x,z)
  pared(ax,az,bx,bz,y0,y1,o,yb=y0,H=y1-yb){const L=Math.hypot(bx-ax,bz-az);this.cara([bx,y0,bz],[ax,y0,az],[ax,y1,az],[bx,y1,bz],o,[0,y0-yb,L,H])}
