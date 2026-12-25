@@ -13,7 +13,7 @@ export function monta(e,WORLD,o={}){let vs=e.vs,fs=e.fs;if(!e.u)e.u={};const tie
  let A,V1,V2,U1,U2;[vs,A]=saca_(vs,'attribute');[vs,V1]=saca_(vs,'varying');[fs,V2]=saca_(fs,'varying');[vs,U1]=saca_(vs,'uniform');[fs,U2]=saca_(fs,'uniform');
  const U=[];for(const u of[...U1,...U2])if(!ENG.has(u.n)&&!U.some(q=>q.n===u.n))U.push(u);const tx=U.filter(u=>/^sampler/.test(u.ty)),va=U.filter(u=>!/^sampler/.test(u.ty)),B=ubo(va);
  let D='';if(va.length)D+=`layout(set=1,binding=0,std140) uniform M_{${va.map(u=>`${u.ty} ${u.n}${u.k?`[${u.k}]`:''};`).join('')}};\n`;
- let decl='',defs='';tx.forEach((t,i)=>{const ar=t.ty==='sampler2DArray';decl+=`layout(set=1,binding=${i+1}) uniform ${ar?'texture2DArray':'texture2D'} ${t.n}_;`;const rep=o.wrap?.[t.n]??((e.u[t.n]||'R')[0]==='R'?'sR':'sC');defs+=`#define ${t.n} ${t.ty}(${t.n}_,${rep})\n`});
+ let decl='',defs='';tx.forEach((t,i)=>{const ar=t.ty==='sampler2DArray';decl+=`layout(set=1,binding=${i+1}) uniform ${ar?'texture2DArray':'texture2D'} ${t.n}_;`;const rep=/^[gcm][DN]$/.test(t.n)&&ar?'sR':o.wrap?.[t.n]??((e.u[t.n]||'R')[0]==='R'?'sR':'sC');defs+=`#define ${t.n} ${t.ty}(${t.n}_,${rep})\n`});
  const cab=CAB.replace('#define texture2D texture',decl+'\n#define texture2D texture')+defs+D;
  // atributos
  const usa=n=>new RegExp('\\b'+n+'\\b').test(vs),AT=[...A];for(const[n,ty]of[['position','vec3'],['normal','vec3'],['uv','vec2']])if(usa(n)&&!AT.some(a=>a.n===n))AT.push({n,ty});let l=0;let ain='';const at=[];for(const a of AT){if(!usa(a.n))continue;ain+=`layout(location=${l}) in ${a.ty} ${a.n};`;at.push([a.n,l]);l++}

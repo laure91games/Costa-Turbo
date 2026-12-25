@@ -3,6 +3,7 @@ import {K,HEX,Obra} from './ciudad.js';
 import {tAt,hAt,W,rng,clamp,trackDist} from './world.js';
 import {LITE} from './gl.js';
 import {estructuras} from './festival.js';
+import {playasNerja} from './nerja.js';
 const L=(h,e=0,s=0)=>({k:K.LISO,c:HEX(h),e,s}),M=(k,h,s=0)=>({k,c:HEX(h),s}),BL='#f2efe7',HI='#2a2c2e';
 const lineal=(a,b,t)=>a+(b-a)*t;
 function almenas(o,ax,az,bx,bz,y,w,O,p=1.9,h=1.15){const l=Math.hypot(bx-ax,bz-az),n=Math.floor(l/p),g=Math.atan2(bx-ax,bz-az)+1.5708;for(let i=0;i<n;i++){const t=(i+.5)/n;o.caja(lineal(ax,bx,t),y,lineal(az,bz,t),.95,h,w,g,O)}}
@@ -122,8 +123,6 @@ function nerja(o,f,R){const r=rng(53),BLC=L('#f6f4ee',88);
   for(let t=12;t<l;t+=13)for(const w of[-3.2,3.2]){const x=A[0]+tx*t-tz*w,z=A[1]+tz*t+tx*w,g=Math.atan2(tx,tz);o.caja(x,y,z,.5,.45,2,g,L('#efe9da'))}}
  // iglesia de El Salvador
  {const x=378,z=52,y=tAt(x,z),g=.05,C=L('#f0dcae',88);o.caja(x,y-2,z,6.4,19,6.4,g,C);for(const h of[9,17])o.caja(x,y+h-.2,z,7.1,.6,7.1,g,BLC);o.caja(x,y+17.4,z,5.6,5.4,5.6,g,C);o.caja(x,y+22.8,z,6.4,.5,6.4,g,BLC);for(let e=0;e<4;e++){const a=-g+e*1.5708;o.caja(x+Math.cos(a)*2.75,y+18.2,z+Math.sin(a)*2.75,.2,3.4,1.6,-a,L('#2a2622',95))}o.poligonal(x,z,3.1,8,y+23.3,y+24.2,C,C,.39);o.cono(x,z,2.9,8,y+24.2,y+29,M(K.TEJA,'#a8623f'),.39);o.tubo([x,y+29,z],[x,y+30.8,z],.07,5,M(K.HIERRO,'#222222'))}
- // bajada blanca a Carabeo
- {const P=[[30,275],[25,264],[22,262],[26,260.5],[21,261],[18,246],[26,246],[36,243],[37,241],[33,235]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(l/1.1));for(let j=0;j<n;j++){const x=lineal(a[0],b[0],(j+.5)/n),z=lineal(a[1],b[1],(j+.5)/n),k=(i+(j+.5)/n)/(P.length-1),y=lineal(tAt(30,276),1.8,k),t=tAt(x,z),g=Math.atan2(b[0]-a[0],b[1]-a[1]);o.caja(x,Math.min(t,y)-1.5,z,2.4,y-Math.min(t,y)+1.5,l/n+.1,g,BLC);o.caja(x+Math.cos(g)*1.2,y,z-Math.sin(g)*1.2,.25,1,l/n+.1,g,BLC);o.caja(x-Math.cos(g)*1.2,y,z+Math.sin(g)*1.2,.25,1,l/n+.1,g,BLC)}}}
  // chiringuito Ayo, en Burriana
  {const x=-588,z=744,y=tAt(x,z)+.15,g=-.56,c=Math.cos(g),s=Math.sin(g),P=(a,b)=>[x+a*c+b*s,z-a*s+b*c],MA=L('#8a6238',85),BR=M(K.BREZO,'#b59a66',3);const q=P(0,9);o.caja(q[0],y-1.5,q[1],34,5.2,8,g,{k:K.LISO,c:HEX('#f7f5ef'),e:88},M(K.BREZO,'#a98f5e',9));o.caja(P(0,-1)[0],y-1.2,P(0,-1)[1],36,1.25,15,g,M(K.PAVI,'#c7a77a'));
   for(let i=0;i<=8;i++)for(const b of[-7.6,-1,5]){const p=P(-17+i*4.25,b);o.tubo([p[0],y,p[1]],[p[0],y+(b<-5?2.9:b<0?3.5:4.1),p[1]],.11,6,MA)}const Q=(a,b,h)=>{const p=P(a,b);return[p[0],y+h,p[1]]};o.cara(Q(-18.4,-9,2.75),Q(18.4,-9,2.75),Q(18.4,5.6,4.35),Q(-18.4,5.6,4.35),BR);o.cara(Q(18.4,-9,2.45),Q(-18.4,-9,2.45),Q(-18.4,5.6,4.05),Q(18.4,5.6,4.05),BR);o.cara(Q(-18.4,-9,2.3),Q(18.4,-9,2.3),Q(18.4,-9,2.78),Q(-18.4,-9,2.78),BR);for(const e of[-18.4,18.4])o.cara(Q(e,-9,2.4),Q(e,5.6,4),Q(e,5.6,4.35),Q(e,-9,2.75),BR);
@@ -131,10 +130,7 @@ function nerja(o,f,R){const r=rng(53),BLC=L('#f6f4ee',88);
   // la paella gigante, a la leña
   {const p=P(20.6,-2);o.torno(p[0],p[1],[[1.5,y-.3],[1.4,y+.55]],14,M(K.PIEDRA,'#8f7a5f'));o.torno(p[0],p[1],[[1.15,y+.62],[1.45,y+.8],[1.5,y+.82]],24,M(K.HIERRO,'#2a2a2a'));o.torno(p[0],p[1],[[0,y+.76],[1.42,y+.76]],24,L('#e0a02a',85));o.torno(p[0],p[1],[[.9,y+.1],[.2,y+.6]],10,M(K.LUZ,'#ff7a1c'));for(let i=0;i<16;i++){const a=i*2.4,R0=.2+(i%4)*.28;o.caja(p[0]+Math.cos(a)*R0,y+.77,p[1]+Math.sin(a)*R0,.16,.06,.09,a,L(i%3?'#c8402a':'#2f5a2a'))}R.humo.push([p[0],y+1.2,p[1]])}
   R.rotulos.push({t:'AYO',w:11,h:3.4,p:Q(0,4.6,6.1),g:Math.atan2(-s,-c),f:'#1c5fa6',c:'#ffffff',b:'#ffffff'});for(const e of[-5,5])o.tubo(Q(e,4.7,4),Q(e,4.7,7.6),.09,6,MA)}
- // sombrillas de brezo en las playas anchas
- {let n=0;for(let i=0;i<9000&&n<230;i++){const b=r()<.72,x=b?-760+r()*560:330+r()*170,z=b?430+r()*330:-90+r()*60,h=tAt(x,z);if(h<1.2||h>2.7||hAt(x,z)-h>.3||Math.abs(tAt(x+3,z)-h)>.45||Math.abs(tAt(x,z+3)-h)>.45)continue;if(extra.some(e=>Math.hypot(e[0]-x,e[1]-z)<3.8)||Math.abs(x+588)<24&&z>650)continue;extra.push([x,z]);sombrilla(o,x,z,h-.05,r);n++}}
- // barcas varadas en Calahonda
- for(let i=0;i<6;i++){const x=168+i*5.5,z=56+i*2.6;for(let k=0;k<40;k++){const X=x+(r()-.5)*24,Z=z+(r()-.5)*18,h=tAt(X,Z);if(h>1.1&&h<2.6&&hAt(X,Z)-h<.2){casco(o,X,Z,1.9+r()*.5,4.6,1.7,h-.15,h+.62,L(['#f4f2ec','#2f77a8','#c0392b','#f1c232','#2d8a57'][i%5],60),L('#8a6a46'),.12);break}}}}
+ playasNerja(o,f,R,{sombrilla,casco,farolas,socorro,extra})}
 // ---------- PUNTA UMBRÍA ----------
 // barco de arrastre de la ría: casco de madera pintado, puente a popa, palo y tangones
 function pesquero(o,f,x,z,g,l,col,r){const c=Math.cos(g),s=Math.sin(g),at=(a,b)=>[x+a*c-b*s,z+a*s+b*c],B=l*.29,W0=L(col,55),BL2=L('#f3f1ea',50),V=M(K.VIDRIO,'#18262c'),HI2=M(K.HIERRO,'#d9d6cc'),MA=M(K.MADERA,'#9c7a50');

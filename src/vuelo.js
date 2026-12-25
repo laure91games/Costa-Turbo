@@ -8,7 +8,7 @@ const TOMAS={
   {d:[62,26,-128],h:[70,18,-226],m:[185,44,-218],f:50,s:2.4,t:'El faro'}],
  nerja:[{d:[-330,640,-620],h:[-400,620,-560],m:[-95,0,110],f:52,s:2.5},
   {d:[372,17,-150],h:[215,15,-112],m:[285,14,0],n:[262,14,0],f:44,s:2.5,t:'Balcón de Europa'},
-  {d:[120,24,128],h:[-50,15,176],m:[60,12,262],n:[-150,6,254],f:50,s:2.5,t:'Playa Carabeo y el Cototo'},
+  {d:[-52,17,128],h:[18,13,152],m:[8,8,236],n:[64,17,232],f:50,s:3,t:'Playa Carabeo y Carabeo 60'},
   {d:[-330,30,470],h:[-455,20,585],m:[-560,6,720],n:[-590,6,744],f:48,s:2.5,t:'Burriana y el Ayo'}],
  sevilla:[{d:[-395,560,-640],h:[-345,560,-670],m:[-60,0,60],f:54,s:2.4},
   {d:[165,15,265],h:[225,12,325],m:[309,9,429],f:50,s:2.4,t:'Puente de Triana'},
@@ -28,7 +28,7 @@ const TOMAS={
   {d:[-330,18,250],h:[-420,16,300],m:[-430,4,370],n:[-300,5,430],f:50,s:2.5,t:'El espigón'}]};
 // lo que se señala en la vista general: [nombre, x, altura, z]
 const SITIOS={calas:[['El faro',185,66,-218],['El pueblo',60,30,428],['El paso estrecho',-140,4,160],['El farallón',65,9,-125]],
- nerja:[['Balcón de Europa',258,18,-10],['Playa Carabeo',-25,5,214],['El Cototo',-165,9,255],['Playa de Burriana',-420,4,545],['El Ayo',-590,8,744]],
+ nerja:[['Balcón de Europa',258,18,-10],['Playa Carabeo',12,5,222],['Carabeo 60',64,30,232],['El Cototo',-100,9,221],['Carabeillo',-150,5,362],['Playa de Burriana',-420,4,545],['El Ayo',-590,8,744]],
  sevilla:[['Puente de Triana',309,12,429],['La Maestranza',-42,16,382],['Torre del Oro',-225,36,-12],['Puente de San Telmo',-220,12,-188],['La Giralda',-558,98,407]],
  malaga:[['El Pompidou',-366,12,329],['Muelle Uno',-215,8,30],['La Farola',-201,34,-192],['El crucero',-186,44,-856],['La catedral',284,80,492]],
  umbria:[['Playa de la Ría',-262,6,70],['Puerto deportivo',-190,9,330],['Torre Almenara',335,23,505],['El espigón',-472,6,-246],['Playa de Punta Umbría',235,6,-190],['Isla de Saltés',-770,5,-60]],

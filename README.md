@@ -23,7 +23,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 | Circuito | Tiempo | Vuelta | Vueltas |
 | --- | --- | --- | --- |
 | 1. Las calas | Amanecer | 1,5 km | 3 |
-| 2. Nerja | Amanecer | 2,9 km | 2 |
+| 2. Nerja | Pleno día | 2,9 km | 2 |
 | 3. Sevilla | Atardecer | 2,1 km | 2 |
 | 4. Málaga | Tormenta | 2,3 km | 2 |
 | 5. Punta Umbría | Mañana | 3,4 km | 2 |
@@ -41,7 +41,7 @@ Pasa entre las boyas y caza segundos antes de que el reloj llegue a cero. Tu mar
 | Fase | Puertas | Reloj al salir | Plata | Oro |
 | --- | --- | --- | --- | --- |
 | 1. Las calas | 16 | 18 s | 12 s | 22 s |
-| 2. Nerja | 21 | 30 s | 13 s | 24 s |
+| 2. Nerja | 21 | 30 s | 17 s | 30 s |
 | 3. Sevilla | 17 | 22 s | 9 s | 17 s |
 | 4. Málaga | 20 | 12 s | 20 s | 36 s |
 | 5. Punta Umbría | 21 | 30 s | 10 s | 20 s |
@@ -63,7 +63,7 @@ En el mapa del menú cada fase tiene dos medallas: la del crono (cinta roja, seg
 
 | Lugar | Qué se ve desde el agua |
 | --- | --- |
-| Nerja | Balcón de Europa, iglesia de El Salvador, playa Carabeo con el Cototo, Burriana y el chiringuito Ayo, con la sierra detrás |
+| Nerja | Balcón de Europa, iglesia de El Salvador, las playas de Calahonda, El Chorrillo, Carabeo y Carabeillo, el edificio Carabeo 60, el Cototo, Burriana y el chiringuito Ayo, con la sierra detrás |
 | Sevilla | Puente de Triana, calle Betis, Maestranza, Torre del Oro, Giralda, puente de San Telmo y Torre Sevilla |
 | Málaga | Muelle Uno, el cubo del Pompidou, la Farola, el Palmeral, la catedral, la Alcazaba, Gibralfaro y el puerto comercial |
 | Punta Umbría | Playa de la Ría, puerto deportivo de La Canaleta, espigón con su baliza, playa del mar, Torre Almenara, la canoa y las marismas de la isla de Saltés, con Huelva al fondo |
@@ -177,6 +177,6 @@ Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del e
 
 ## Créditos
 
-Mapas de Nerja, Sevilla, Málaga, Punta Umbría y Burriana: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional.
+Mapas de Nerja, Sevilla, Málaga, Punta Umbría y Burriana: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional. La costa de Nerja (arena, peñascos y vegetación) está digitalizada sobre la ortofoto PNOA CC BY 4.0 scne.es.
 
 Los demás recursos de terceros y sus licencias están en [`CREDITOS.txt`](CREDITOS.txt).

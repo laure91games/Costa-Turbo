@@ -44,7 +44,12 @@ def agua(k):
     if k=='umb':W=[p for p in P if any(p.contains(Point(s)) for s in [(300,-250),(-600,-100),(-800,-700),(-1100,-600)])];w=unary_union([p.buffer(.4) for p in W]).buffer(-.4).intersection(B);q=LineString(ESPIGON);return w.union(Polygon([(-380,-486),(-496,-486),(-560,-486),(-560,-640),(-380,-640)]).intersection(q.buffer(26))).difference(unary_union([q.buffer(7.5).difference(Point(-464,-543).buffer(12)),q.buffer(5.2),Point(ESPIGON[-1]).buffer(10)]))
     sem={'mal':[(60,-100),(0,-450),(-600,-600)],'ner':[(150,-400)],'umb':[(300,-300),(-600,100),(-800,-700)]}[k]
     W=[p for p in P if any(p.contains(Point(s)) for s in sem)]
-    return unary_union(W).intersection(B)
+    w=unary_union(W).intersection(B)
+    if k=='ner':
+        import ner_det as nd
+        from shapely.affinity import translate
+        bu=[p for e in D['O'] if e[1].get('n')=='Playa Burriana' for p in polis(e,c)];nd.BURR=unary_union([translate(p,-6.4*t,-10.2*t) for p in bu for t in(0,.5,1)]).buffer(.5);w=nd.agua(w).difference(nd.BURR)
+    return w
 def sdf(k):
     w=agua(k);I=pinta([w]);a=cv2.distanceTransform((I==0).astype(np.uint8),cv2.DIST_L2,5)*S/N;b=cv2.distanceTransform((I>0).astype(np.uint8),cv2.DIST_L2,5)*S/N
     return w,np.where(I>0,-b,a)

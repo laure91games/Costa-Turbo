@@ -2,7 +2,14 @@ import numpy as np,json,math,cv2,glob
 from numba import njit
 from skimage import measure
 from scipy.ndimage import gaussian_filter as gf, map_coordinates as mc
-S=1844.;N=2048;q=np.load('tmp/terr.npz');T=q['h'].astype(np.float64);td=q['td'];rs=np.random.RandomState(11)
+import sys;sys.path.insert(0,'/home/claude/geo')
+import ner_det as nd
+from shapely.geometry import Polygon,Point
+from shapely.ops import unary_union
+from shapely.prepared import prep
+S=1844.;N=2048;q=np.load('tmp/terr.npz');VER=q['ver'];OMV=q['om']
+AR=unary_union(list(nd.ARENA.values()));RO=unary_union([p for p,_ in nd.ROCAS]);AR2=prep(AR.buffer(2.));RO2=prep(RO.buffer(2.5));SE=prep(unary_union([__import__('shapely.geometry',fromlist=['x']).LineString(a).buffer(w*.5+3.4) for a,w in nd.SENDAS]))
+VER_G=gf(VER.astype(np.float32),2.2);T=q['h'].astype(np.float64);td=q['td'];rs=np.random.RandomState(11)
 def at(A,x,z): return mc(A,[[(z/S+.5)*N-.5],[(x/S+.5)*N-.5]],order=1,mode='nearest')[0]
 M={}
 for f in glob.glob('tmp/*.npz'):
@@ -26,7 +33,7 @@ for c in cs:
     while u<L[-1]:
         k=np.searchsorted(L,u);k=min(k,len(P)-1);x,z=P[k];g=np.array([at(gx,x,z),at(gz,x,z)]);g/=np.linalg.norm(g)+1e-6;o=-g # hacia el mar
         H=np.mean([at(T,x+g[0]*d,z+g[1]*d) for d in(8,13,18)]);dtr=at(td,x,z)
-        if abs(x)>S/2-25 or abs(z)>S/2-25 or H<5.6 or (54<x<134 and 108<z<150 and False): u+=6;continue
+        if abs(x)>S/2-25 or abs(z)>S/2-25 or H<5.6 or AR2.contains(Point(x,z)) or RO2.contains(Point(x,z)): u+=5;continue
         # curvatura local → anchura máxima
         k2=min(np.searchsorted(L,u+22),len(P)-1);k0=max(np.searchsorted(L,u-22),0);ch=np.linalg.norm(P[k2]-P[k0])/max(L[k2]-L[k0],1);wm=60 if ch>.985 else 34 if ch>.93 else 22
         need=H+3.4;C=[];w=[]
@@ -51,6 +58,7 @@ sl=np.hypot(gx,gz);cand=np.argwhere((sl>.95)&(T>14)&(td<420));rs.shuffle(cand);u
 for j,i in cand:
     x,z=((i+.5)/N-.5)*S,((j+.5)/N-.5)*S
     if len(used)>=150: break
+    if VER_G[j,i]>.30 or SE.contains(Point(x,z)) or AR2.contains(Point(x,z)):continue
     if used and np.min(np.hypot(*(np.array(used)-[x,z]).T))<15: continue
     used.append((x,z));n=rs.choice(['mountainside','rock_face_01','rock_face_02','namaqualand_cliff_02','coast_land_rocks_02'],p=[.34,.26,.22,.12,.06]);sc=rs.uniform(*{'mountainside':(1.2,2.6),'rock_face_01':(2.6,5.5),'rock_face_02':(3.,6.5),'namaqualand_cliff_02':(1.2,2.2),'coast_land_rocks_02':(1.8,3.)}[n]);o=-np.array([gx[j,i],gz[j,i]]);o/=np.linalg.norm(o);d=dim(n);cy=(M[n]['lo'][1]+M[n]['hi'][1])/2*sc
     lean=(math.pi/2-math.atan(sl[j,i]))*.62;add(n,x-o[0]*d[2]*sc*.42,T[j,i]-cy-d[1]*sc*.06,z-o[1]*d[2]*sc*.42,math.atan2(o[0],o[1])+rs.uniform(-.25,.25),sc,-lean,rs.uniform(-.1,.1))
@@ -92,6 +100,8 @@ for j,i in tr:
     x,z=((i+.5)/N-.5)*S,((j+.5)/N-.5)*S
     nr=near[j,i]
     if nr>30 and rs.rand()<.93: continue
+    if OMV[j,i] and rs.rand()<.55:continue
+    if AR.distance(Point(x,z))<7 and not(RO.distance(Point(x,z))<4 and rs.rand()<.3):continue
     pr=np.exp(-nr/9)
     if rs.rand()>.12+pr: continue
     if pl and np.min(np.hypot(*(np.array(pl)-[x,z]).T))<3.2: continue
@@ -117,6 +127,7 @@ from shapely.geometry import Polygon,Point
 DN=json.load(open('/home/claude/geo/ner.json'));RP=[Polygon(l) for e in DN['O'] if e[1].get('nat') in('bare_rock','stone') for l in lineas(e,(-180,330)) if len(l)>3]
 gr=0;ph=[]
 for p in RP:
+    if OMV[int(np.clip((p.centroid.y/S+.5)*N,0,N-1)),int(np.clip((p.centroid.x/S+.5)*N,0,N-1))]:continue
     n0=int(np.clip(p.area/70,2,26))
     for _ in range(n0*6):
         if n0<=0:break
@@ -126,7 +137,24 @@ for p in RP:
         ph.append((x,z));n0-=1;gr+=1;n=rs.choice(['boulder_01','namaqualand_boulder_02','coast_land_rocks_02','rock_face_01'],p=[.36,.34,.14,.16]);s=rs.uniform(3.4,7.4) if n[:2] in('bo','na') else rs.uniform(1.4,2.4)
         s=min(s,(at(td,x,z)-17)/1.35 if n[:2] in('bo','na') else 9);add(n,x,at(T2,x,z)-.22*s-M[n]['lo'][1]*0,z,rs.uniform(0,6.28),s,rs.uniform(-.25,.25),rs.uniform(-.25,.25))
 print('bolos',gr)
-for n,x,z,ya,s,pi,ro,y in(('namaqualand_boulder_02',-344,404,.35,9.2,.05,-.17,-3.1),('boulder_01',-332.5,411.5,.9,3.0,0,.2,-2.0)):add(n,x+180,y,z-150,ya,s,pi,ro)
+# peñascos digitalizados: uno o dos bolos grandes que llenan el contorno y otros más pequeños que rompen la silueta
+np_=0
+for p,h in nd.ROCAS:
+    m=p.minimum_rotated_rectangle;C=np.array(m.exterior.coords)[:4];e1,e2=C[1]-C[0],C[2]-C[1]
+    if np.hypot(*e1)<np.hypot(*e2):e1,e2=e2,e1
+    L1,L2=np.hypot(*e1),np.hypot(*e2);e1/=L1;c=np.array([p.centroid.x,p.centroid.y]);nb=2 if L1/L2>1.75 and L1>9 else 1;rs0=np.random.RandomState(int(abs(c[0]*7+c[1]*3))%9999)
+    for b in range(nb):
+        q_=c+e1*((b-.5)*L1*.42 if nb>1 else 0);l1=L1/(1 if nb<2 else 1.62)*1.10;l2=L2*1.12;hh=h*(1. if b==0 else .82);al=l1/l2
+        n='namaqualand_boulder_02' if al>1.62 else 'boulder_01';dx,dy,dz=dim(n);ya=math.atan2(e1[0],e1[1]) if n=='boulder_01' else math.atan2(-e1[1],e1[0])   # eje largo: z en boulder_01, x en el otro
+        if rs0.rand()<.5:ya+=math.pi
+        s_=math.sqrt((l1/max(dx,dz))*(l2/min(dx,dz)));y0=min(at(T2,*(q_+d_)) for d_ in np.array([[0,0],[l1*.35,0],[-l1*.35,0],[0,l2*.35],[0,-l2*.35]]))
+        y0=float(np.clip(y0,-3.2,2.2)) if hh<12 else float(np.clip(y0,-3.2,3.));sy=np.clip((hh-y0+.4)/(dy*s_),.55,1.9);add(n,q_[0],y0-.4-M[n]['lo'][1]*s_*sy*.0,q_[1],ya,s_,rs0.uniform(-.09,.09),rs0.uniform(-.09,.09),sy);np_+=1
+    bo=p.exterior;k_=int(np.clip(bo.length/(5.2 if h>5 else 4.2),2,12))
+    for t in range(k_):
+        g=bo.interpolate((t+rs0.uniform(.1,.9))/k_,normalized=True);v=c-np.array([g.x,g.y]);v/=np.linalg.norm(v)+1e-6;x,z=np.array([g.x,g.y])+v*rs0.uniform(-.6,1.4);n=['boulder_01','namaqualand_boulder_02','coast_land_rocks_02'][rs0.choice(3,p=[.5,.38,.12])];s_=min(L2,9.)*rs0.uniform(.16,.44)*(1 if n[0]!='c' else .22)
+        if at(td,x,z)<17:continue
+        y=at(T,x,z) if at(T,x,z)<2.5 else min(at(T,x,z),h*.35);add(n,x,max(y,-3.)-.22*s_,z,rs0.uniform(0,6.28),s_,rs0.uniform(-.3,.3),rs0.uniform(-.3,.3),rs0.uniform(.8,1.35));np_+=1
+print('peñascos',np_)
 print('sueltos',cnt,'islotes',isl)
 # --- 5. ladera: el terreno solo sube junto a la roca donde ya es alto, barrancos y crestas en lo empinado, y mas paredes escaneadas ---
 lib=np.maximum(T2-T,0);tope=.6+1.5*np.clip(T-2.5,0,30);T3=np.where(inl,np.minimum(T2,T+np.maximum(tope,0)),T2);T3=np.where(inl&(T3<T2),T3*.4+gf(T3,1.)*.6,T3)
@@ -144,22 +172,39 @@ for q in I:   # las piezas sueltas de la orilla siguen al suelo si ha bajado
 T3=np.where(inl,cv2.medianBlur(T3.astype(np.float32),5),T3)
 Z1=raster(I);libre=(Z1<T3-.2);ED=json.load(open('/home/claude/geo/ner.json'));import cv2 as _c
 suelo=_c.imread('/home/claude/geo/out/suelo_ner.webp')[::-1];casa=_c.distanceTransform(((suelo[...,1]>200)&(suelo[...,2]>200)).astype(np.uint8)^1,_c.DIST_L2,5)*S/N
-gz3,gx3=np.gradient(gf(T3,3.),S/N);s3=np.hypot(gx3,gz3);cand=np.argwhere((s3>.55)&(T3>3.)&(td<520)&(td>24)&(casa>3.5)&libre&(suelo[...,0]<90));pr=s3[cand[:,0],cand[:,1]]*np.exp(-td[cand[:,0],cand[:,1]]/220);ord_=np.argsort(-pr*rs.uniform(.5,1,len(pr)));used2=[];tree=np.zeros((N,N),bool)
+gz3,gx3=np.gradient(gf(T3,3.),S/N);s3=np.hypot(gx3,gz3);cand=np.argwhere((s3>.55)&(T3>3.)&(td<520)&(td>24)&(casa>3.5)&libre&(suelo[...,0]<90)&(VER_G<.28));pr=s3[cand[:,0],cand[:,1]]*np.exp(-td[cand[:,0],cand[:,1]]/220);ord_=np.argsort(-pr*rs.uniform(.5,1,len(pr)));used2=[];tree=np.zeros((N,N),bool)
 for q_ in ord_:
     if len(used2)>=230:break
     j,i=cand[q_]
     if tree[j,i]:continue
     x,z=((i+.5)/N-.5)*S,((j+.5)/N-.5)*S;r_=8;tree[max(0,j-r_):j+r_+1,max(0,i-r_):i+r_+1]=1
+    if SE.contains(Point(x,z)) or AR2.contains(Point(x,z)):continue
     n=rs.choice(['mountainside','rock_face_01','rock_face_02','namaqualand_cliff_02'],p=[.34,.28,.21,.17]);sc=rs.uniform(*{'mountainside':(.9,1.9),'rock_face_01':(2.,4.2),'rock_face_02':(2.4,5.),'namaqualand_cliff_02':(.9,1.7),'coastal_cliff_02':(.7,1.2)}[n]);d_=dim(n)
     sc=min(sc,(casa[j,i]+2.)/(d_[0]*.5));o=-np.array([gx3[j,i],gz3[j,i]]);o/=np.linalg.norm(o);cy=(M[n]['lo'][1]+M[n]['hi'][1])/2*sc;lean=(math.pi/2-math.atan(s3[j,i]))*.62
     used2.append(1);add(n,x-o[0]*d_[2]*sc*.42,T3[j,i]-cy-d_[1]*sc*.06,z-o[1]*d_[2]*sc*.42,math.atan2(o[0],o[1])+rs.uniform(-.3,.3),sc,-lean,rs.uniform(-.12,.12))
 T3=np.where(inl,cv2.medianBlur(T3.astype(np.float32),5),T3);k_=np.ones((5,5),np.uint8);T3=np.where(inl&(td>8),np.minimum(T3,cv2.dilate(cv2.erode(T3.astype(np.float32),k_),k_)+1.2),T3)   # sin agujas
 print('laderas',len(used2),'terreno: baja',float((T2-T3).max()),'sube',float((T3-T2).max()));T2=T3
-Z=raster(I);U=np.maximum(T2,np.where(Z>-20,Z,-99))
+Z=raster(I)
+from comun import px as _px
+def _pin(ps,b):
+    m=np.zeros((N,N),np.uint8)
+    for p in ps:
+        g=p.buffer(b)
+        for q_ in(g.geoms if hasattr(g,'geoms') else [g]):cv2.fillPoly(m,[_px(np.array(q_.exterior.coords),N)],255,cv2.LINE_8,4)
+    return m
+from shapely.geometry import LineString as _L
+lla=np.maximum(_pin([AR],0),_pin([_L(a).buffer(w*.5+.9) for a,w in nd.SENDAS],0)).astype(np.float32)/255;lla*=1-_pin([RO],.4).astype(np.float32)/255;lla=gf(lla,.8)
+T2=T2*(1-lla)+np.minimum(T2,T+.05)*lla;T2=np.where(lla>.5,np.maximum(T2,T-.3),T2)   # la arena y el paseo quedan llanos
+U=np.maximum(T2,np.where(Z>-20,Z,-99))
 # comprobar pasillo libre
-bad=(U>-1.2)&(td<15);print('obstaculos en pasillo',bad.sum())
+bad=(U>-1.2)&(td<15);bj=np.argwhere(bad);print('obstaculos en pasillo',bad.sum(),[(round(((b+.5)/N-.5)*S),round(((a+.5)/N-.5)*S)) for a,b in bj[:6]])
 for i in list(I):
     if at(td,i[1],i[3])<16: print('quito',i[0]);I.remove(i)
+if bad.any():
+    bp=(np.argwhere(bad)+.5)/N*S-S/2;q0=0
+    for i in list(I):
+        if np.min(np.hypot(bp[:,1]-i[1],bp[:,0]-i[3]))<M[i[0]]['hi'][0]*i[7]*1.6+8 and ((raster([i])>-1.2)&(td<15)).any():I.remove(i);q0+=1
+    Z=raster(I);U=np.maximum(T2,np.where(Z>-20,Z,-99));print('retirados',q0,'quedan',((U>-1.2)&(td<15)).sum())
 np.savez('tmp/world.npz',T=T2.astype(np.float32),U=U.astype(np.float32),Z=Z.astype(np.float32),td=td);json.dump(I,open('tmp/inst.json','w'))
 def shade(H,o):
     gy,g=np.gradient(H,S/N);n=np.stack([-g,np.ones_like(g),-gy],-1);n/=np.linalg.norm(n,axis=-1,keepdims=True);L=np.array([-.5,.6,-.6]);L/=np.linalg.norm(L);im=np.repeat(np.clip(n@L,0,1)[...,None],3,-1)*.85;im[H<0]=np.stack([.55+H[H<0]/60,.4+H[H<0]/70,.15+H[H<0]*0],-1);im[td<1.5]=(0,0,1);cv2.imwrite(o,(np.clip(im,0,1)*255).astype(np.uint8)[700:1700,500:1500])

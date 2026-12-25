@@ -72,14 +72,24 @@ elif k=='umb':
     pd_=.12+.66*np.maximum(d,0);cor=2.55-1.6*ss(24,9,np.hypot(X+464,Z+543));dk=np.minimum(pd_,cor);w_=ss(17,11,dq);tierra=np.where(dl<11,dk,lerp(tierra,np.minimum(pd_,np.maximum(tierra,2.6)),w_))
     T=np.where(d>0,tierra,fondo);U=T
 else:
-    playas=[p for e in D['O'] if e[1].get('nat')=='beach' for p in polis(e,c)];pl=pinta([p.buffer(5) for p in playas]).astype(np.float32)/255;pl=gf(pl,3)
+    import ner_det as nd,orto
+    playas=[p for e in D['O'] if e[1].get('nat')=='beach' and e[1].get('n') not in('Playa Calahonda','Playa del Chorrillo','Playa Carabeo','Playa Carabeillo','Playa La Caletilla','Playa Burriana') for p in polis(e,c)]+[nd.BURR]+list(nd.ARENA.values());pl=pinta([p.buffer(1.) for p in playas]).astype(np.float32)/255;pl=gf(pl,1.3)
+    OI,OM=orto.malla();ver_=np.where(OM,orto.verdor(OI),0)
     n1,n2,n3=ruido(70,3),ruido(22,4),ruido(8,5,3)
     cd=ss(1.5,9,H0)*ss(.5,.0,pl);suave=.02+.055*np.maximum(d,0);roca=np.maximum(H0*ss(0,3,d)+(n2*3.4+n3*1.4)*ss(1,6,d)*ss(3,9,H0)*np.exp(-np.maximum(d-10,0)/30),.4*ss(0,2,d))
     tierra=lerp(np.minimum(suave,np.maximum(H0,1.2)+.8),roca,cd)
     cerca=gf(cd*(d>0)*(d<14).astype(float),9);cerca/=cerca.max()+1e-6
-    mar=-np.minimum(26,lerp(.05+.085*-d,1.2+.26*-d,ss(.05,.35,cerca)*ss(70,10,-d)))+n1*1.6*ss(4,30,-d)+n2*.5*ss(2,10,-d);T=np.where(d>0,tierra,np.minimum(mar,-.05));T=np.maximum(T,-27+n1);U=T
+    mar=-np.minimum(26,lerp((.06+.155*-d) if k=='ner' else .05+.085*-d,1.2+.26*-d,ss(.05,.35,cerca)*ss(70,10,-d)))+n1*1.6*ss(4,30,-d)+n2*.5*ss(2,10,-d);T=np.where(d>0,tierra,np.minimum(mar,-.05));T=np.maximum(T,-27+n1)
+    # paseos: cinta llana a media ladera
+    for a,w in nd.SENDAS:
+        g=LineString(a);t=np.arange(0,g.length+.5,1.);Q=np.array([g.interpolate(v).coords[0] for v in t]);h=gf(np.array([H0[int((q[1]/S+.5)*N),int((q[0]/S+.5)*N)] for q in Q]),4);h=np.clip(h,3.4,5.3);dd_,ii=cKDTree(Q).query(np.column_stack([X.ravel(),Z.ravel()]),distance_upper_bound=7,workers=2);dd_=dd_.reshape(N,N);yy=h[np.minimum(ii,len(h)-1)].reshape(N,N);T=lerp(yy,T,ss(w*.5+.2,w*.5+2.6,np.where(np.isfinite(dd_),dd_,99)));nd.ALT=(Q,h);print('senda',h.min().round(1),h.max().round(1))
+    # peñascos: el terreno sube por dentro de la roca escaneada
+    rn=ruido(6.5,21,3)
+    for p,h in nd.ROCAS:
+        m=pinta([p]);di=cv2.distanceTransform(m,cv2.DIST_L2,5)*S/N;rm=max(di.max(),.9);pr=1-(1-np.clip(di/(rm*.95),0,1))**2.2;T=np.where(m>0,np.maximum(T,h*.80*pr*(1+rn*.22)-.4),T)
+    U=T
 print(k,'relieve',T.min().round(1),T.max().round(1));t0=time.time()
-np.savez(f'out/terr_{k}.npz',h=T.astype(np.float32),U=U.astype(np.float32),td=td.astype(np.float32),d=d.astype(np.float32))
+np.savez(f'out/terr_{k}.npz',**({'ver':ver_.astype(np.float32),'om':OM} if k=='ner' else {}),h=T.astype(np.float32),U=U.astype(np.float32),td=td.astype(np.float32),d=d.astype(np.float32))
 # ---------- edificios ----------
 O=[(e[1],p) for e in D['O'] if('b' in e[1] or 'p' in e[1]) for p in polis(e,c)]
 part=[(u,p) for u,p in O if 'p' in u];base=[(u,p) for u,p in O if 'p' not in u];tr=STRtree([p for _,p in part]) if part else None
@@ -99,7 +109,7 @@ for u,p in base:
 for u,p in part:
     if (num(u.get('ml'),0) or 0)>0 and k=='mal' and False:continue
     fin.append((u,p))
-QUITA={'mal':[(-366,329,9),(284,492,6)],'sev':[(-225,-12,9),(-42,382,62),(-558,407,12),(370,358,6),(1013,979,30)],'ner':[(-588,747,27)],'umb':[(335,505,9),(258,495,14),(-108,-278,9),(-190,-287,30),(-273,36,9)]}[k]   # monumentos que se modelan aparte
+QUITA={'mal':[(-366,329,9),(284,492,6)],'sev':[(-225,-12,9),(-42,382,62),(-558,407,12),(370,358,6),(1013,979,30)],'ner':[(-588,747,27),(66,238,4),(43,261,3),(36,267,3),(-30,281,4),(-64,269,4)],'umb':[(335,505,9),(258,495,14),(-108,-278,9),(-190,-287,30),(-273,36,9)]}[k]   # monumentos que se modelan aparte
 E=[]  # (anillo, base, alto, estilo, color, semilla)
 def alt_def(u,p,x,z,dw):
     r=rs.rand()
@@ -199,13 +209,19 @@ if k=='sev':pav=np.where(((urb<.5)&(d<30)),0,pav).astype(np.uint8)
 for hw,w,a in calles:
     ped=hw in('pedestrian','living_street')
     cv2.polylines(pav,[px(a,N)],False,255,max(1,round((w+5)/S*N)),cv2.LINE_AA,4)
-    if not ped:cv2.polylines(asf,[px(a,N)],False,255,max(1,round(w/S*N)),cv2.LINE_AA,4)
-if k=='ner':m=pinta([p.buffer(3) for p in playas]);are[m>0]=255
+    if not ped and not(k=='ner' and hw in('footway','steps','path','track','service','cycleway')):cv2.polylines(asf,[px(a,N)],False,255,max(1,round(w/S*N)),cv2.LINE_AA,4)
+if k=='ner':
+    m=pinta([p.buffer(.4) for p in playas]);m[pinta([p.buffer(-.3) for p,_ in nd.ROCAS])>0]=0;are[m>0]=255
+    for a,w in nd.SENDAS:cv2.polylines(pav,[px(np.array(a,float),N)],False,255,max(1,round((w+.6)/S*N)),cv2.LINE_AA,4)
 if k=='umb':
     m=pinta([p.buffer(5) for p in playas]);are[(m>0)&(marisma==0)]=255;are[(marisma==0)&(d>0)&(d<26)&(dq>13)]=255;are[(Z<-60)&(X<330)&(marisma==0)&(d>0)&(dq>13)&(n2+n3*.35<.10)]=255;are[(d>0)&(dq<13)]=0;pav[(d>0)&(dq<2.6)]=255;esc_=(dq>=2.6)&(dq<np.where(dl<11,20,11))&(d>-7)&(d<7);are[esc_]=255;asf[esc_]=255;zr=Z+n2*34;asf[(zr<-95)&~esc_]=0
     # sendas de arena de la zona de La Canaleta
     pav[(zr<-95)&(dq>3)]=0
 if k=='mal':are[(X<-262)&(T<3.2)&(T>-3)&(m>0)&((X>-330)|(Z>-420)|(d<70))]=255
+if k=='ner':
+    # en la franja de la foto manda la foto: sin pavimento bajo lo verde ni en el talud del acantilado
+    st_=np.hypot(*np.gradient(gf(T,1.5),S/N));tal=(st_>.42)&(d<130);pav[OM&((ver_>.4)|tal)]=0;asf[OM&(ver_>.5)]=0
+    for a,w in nd.SENDAS:cv2.polylines(pav,[px(np.array(a,float),N)],False,255,max(1,round((w+.6)/S*N)),cv2.LINE_AA,4)
 pav[(are>0)]=0;asf[(are>0)&(~esc_ if k=='umb' else True)]=0
 G=np.dstack([are,pav,asf]);G=cv2.GaussianBlur(G,(0,0),.8);ed=pinta([p for _,p in fin if p.intersects(B0)])>0;G[ed]=(0,255,255);G[T<-2.5]=(0,0,0) if k!='mal' else (255,0,0)
 cv2.imwrite(f'out/suelo_{k}.webp',G[::-1],[cv2.IMWRITE_WEBP_QUALITY,88]);col=G;urbano=np.maximum(pav,are)
@@ -225,6 +241,16 @@ for e in D['O']:
                 p=g.interpolate(i*8+rs.uniform(-1,1));
                 if abs(p.x)<S/2-3 and abs(p.y)<S/2-3 and d[nx(p.y),nx(p.x)]>4:A.append((p.x,p.y,1 if k=='mal' else 0))
 ed_m=pinta([p for _,p in fin if p.intersects(B0)])
+if k=='ner':
+    # vegetación de la ortofoto: matas en los bordes de cada mancha, árboles bajos dentro
+    rk_=pinta([p.buffer(1.) for p,_ in nd.ROCAS]);ok=(ver_>.4)&(T>2.2)&(ed_m==0)&(are<90)&(rk_==0)&(d<260);sd_=pinta([LineString(a).buffer(w*.5+.8) for a,w in nd.SENDAS]);ok&=sd_==0;di=cv2.distanceTransform(ok.astype(np.uint8),cv2.DIST_L2,5)*S/N
+    A=[a for a in A if not OM[nx(a[1]),nx(a[0])] or a[2]==1 or d[nx(a[1]),nx(a[0])]>160];can=np.argwhere(ok);rs.shuffle(can);gr=np.zeros((N,N),np.uint8);nv=[0,0]
+    for j,i in can:
+        if gr[j,i]:continue
+        v=di[j,i];g=v>.9 and rs.rand()<.62;r_=2 if not g else(3 if v>1.7 else 2);gr[max(0,j-r_):j+r_+1,max(0,i-r_):i+r_+1]=1;A.append((ax[i]+rs.uniform(-.4,.4),ax[j]+rs.uniform(-.4,.4),5 if g else 2));nv[int(g)]+=1
+    print('verde de la foto: matas',nv[0],'arbolillos',nv[1])
+    fr_=Polygon([(80,226),(48,240),(40,226),(56,210),(70,206),(78,212)]);A=[(x,z,2 if t==5 and fr_.contains(Point(x,z)) else t) for x,z,t in A]
+    for x,z in nd.PALMAS:A.append((x,z,1))
 def filas(l,paso,tipo,off=0):
     g=LineString(l);n=int(g.length/paso)
     for i in range(n+1):
