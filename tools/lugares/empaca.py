@@ -2,8 +2,8 @@ import numpy as np,json,zlib,base64,math,sys
 from scipy.ndimage import gaussian_filter as gf
 S=1844.;NOM={'bur':'burriana','mal':'malaga','sev':'sevilla','ner':'nerja','umb':'umbria'}
 def mat(i):
-    n,x,y,z,ya,pi,ro,s,sy=i;c,k=math.cos,math.sin
-    Ry=np.array([[c(ya),0,k(ya)],[0,1,0],[-k(ya),0,c(ya)]]);Rx=np.array([[1,0,0],[0,c(pi),-k(pi)],[0,k(pi),c(pi)]]);Rz=np.array([[c(ro),-k(ro),0],[k(ro),c(ro),0],[0,0,1]]);return Ry@Rx@Rz@np.diag([s,s*sy,s]),np.array([x,y,z])
+    n,x,y,z,ya,pi,ro,s,sy=i[:9];c,k=math.cos,math.sin
+    Ry=np.array([[c(ya),0,k(ya)],[0,1,0],[-k(ya),0,c(ya)]]);Rx=np.array([[1,0,0],[0,c(pi),-k(pi)],[0,k(pi),c(pi)]]);Rz=np.array([[c(ro),-k(ro),0],[k(ro),c(ro),0],[0,0,1]]);return Ry@Rx@Rz@np.diag([s,s*sy,s*(i[9] if len(i)>9 else 1)]),np.array([x,y,z])
 for k in sys.argv[1:]:
     q=np.load(f'out/terr_{k}.npz');c=np.load(f'out/ciu_{k}.npz');A={};blob=bytearray()
     def put(n,a):

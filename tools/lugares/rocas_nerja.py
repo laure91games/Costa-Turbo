@@ -8,7 +8,7 @@ from shapely.geometry import Polygon,Point
 from shapely.ops import unary_union
 from shapely.prepared import prep
 S=1844.;N=2048;q=np.load('tmp/terr.npz');VER=q['ver'];OMV=q['om']
-AR=unary_union(list(nd.ARENA.values()));RO=unary_union([p for p,_ in nd.ROCAS]);AR2=prep(AR.buffer(2.));RO2=prep(RO.buffer(2.5));SE=prep(unary_union([__import__('shapely.geometry',fromlist=['x']).LineString(a).buffer(w*.5+3.4) for a,w in nd.SENDAS]))
+AR=unary_union(list(nd.ARENA.values()));RO=unary_union([p for p,_ in nd.ROCAS+nd.LOMAS]);BAL=Polygon(nd.PLAZA).buffer(0).union(__import__('shapely.geometry',fromlist=['x']).LineString([p[:2] for p in nd.PASEO]).buffer(7)).union(Polygon([p[:2] for p in nd.PASEO]).buffer(0));AR2=prep(AR.buffer(2.).union(BAL));RO2=prep(RO.buffer(2.5));SE=prep(unary_union([__import__('shapely.geometry',fromlist=['x']).LineString(a).buffer(w*.5+3.4) for a,w in nd.SENDAS]))
 VER_G=gf(VER.astype(np.float32),2.2);T=q['h'].astype(np.float64);td=q['td'];rs=np.random.RandomState(11)
 def at(A,x,z): return mc(A,[[(z/S+.5)*N-.5],[(x/S+.5)*N-.5]],order=1,mode='nearest')[0]
 M={}
@@ -18,14 +18,14 @@ for f in glob.glob('tmp/*.npz'):
     d=np.load(f);M[n]=dict(d);p=d['p0'];M[n]['lo']=p.min(0);M[n]['hi']=p.max(0)
 gs=gf(T,3);gz,gx=np.gradient(gs,S/N)
 I=[]   # (asset,x,y,z,yaw,pitch,roll,scale,mirror)
-def add(n,x,y,z,yaw,s,pitch=0,roll=0,sy=1): I.append([n,float(x),float(y),float(z),float(yaw),float(pitch),float(roll),float(s),float(sy)])
+def add(n,x,y,z,yaw,s,pitch=0,roll=0,sy=1,sz=None): I.append([n,float(x),float(y),float(z),float(yaw),float(pitch),float(roll),float(s),float(sy)]+([float(sz)] if sz else []))
 def mat(i):
-    n,x,y,z,ya,pi,ro,s,sy=i;c,k=math.cos,math.sin
-    Ry=np.array([[c(ya),0,k(ya)],[0,1,0],[-k(ya),0,c(ya)]]);Rx=np.array([[1,0,0],[0,c(pi),-k(pi)],[0,k(pi),c(pi)]]);Rz=np.array([[c(ro),-k(ro),0],[k(ro),c(ro),0],[0,0,1]]);return Ry@Rx@Rz@np.diag([s,s*sy,s]),np.array([x,y,z])
+    n,x,y,z,ya,pi,ro,s,sy=i[:9];c,k=math.cos,math.sin
+    Ry=np.array([[c(ya),0,k(ya)],[0,1,0],[-k(ya),0,c(ya)]]);Rx=np.array([[1,0,0],[0,c(pi),-k(pi)],[0,k(pi),c(pi)]]);Rz=np.array([[c(ro),-k(ro),0],[k(ro),c(ro),0],[0,0,1]]);return Ry@Rx@Rz@np.diag([s,s*sy,s*(i[9] if len(i)>9 else 1)]),np.array([x,y,z])
 dim=lambda n:M[n]['hi']-M[n]['lo']
 # --- 1. anillo de acantilado siguiendo la costa ---
 cs=measure.find_contours(gf(T,2.2),.6);tot=0
-W={'mountainside':3.2,'rock_face_01':3.,'rock_face_02':2.6,'namaqualand_cliff_02':1.0,'coastal_cliff_02':2.4,'namaqualand_cliff_01':.35}
+W={'mountainside':.7,'rock_face_01':2.2,'rock_face_02':1.4,'namaqualand_cliff_02':3.6,'coastal_cliff_02':2.6,'namaqualand_cliff_01':.5}
 for c in cs:
     P=np.column_stack([(c[:,1]+.5)/N-.5,(c[:,0]+.5)/N-.5])*S;L=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]
     if L[-1]<60: continue
@@ -49,7 +49,7 @@ for c in cs:
         top=y0+ht
         t2=0
         while top<H-1.5 and t2<3: # hileras superiores
-            t2+=1;ii=5.5*t2;hx,hz=x+g[0]*ii,z+g[1]*ii;m=rs.choice(['mountainside','rock_face_01','rock_face_02','namaqualand_cliff_02'],p=[.36,.28,.22,.14]);dd=dim(m);s2=np.clip((H-top+5)/dd[1],{'mountainside':1.3,'rock_face_01':3.,'rock_face_02':4.,'namaqualand_cliff_02':1.6}[m],{'mountainside':3.2,'rock_face_01':7.,'rock_face_02':8.5,'namaqualand_cliff_02':3.}[m]);
+            t2+=1;ii=5.5*t2;hx,hz=x+g[0]*ii,z+g[1]*ii;m=rs.choice(['mountainside','rock_face_01','rock_face_02','namaqualand_cliff_02'],p=[.10,.28,.18,.44]);dd=dim(m);s2=np.clip((H-top+5)/dd[1],{'mountainside':1.3,'rock_face_01':3.,'rock_face_02':4.,'namaqualand_cliff_02':1.6}[m],{'mountainside':3.2,'rock_face_01':7.,'rock_face_02':8.5,'namaqualand_cliff_02':3.}[m]);
             add(m,hx,top-3.2-M[m]['lo'][1]*s2,hz,yaw+rs.uniform(-.15,.15),s2,rs.uniform(-.16,.0),rs.uniform(-.07,.07));top+=dd[1]*s2-3.2
         u+=wd*rs.uniform(.56,.72)
 print('acantilado',tot,len(I))
@@ -60,7 +60,7 @@ for j,i in cand:
     if len(used)>=150: break
     if VER_G[j,i]>.30 or SE.contains(Point(x,z)) or AR2.contains(Point(x,z)):continue
     if used and np.min(np.hypot(*(np.array(used)-[x,z]).T))<15: continue
-    used.append((x,z));n=rs.choice(['mountainside','rock_face_01','rock_face_02','namaqualand_cliff_02','coast_land_rocks_02'],p=[.34,.26,.22,.12,.06]);sc=rs.uniform(*{'mountainside':(1.2,2.6),'rock_face_01':(2.6,5.5),'rock_face_02':(3.,6.5),'namaqualand_cliff_02':(1.2,2.2),'coast_land_rocks_02':(1.8,3.)}[n]);o=-np.array([gx[j,i],gz[j,i]]);o/=np.linalg.norm(o);d=dim(n);cy=(M[n]['lo'][1]+M[n]['hi'][1])/2*sc
+    used.append((x,z));n=rs.choice(['mountainside','rock_face_01','rock_face_02','namaqualand_cliff_02','coast_land_rocks_02'],p=[.10,.26,.18,.40,.06]);sc=rs.uniform(*{'mountainside':(1.2,2.6),'rock_face_01':(2.6,5.5),'rock_face_02':(3.,6.5),'namaqualand_cliff_02':(1.2,2.2),'coast_land_rocks_02':(1.8,3.)}[n]);o=-np.array([gx[j,i],gz[j,i]]);o/=np.linalg.norm(o);d=dim(n);cy=(M[n]['lo'][1]+M[n]['hi'][1])/2*sc
     lean=(math.pi/2-math.atan(sl[j,i]))*.62;add(n,x-o[0]*d[2]*sc*.42,T[j,i]-cy-d[1]*sc*.06,z-o[1]*d[2]*sc*.42,math.atan2(o[0],o[1])+rs.uniform(-.25,.25),sc,-lean,rs.uniform(-.1,.1))
 print('interior',len(used))
 # --- raster de alturas de las rocas ---
@@ -101,6 +101,7 @@ for j,i in tr:
     nr=near[j,i]
     if nr>30 and rs.rand()<.93: continue
     if OMV[j,i] and rs.rand()<.55:continue
+    if -114<x<-12 and 205<z<229 or -14<x<48 and 150<z<232:continue   # delante de Carabeo el agua queda limpia
     if AR.distance(Point(x,z))<7 and not(RO.distance(Point(x,z))<4 and rs.rand()<.3):continue
     pr=np.exp(-nr/9)
     if rs.rand()>.12+pr: continue
@@ -137,8 +138,36 @@ for p in RP:
         ph.append((x,z));n0-=1;gr+=1;n=rs.choice(['boulder_01','namaqualand_boulder_02','coast_land_rocks_02','rock_face_01'],p=[.36,.34,.14,.16]);s=rs.uniform(3.4,7.4) if n[:2] in('bo','na') else rs.uniform(1.4,2.4)
         s=min(s,(at(td,x,z)-17)/1.35 if n[:2] in('bo','na') else 9);add(n,x,at(T2,x,z)-.22*s-M[n]['lo'][1]*0,z,rs.uniform(0,6.28),s,rs.uniform(-.25,.25),rs.uniform(-.25,.25))
 print('bolos',gr)
+# pared de roca del Balcón de Europa: estratos en dos hileras, desde la Caletilla hasta la ladera de levante
+from shapely.geometry import LineString as _LS
+wl=_LS(nd.PLAZA_T[1:26]);u=1.5;kb=0
+rb=np.random.RandomState(77)
+while u<wl.length-1:
+    a=np.array(wl.interpolate(u).coords[0]);b=np.array(wl.interpolate(u+.8).coords[0]);tv=(b-a)/np.hypot(*(b-a));o=np.array([-tv[1],tv[0]]);
+    if Polygon(nd.PLAZA_T).buffer(0).contains(Point(*(a+o*1.))):o=-o
+    en=math.hypot(a[0]-nd.CB[0],a[1]-nd.CB[1])<9
+    for f_ in range(2):
+        n=['coastal_cliff_02','rock_face_01','namaqualand_cliff_02'][(kb+f_)%3] if not en else ['rock_face_01','rock_face_02'][(kb+f_)%2];d=dim(n);w_=(10.5 if not en else 8.6)*rb.uniform(.95,1.15);sc=w_/d[0];sy=float(np.clip(6.9/(d[1]*sc),.6,1.9));q_=a+o*(.9-d[2]*sc*.5*(.62 if not en else .8))+tv*(f_*2.6)
+        zc=(M[n]['hi'][2]+M[n]['lo'][2])/2*sc;add(n,q_[0]-o[0]*zc,4.1+f_*6.1,q_[1]-o[1]*zc,math.atan2(o[0],o[1])+rb.uniform(-.10,.10),sc,rb.uniform(-.03,.03),rb.uniform(-.03,.03),sy)
+    kb+=1;u+=6.6 if not en else 5.2
+print('pared del Balcón',kb*2)
+# rocas que calzan el paseo por fuera
+pp=_LS([p[:2] for p in nd.PASEO[4:]]);PG=Polygon([p[:2] for p in nd.PASEO]).buffer(0)
+for v_ in np.arange(2,pp.length-1,2.7):
+    a=np.array(pp.interpolate(v_).coords[0]);b=np.array(pp.interpolate(v_+.6).coords[0]);tv=(b-a)/np.hypot(*(b-a));o=np.array([-tv[1],tv[0]])
+    if PG.contains(Point(*(a+o*1.5))):o=-o
+    for k_ in range(2):
+        q_=a+o*(3.9+k_*3.3+rb.uniform(-.4,.9))+tv*rb.uniform(-1.2,1.2)
+        if at(td,q_[0],q_[1])<18 or AR.buffer(-1.5).contains(Point(*q_)):continue
+        n=['boulder_01','namaqualand_boulder_02','coast_land_rocks_02','namaqualand_boulder_02'][rb.randint(4)];s_=rb.uniform(3.2,5.2) if n[:2] in('bo','na') else rb.uniform(1.,1.6);add(n,q_[0],(3.1-k_*2.3)-rb.uniform(.5,1.4)-.25*s_,q_[1],rb.uniform(0,6.28),s_,rb.uniform(-.25,.25),rb.uniform(-.25,.25),rb.uniform(.8,1.2))
 # peñascos digitalizados: uno o dos bolos grandes que llenan el contorno y otros más pequeños que rompen la silueta
 np_=0
+for p,h in nd.LOMAS:
+    # peñones exentos de cima plana: una sola pieza a la medida del contorno, y tres piedras al pie por el lado de tierra
+    m=p.minimum_rotated_rectangle;C=np.array(m.exterior.coords)[:4];e1,e2=C[1]-C[0],C[2]-C[1]
+    if np.hypot(*e1)<np.hypot(*e2):e1,e2=e2,e1
+    L1,L2=np.hypot(*e1),np.hypot(*e2);c=np.array(m.centroid.coords[0]);y0=min(at(T,c[0]+a,c[1]+b) for a in(-L2*.4,0,L2*.4) for b in(-L2*.4,0,L2*.4));y0=float(np.clip(y0-.5,-4.2,2.));hi=M['boulder_01~loma']['hi'];ya=math.atan2(e1[0],e1[1])
+    add('boulder_01~loma',c[0],y0,c[1],ya,L2*.5/.98,0,0,(h-y0)/hi[1]/(L2*.5/.98),L1/L2);np_+=1
 for p,h in nd.ROCAS:
     m=p.minimum_rotated_rectangle;C=np.array(m.exterior.coords)[:4];e1,e2=C[1]-C[0],C[2]-C[1]
     if np.hypot(*e1)<np.hypot(*e2):e1,e2=e2,e1
@@ -152,7 +181,7 @@ for p,h in nd.ROCAS:
     bo=p.exterior;k_=int(np.clip(bo.length/(5.2 if h>5 else 4.2),2,12))
     for t in range(k_):
         g=bo.interpolate((t+rs0.uniform(.1,.9))/k_,normalized=True);v=c-np.array([g.x,g.y]);v/=np.linalg.norm(v)+1e-6;x,z=np.array([g.x,g.y])+v*rs0.uniform(-.6,1.4);n=['boulder_01','namaqualand_boulder_02','coast_land_rocks_02'][rs0.choice(3,p=[.5,.38,.12])];s_=min(L2,9.)*rs0.uniform(.16,.44)*(1 if n[0]!='c' else .22)
-        if at(td,x,z)<17:continue
+        if at(td,x,z)<17 or -70<x<-12 and z<231 or -114<x<-86 and z<236:continue
         y=at(T,x,z) if at(T,x,z)<2.5 else min(at(T,x,z),h*.35);add(n,x,max(y,-3.)-.22*s_,z,rs0.uniform(0,6.28),s_,rs0.uniform(-.3,.3),rs0.uniform(-.3,.3),rs0.uniform(.8,1.35));np_+=1
 print('peñascos',np_)
 print('sueltos',cnt,'islotes',isl)
@@ -179,7 +208,7 @@ for q_ in ord_:
     if tree[j,i]:continue
     x,z=((i+.5)/N-.5)*S,((j+.5)/N-.5)*S;r_=8;tree[max(0,j-r_):j+r_+1,max(0,i-r_):i+r_+1]=1
     if SE.contains(Point(x,z)) or AR2.contains(Point(x,z)):continue
-    n=rs.choice(['mountainside','rock_face_01','rock_face_02','namaqualand_cliff_02'],p=[.34,.28,.21,.17]);sc=rs.uniform(*{'mountainside':(.9,1.9),'rock_face_01':(2.,4.2),'rock_face_02':(2.4,5.),'namaqualand_cliff_02':(.9,1.7),'coastal_cliff_02':(.7,1.2)}[n]);d_=dim(n)
+    n=rs.choice(['mountainside','rock_face_01','rock_face_02','namaqualand_cliff_02'],p=[.12,.27,.18,.43]);sc=rs.uniform(*{'mountainside':(.9,1.9),'rock_face_01':(2.,4.2),'rock_face_02':(2.4,5.),'namaqualand_cliff_02':(.9,1.7),'coastal_cliff_02':(.7,1.2)}[n]);d_=dim(n)
     sc=min(sc,(casa[j,i]+2.)/(d_[0]*.5));o=-np.array([gx3[j,i],gz3[j,i]]);o/=np.linalg.norm(o);cy=(M[n]['lo'][1]+M[n]['hi'][1])/2*sc;lean=(math.pi/2-math.atan(s3[j,i]))*.62
     used2.append(1);add(n,x-o[0]*d_[2]*sc*.42,T3[j,i]-cy-d_[1]*sc*.06,z-o[1]*d_[2]*sc*.42,math.atan2(o[0],o[1])+rs.uniform(-.3,.3),sc,-lean,rs.uniform(-.12,.12))
 T3=np.where(inl,cv2.medianBlur(T3.astype(np.float32),5),T3);k_=np.ones((5,5),np.uint8);T3=np.where(inl&(td>8),np.minimum(T3,cv2.dilate(cv2.erode(T3.astype(np.float32),k_),k_)+1.2),T3)   # sin agujas

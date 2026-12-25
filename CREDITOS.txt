@@ -23,14 +23,16 @@ Nerja, Sevilla, Malaga, Punta Umbria y Burriana:
 - Edificios, calles, playas, arboles y linea de costa: (c) colaboradores de OpenStreetMap, licencia Open Database License (ODbL) 1.0. https://www.openstreetmap.org/copyright
   Los archivos data/nerja*.json, data/sevilla*.json, data/malaga*.json, data/umbria*.json y data/burriana*.json son una base de datos derivada y se ofrecen con la misma licencia ODbL.
 - Relieve (salvo Burriana): obra derivada de MDT05 y MDT25 2008-2015 CC BY 4.0 scne.es, Instituto Geografico Nacional. https://www.scne.es
-- Costa de Nerja (contorno de la arena, de los penascos y de la vegetacion): digitalizada sobre la ortofoto PNOA maxima actualidad CC BY 4.0 scne.es. El juego no incluye la imagen.
+- Costa de Nerja (contorno de la arena, de los penascos y de la vegetacion): digitalizada sobre la ortofoto PNOA maxima actualidad CC BY 4.0 scne.es. El color del suelo de Nerja (data/foto_nerja.webp) es obra derivada de esa ortofoto: recortada, sin gente ni sombrillas y con el color corregido.
 - En Punta Umbria, los chalets, la altura de los edificios y los barcos son aproximados, y el tramo final del espigon mide la mitad de lo real para que la vuelta no sea eterna.
 - En Burriana, la costa, los espigones, el puerto, las calles y el paseo salen del plano; el relieve de la playa, las casas, la silueta de las sierras y todo el festival (escenarios, publico, noria, globo, camping y musica) son decorado propio. No hay marcas ni relacion con ningun festival.
+- El Balcon de Europa esta modelado para este juego tomando como referencia fotos de Wikimedia Commons, que no se incluyen.
 - Los monumentos estan modelados para este juego, de forma simplificada. El juego no tiene relacion con los establecimientos ni las instituciones que aparecen.
 
 Mapa del menu: relieve y color de Natural Earth (dominio publico, naturalearthdata.com). Contornos de Espana: obra derivada de las Lineas limite del Instituto Geografico Nacional, CC BY 4.0 ign.es, a traves de es-atlas (MIT).
 
 Personas: Microsoft Rocketbox Avatar Library, con cambios de postura, forma, ropa y color. Corredores: Sports_Female_01 y Sports_Male_01.
+Gente de la playa y del paseo (data/gente.json, data/gente.webp): cuerpos de Sports_Female_01 y Sports_Male_01 con las cabezas de Female_Adult_01, 08, 13 y 14, Female_Party_02, Sports_Female_02, Male_Adult_01, 03, 05, 12 y 13 y Sports_Male_03; vestidos, Male_Adult_01, Sports_Male_04, Female_Adult_17 y Female_Party_02. Movimientos: capturas de la misma biblioteca, recortadas en bucles.
 Publico del festival: Female_Adult_08, Female_Adult_17, Female_Party_01, Male_Adult_01, Male_Adult_16, Sports_Female_01, Sports_Female_02, Sports_Male_01 y Sports_Male_04.
 https://github.com/microsoft/Microsoft-Rocketbox
 

@@ -76,6 +76,9 @@ else:
     playas=[p for e in D['O'] if e[1].get('nat')=='beach' and e[1].get('n') not in('Playa Calahonda','Playa del Chorrillo','Playa Carabeo','Playa Carabeillo','Playa La Caletilla','Playa Burriana') for p in polis(e,c)]+[nd.BURR]+list(nd.ARENA.values());pl=pinta([p.buffer(1.) for p in playas]).astype(np.float32)/255;pl=gf(pl,1.3)
     OI,OM=orto.malla();ver_=np.where(OM,orto.verdor(OI),0)
     n1,n2,n3=ruido(70,3),ruido(22,4),ruido(8,5,3)
+    # el modelo del terreno (malla de 5 m) redondea los cortados: se devuelven a su verticalidad allí donde hay desnivel fuerte en poca distancia
+    k1=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25));hb=np.where(d>0,H0,0).astype(np.float32);lo_=gf(cv2.erode(hb,k1),5);hi_=gf(cv2.dilate(hb,k1),5);des=hi_-lo_;tt=np.clip((H0-lo_)/np.maximum(des,.5),0,1);ce_=.46+n3*.42+n2*.16;tq=ss(-.17,.17,tt-ce_);rep=.16*np.floor(tq*3.2+n3*.9)/3.2+.84*tq;esq=ss(6.5,10.5,des)*ss(210,150,d)*ss(1,4,d)
+    TAL_=pinta([Polygon([(30,247),(8,246),(-22,245),(-44,247),(-50,262),(-20,268),(2,266),(24,262)]).buffer(3)]).astype(np.float32)/255;esq=esq*(1-gf(TAL_,2));H0=lerp(H0,lo_+des*np.clip(rep,0,1),esq*.92);print('cortados',int((esq>.5).sum()*(S/N)**2),'m2')
     cd=ss(1.5,9,H0)*ss(.5,.0,pl);suave=.02+.055*np.maximum(d,0);roca=np.maximum(H0*ss(0,3,d)+(n2*3.4+n3*1.4)*ss(1,6,d)*ss(3,9,H0)*np.exp(-np.maximum(d-10,0)/30),.4*ss(0,2,d))
     tierra=lerp(np.minimum(suave,np.maximum(H0,1.2)+.8),roca,cd)
     cerca=gf(cd*(d>0)*(d<14).astype(float),9);cerca/=cerca.max()+1e-6
@@ -83,9 +86,15 @@ else:
     # paseos: cinta llana a media ladera
     for a,w in nd.SENDAS:
         g=LineString(a);t=np.arange(0,g.length+.5,1.);Q=np.array([g.interpolate(v).coords[0] for v in t]);h=gf(np.array([H0[int((q[1]/S+.5)*N),int((q[0]/S+.5)*N)] for q in Q]),4);h=np.clip(h,3.4,5.3);dd_,ii=cKDTree(Q).query(np.column_stack([X.ravel(),Z.ravel()]),distance_upper_bound=7,workers=2);dd_=dd_.reshape(N,N);yy=h[np.minimum(ii,len(h)-1)].reshape(N,N);T=lerp(yy,T,ss(w*.5+.2,w*.5+2.6,np.where(np.isfinite(dd_),dd_,99)));nd.ALT=(Q,h);print('senda',h.min().round(1),h.max().round(1))
+    # Balcón de Europa: plaza llana, cortado hasta el paseo de abajo y ladera ajardinada a levante
+    ql=pinta([Polygon(nd.PLAZA_T).buffer(0)]);dq=cv2.distanceTransform(255-ql,cv2.DIST_L2,5)*S/N;di_=cv2.distanceTransform(ql,cv2.DIST_L2,5)*S/N;g=LineString([p[:2] for p in nd.PASEO]);t=np.arange(0,g.length,.8);Q=np.array([g.interpolate(v).coords[0] for v in t]);cu=np.r_[0,np.cumsum(np.hypot(*np.diff(np.array([p[:2] for p in nd.PASEO]),axis=0).T))];hQ=np.interp(t,cu,[p[2] for p in nd.PASEO]);tr_=cKDTree(Q);dc,ii=tr_.query(np.column_stack([X.ravel(),Z.ravel()]),distance_upper_bound=60,workers=2);dc=np.where(np.isfinite(dc),dc,99).reshape(N,N);hp=hQ[np.minimum(ii,len(hQ)-1)].reshape(N,N)
+    PQ=pinta([Polygon(nd.PLAZA_T+[(330,60),(330,-20)]).buffer(0).union(Polygon([p[:2] for p in nd.PASEO]+[(303,-9),(306,2),(310,60)]).buffer(0))]);dentro=(PQ>0)&(ql==0)&(X<303)
+    lev=ss(-14,2,Z);tl=np.clip((dc-2.3)/np.maximum(dc-2.3+dq,.6),0,1);talud=hp+(16.8-hp)*tl**.85+n3*.8*np.sin(np.pi*tl);corte=hp+ss(0,5,dc-2.2)*1.3+n3*.35;zb=lerp(corte,np.maximum(corte,talud),lev)
+    T=np.where(dentro,zb,T);T=np.where((dc<2.3)&(ql==0),hp,T);fu=(~dentro)&(ql==0)&(dc>=2.3)&(dc<16)&(Z<30);T=np.where(fu,np.minimum(T,hp-.4-(dc-2.3)*.75),T);T=np.where(ql>0,np.where(di_>.9,nd.YP-.25,np.minimum(zb+1.,nd.YP-1.5)),T)
+    T=np.where((T>1.)&(T<30)&(np.abs(X-275)<45)&(np.abs(Z-5)<60)&(ql==0)&(dc>2.6),gf(T,.7),T)
     # peñascos: el terreno sube por dentro de la roca escaneada
     rn=ruido(6.5,21,3)
-    for p,h in nd.ROCAS:
+    for p,h in nd.ROCAS+[(p.buffer(-2),h*.8) for p,h in nd.LOMAS]:
         m=pinta([p]);di=cv2.distanceTransform(m,cv2.DIST_L2,5)*S/N;rm=max(di.max(),.9);pr=1-(1-np.clip(di/(rm*.95),0,1))**2.2;T=np.where(m>0,np.maximum(T,h*.80*pr*(1+rn*.22)-.4),T)
     U=T
 print(k,'relieve',T.min().round(1),T.max().round(1));t0=time.time()
@@ -109,7 +118,7 @@ for u,p in base:
 for u,p in part:
     if (num(u.get('ml'),0) or 0)>0 and k=='mal' and False:continue
     fin.append((u,p))
-QUITA={'mal':[(-366,329,9),(284,492,6)],'sev':[(-225,-12,9),(-42,382,62),(-558,407,12),(370,358,6),(1013,979,30)],'ner':[(-588,747,27),(66,238,4),(43,261,3),(36,267,3),(-30,281,4),(-64,269,4)],'umb':[(335,505,9),(258,495,14),(-108,-278,9),(-190,-287,30),(-273,36,9)]}[k]   # monumentos que se modelan aparte
+QUITA={'mal':[(-366,329,9),(284,492,6)],'sev':[(-225,-12,9),(-42,382,62),(-558,407,12),(370,358,6),(1013,979,30)],'ner':[(320,3,17),(301,63,7),(-588,747,27),(66,238,4),(43,261,3),(36,267,3),(-30,281,4),(-64,269,4)],'umb':[(335,505,9),(258,495,14),(-108,-278,9),(-190,-287,30),(-273,36,9)]}[k]   # monumentos que se modelan aparte
 E=[]  # (anillo, base, alto, estilo, color, semilla)
 def alt_def(u,p,x,z,dw):
     r=rs.rand()
@@ -211,8 +220,8 @@ for hw,w,a in calles:
     cv2.polylines(pav,[px(a,N)],False,255,max(1,round((w+5)/S*N)),cv2.LINE_AA,4)
     if not ped and not(k=='ner' and hw in('footway','steps','path','track','service','cycleway')):cv2.polylines(asf,[px(a,N)],False,255,max(1,round(w/S*N)),cv2.LINE_AA,4)
 if k=='ner':
-    m=pinta([p.buffer(.4) for p in playas]);m[pinta([p.buffer(-.3) for p,_ in nd.ROCAS])>0]=0;are[m>0]=255
-    for a,w in nd.SENDAS:cv2.polylines(pav,[px(np.array(a,float),N)],False,255,max(1,round((w+.6)/S*N)),cv2.LINE_AA,4)
+    m=pinta([p.buffer(.4) for p in playas]);m[pinta([p.buffer(-.3) for p,_ in nd.ROCAS+nd.LOMAS])>0]=0;are[m>0]=255
+    for a,w in nd.SENDAS+[([p[:2] for p in nd.PASEO],3.6)]:cv2.polylines(pav,[px(np.array(a,float),N)],False,255,max(1,round((w+.6)/S*N)),cv2.LINE_AA,4)
 if k=='umb':
     m=pinta([p.buffer(5) for p in playas]);are[(m>0)&(marisma==0)]=255;are[(marisma==0)&(d>0)&(d<26)&(dq>13)]=255;are[(Z<-60)&(X<330)&(marisma==0)&(d>0)&(dq>13)&(n2+n3*.35<.10)]=255;are[(d>0)&(dq<13)]=0;pav[(d>0)&(dq<2.6)]=255;esc_=(dq>=2.6)&(dq<np.where(dl<11,20,11))&(d>-7)&(d<7);are[esc_]=255;asf[esc_]=255;zr=Z+n2*34;asf[(zr<-95)&~esc_]=0
     # sendas de arena de la zona de La Canaleta
@@ -221,7 +230,7 @@ if k=='mal':are[(X<-262)&(T<3.2)&(T>-3)&(m>0)&((X>-330)|(Z>-420)|(d<70))]=255
 if k=='ner':
     # en la franja de la foto manda la foto: sin pavimento bajo lo verde ni en el talud del acantilado
     st_=np.hypot(*np.gradient(gf(T,1.5),S/N));tal=(st_>.42)&(d<130);pav[OM&((ver_>.4)|tal)]=0;asf[OM&(ver_>.5)]=0
-    for a,w in nd.SENDAS:cv2.polylines(pav,[px(np.array(a,float),N)],False,255,max(1,round((w+.6)/S*N)),cv2.LINE_AA,4)
+    for a,w in nd.SENDAS+[([p[:2] for p in nd.PASEO],3.6)]:cv2.polylines(pav,[px(np.array(a,float),N)],False,255,max(1,round((w+.6)/S*N)),cv2.LINE_AA,4)
 pav[(are>0)]=0;asf[(are>0)&(~esc_ if k=='umb' else True)]=0
 G=np.dstack([are,pav,asf]);G=cv2.GaussianBlur(G,(0,0),.8);ed=pinta([p for _,p in fin if p.intersects(B0)])>0;G[ed]=(0,255,255);G[T<-2.5]=(0,0,0) if k!='mal' else (255,0,0)
 cv2.imwrite(f'out/suelo_{k}.webp',G[::-1],[cv2.IMWRITE_WEBP_QUALITY,88]);col=G;urbano=np.maximum(pav,are)
@@ -243,7 +252,7 @@ for e in D['O']:
 ed_m=pinta([p for _,p in fin if p.intersects(B0)])
 if k=='ner':
     # vegetación de la ortofoto: matas en los bordes de cada mancha, árboles bajos dentro
-    rk_=pinta([p.buffer(1.) for p,_ in nd.ROCAS]);ok=(ver_>.4)&(T>2.2)&(ed_m==0)&(are<90)&(rk_==0)&(d<260);sd_=pinta([LineString(a).buffer(w*.5+.8) for a,w in nd.SENDAS]);ok&=sd_==0;di=cv2.distanceTransform(ok.astype(np.uint8),cv2.DIST_L2,5)*S/N
+    rk_=pinta([p.buffer(1.) for p,_ in nd.ROCAS+nd.LOMAS]);ok=(ver_>.4)&(T>2.2)&(ed_m==0)&(are<90)&(rk_==0)&(d<260);sd_=pinta([LineString(a).buffer(w*.5+.8) for a,w in nd.SENDAS]);ok&=sd_==0;di=cv2.distanceTransform(ok.astype(np.uint8),cv2.DIST_L2,5)*S/N
     A=[a for a in A if not OM[nx(a[1]),nx(a[0])] or a[2]==1 or d[nx(a[1]),nx(a[0])]>160];can=np.argwhere(ok);rs.shuffle(can);gr=np.zeros((N,N),np.uint8);nv=[0,0]
     for j,i in can:
         if gr[j,i]:continue

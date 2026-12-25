@@ -2,7 +2,7 @@
 // refracción real de la escena, reflejo plano y simulación de estelas
 import * as THREE from 'three';
 import {Pass,WORLD,T,LITE} from './gl.js';
-import {NW,rng,riaGL} from './world.js';
+import {NW,rng,riaGL,lugar} from './world.js';
 export const WGL=`uniform vec4 wA[${NW}];uniform vec4 wB[${NW}];`;
 const hf=(o={})=>({type:THREE.HalfFloatType,format:THREE.RGBAFormat,depthBuffer:false,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:LITE?2:8,...o});
 export const LA=58,LB=9.4;
@@ -90,7 +90,7 @@ void main(){vec3 V=cameraPosition-vW;float D=length(V);V/=D;
  vec3 hv=normalize(V+sun);vec2 z=-hv.xz/hv.y-sl;float s2v=var*1.1+.0007;float pd=exp(-dot(z,z)/(2.*s2v))/(6.2832*s2v);float fh=.02+.98*pow(1.-max(dot(hv,V),0.),5.);col+=sunL*sh*min(fh*pd/(4.*pow(max(hv.y,.2),4.)*max(nv,.12)),40.);
  // espuma
  float n1=texture2D(noi,vP/61.).a;float surge=sin(time*.9+n1*9.)*.5+.5;float capA=texture2D(fA,uA).r;float cap=(smoothstep(.70,.22,J+.10)*1.1+capA*smoothstep(.92,.55,J)*smoothstep(.42,.62,gu*.5+gv*.5+.10*caps))*caps*vE;
- float n2=texture2D(noi,vP/19.+vec2(time*.006,0.)).a;float shore=smoothstep(2.1+surge*2.3,-.2,bd)*1.08+smoothstep(8.5,.6,bd)*.62*(.35+.65*surge)*smoothstep(.36,.62,n1*.5+n2*.5);${RI?'shore*=mix(smoothstep(1.7,.2,bd)*.8,1.,kR);':''}
+ float n2=texture2D(noi,vP/19.+vec2(time*.006,0.)).a;float shore=smoothstep(${lugar==='nerja'?'1.+surge*1.1':'2.1+surge*2.3'},-.2,bd)*1.08+smoothstep(${lugar==='nerja'?'4.2':'8.5'},.6,bd)*${lugar==='nerja'?'.34':'.62'}*(.35+.65*surge)*smoothstep(.36,.62,n1*.5+n2*.5);${RI?'shore*=mix(smoothstep(1.7,.2,bd)*.8,1.,kR);':''}
  wf*=.70+.70*texture2D(noi,vP/7.9+.1).a;float cov=clamp(wf*1.18+cap+shore,0.,1.5);
  if(cov>.004){vec2 fu=vP+sl*.22;vec3 f1=texture2D(foamT,fu/6.1).rgb,f2=texture2D(foamT,fu/1.83+.37).rgb;float f3=texture2D(foamT,fu/15.7+.61).r,ft=f1.r*.44+f2.r*.30+f3*.26;float far=smoothstep(60.,260.,D);float fo=mix(smoothstep(1.02-cov*.80,1.24-cov*.62,ft+.04*cov),clamp(cov*.62,0.,1.),far*.75);fo=clamp(fo,0.,1.)*min(1.,cov*2.6);
   float dx=dFdx(ft),dy=dFdy(ft);vec3 fN=normalize(N+vec3(f2.g-.5,0.,f1.b-.5)*.80);vec3 fc=vec3(.84,.875,.885)*(.36+.62*ft+.20*f2.g)*.31831*(sunL*sh*max(dot(fN,sun)*.72+.28,0.)+amb*1.05);vec3 sub=mix(water*1.35+${sc}*Ed*.05,fc,clamp(.48+.7*ft,0.,1.));col=mix(col,sub,fo*.95);}

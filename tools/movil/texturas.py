@@ -8,6 +8,8 @@ def talla(n,w,h):
     if re.fullmatch(r'm\d+_[dn]',n):return 256
     if re.fullmatch(f'({CLIFF})_d',n):return 1024
     if n.startswith('sky_'):return 4096
+    if n=='gente':return 512
+    if n.startswith('foto_'):return 2048
     if n.startswith('gente_') and n.endswith('_c'):return 2048
     if n.startswith('gente_'):return 1024
     if n=='kit_m_n':return 1536
@@ -38,7 +40,7 @@ import json,base64
 def paquete(n):
     if n in('c0_d','c1_d','c0_n'):return 'comun'
     if re.match(r'[cm]\d',n):return 'ciudad'
-    if re.match(r'sky_|suelo_|portada|publico',n):return None
+    if re.match(r'sky_|suelo_|portada|publico|foto_|gente$',n):return None
     if 'boulder' in n:return 'cantos'
     return 'rocas' if re.search('cliff|rock|boulder|mountain',n) else 'comun'
 G={}

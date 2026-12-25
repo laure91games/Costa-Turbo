@@ -11,7 +11,7 @@ void main(){int nx=int(malla.x+.5)+1,iv=gl_VertexIndex;vec2 g=vec2(float(iv%nx)/
  float l0=log2(max(sp*256./${L[0]},1.)),l1=log2(max(sp*256./${L[1]},1.)),k0=smoothstep(6.,3.5,l0)*chop*E,k1=smoothstep(5.,2.5,l1)*chop*(.4+.6*E);if(k0>0.){o+=textureLod(dsp,vec3(p/${L[0]},0.),l0).rgb*k0;q+=textureLod(dspP,vec3(p/${L[0]},0.),l0).rgb*k0;}if(k1>0.){o+=textureLod(dsp,vec3(p/${L[1]},1.),l1).rgb*k1;q+=textureLod(dspP,vec3(p/${L[1]},1.),l1).rgb*k1;}
  vec2 w=(o.xz-wkC)/wkW+.5;vec2 m=1.-smoothstep(vec2(.45),vec2(.5),abs(w-.5));if(m.x*m.y>0.){float h=textureLod(wk,w,0.).r*m.x*m.y;o.y+=h;q.y+=h;}
  float cu=r*r/12742000.;o.y-=cu;q.y-=cu;vP=p;vE=E;vW=o;vCl=VP0*vec4(o,1.);vPc=pVP*vec4(q,1.);gl_Position=projectionMatrix*viewMatrix*vec4(o,1.);}`,
-fs:`uniform sampler2DArray der,dsp;uniform sampler2D bed,fA,foamT,wk,wf,refl,scC,scD;uniform vec2 wkC;uniform float wkW,rough,pix,caps,chop,rain;uniform vec3 deep,scat;varying vec2 vP;varying vec3 vW;varying float vE;varying vec4 vCl,vPc;
+fs:`uniform sampler2DArray der,dsp;uniform sampler2D bed,fA,foamT,wk,wf,refl,scC,scD;uniform vec2 wkC;uniform float wkW,rough,pix,caps,chop,rain,orl;uniform vec3 deep,scat;varying vec2 vP;varying vec3 vW;varying float vE;varying vec4 vCl,vPc;
 ${RI}
 float eye(vec2 u){return nf.x/max(texelFetch(scD,ivec2(u*res),0).r,1e-7);}
 vec2 rings(vec2 p,float t){vec2 s=vec2(0.);for(int k=0;k<3;k++){vec2 q=p*(k==0?3.1:k==1?4.7:2.3)+float(k)*7.7,i=floor(q),f=q-i;vec3 h=fract(sin(vec3(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3)),dot(i,vec2(419.2,371.9))))*43758.5);float c=fract(t*1.35+h.z);vec2 d=f-.25-h.xy*.5;float r=length(d),w=(r-c*.42)*34.;s+=d/max(r,.01)*sin(w)*exp(-w*w*.10)*(1.-c)*.55;}return s;}
@@ -54,7 +54,7 @@ void main(){vec3 V=cameraPosition-vW;float D=length(V);V/=D;
  for(int i=0;i<int(nluz);i++){vec3 d=luP[i].xyz-vW;float dl=length(d);vec3 l=d/dl,h=normalize(V+l);vec2 y=-h.xz/max(h.y,.05)-sl;float s2=s2v+.004;col+=luC[i].rgb*(luP[i].w*luP[i].w/(dl*dl+luP[i].w*luP[i].w))*min(.055*exp(-dot(y,y)/(2.*s2))/(6.2832*s2),3.)*F*3.;}
  // ---- espuma ----
  float n1=texture2D(noi,vP/61.).a,surge=sin(time*.9+n1*9.)*.5+.5,capA=texture2D(fA,vP/${L[0]}).r;float cap=(smoothstep(.66,.16,J+.10+(1.-a1.w)*0.)*1.05+capA*smoothstep(.95,.55,J)*smoothstep(.40,.62,gu*.5+gv*.5+.10*caps)*.95)*caps*vE;
- float n2=texture2D(noi,vP/19.+vec2(time*.006,0.)).a,n4=texture2D(noi,vP/5.3-vec2(0.,time*.009)).a,fr=bd*1.55+time*.42+n1*7.+n2*2.,li=smoothstep(.52,.97,sin(fr)*.5+.5)*smoothstep(3.6,.5,bd)*smoothstep(.34,.60,n2*.6+n4*.4),shore=smoothstep(.62+surge*.75,.02,bd)*1.05+li*.62+smoothstep(4.5,.3,bd)*.20*smoothstep(.40,.62,n1*.5+n2*.5);${RI?'shore*=mix(smoothstep(1.7,.2,bd)*.8,1.,kR);':''}
+ float n2=texture2D(noi,vP/19.+vec2(time*.006,0.)).a,n4=texture2D(noi,vP/5.3-vec2(0.,time*.009)).a,be=bd*orl,fr=bd*1.55+time*.42+n1*7.+n2*2.,li=smoothstep(.52,.97,sin(fr)*.5+.5)*smoothstep(3.6,.5,be)*smoothstep(.34,.60,n2*.6+n4*.4)/mix(1.,orl,.6),shore=smoothstep(.62+surge*.75,.02,be)*1.05+li*.62+smoothstep(4.5,.3,be)*.20*smoothstep(.40,.62,n1*.5+n2*.5);${RI?'shore*=mix(smoothstep(1.7,.2,bd)*.8,1.,kR);':''}
  float cov=clamp(wf_*1.02*(.62+.76*n4)+cap+shore,0.,1.35);
  if(cov>.004){vec2 fu=vP+sl*.16;float far=smoothstep(45.,220.,D),px=max(fwidth(vP.x),fwidth(vP.y));
   // dibujo de encaje igualado: con cobertura c, tapa justo c de la superficie. Tres escalas; con remolino manda la burbuja fina

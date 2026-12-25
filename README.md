@@ -155,6 +155,8 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/land.js`, `src/world.js` | Terreno, plantas, recorridos y datos de cada prueba y lugar |
 | `src/ciudad.js` | Edificios, muelles y palmeras de los lugares reales, con materiales fotografiados y módulos de fachada |
 | `src/arboles.js` | Árboles de cerca: tronco y racimos de hojas en 3D |
+| `src/balcon.js` | El Balcón de Europa: plaza, mirador, pabellón acristalado, arcos, hotel y paseo al pie |
+| `src/gente.js` | Gente de la playa y del paseo: esqueletos en textura, tres niveles de detalle y sombras |
 | `src/monumentos.js` | Balcón de Europa, puente de Triana, Torre del Oro, Farola y demás |
 | `src/model.js` | Mallas en binario (generado, no se edita a mano) |
 | `data` | Texturas, terreno y cielos |
@@ -162,6 +164,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/u/ultra.js` | Motor Ultra: pases de cada cuadro, mar, estelas, gotas, cielo y revelado |
 | `src/u/wgsl.js` | Sombreadores del motor Ultra (generado con `tools/ultra`, no se edita a mano) |
 | `lib` | three.js y tipografía |
+| `tools/playa` | Gente de la playa: cuerpos, cabezas, movimientos capturados, niveles de detalle y texturas |
 | `tools/personas` | Preparación de las personas de Microsoft Rocketbox: postura, gestos, ropa y texturas |
 | `tools/corredores` | Generadores de la moto, la ropa y el pelo (Python, Blender y C) |
 | `tools/mundo` | Generadores del terreno, las rocas y las plantas |
@@ -177,6 +180,6 @@ Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del e
 
 ## Créditos
 
-Mapas de Nerja, Sevilla, Málaga, Punta Umbría y Burriana: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional. La costa de Nerja (arena, peñascos y vegetación) está digitalizada sobre la ortofoto PNOA CC BY 4.0 scne.es.
+Mapas de Nerja, Sevilla, Málaga, Punta Umbría y Burriana: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional. La costa de Nerja (arena, peñascos y vegetación) está digitalizada sobre la ortofoto PNOA CC BY 4.0 scne.es, y el color de su suelo es una versión tratada de esa misma ortofoto.
 
 Los demás recursos de terceros y sus licencias están en [`CREDITOS.txt`](CREDITOS.txt).

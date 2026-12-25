@@ -5,8 +5,9 @@ const F1='gl_FragColor=vec4(applyFog(c,-V,D,vW.y),1.);',F4='gl_FragColor=vec4(ap
 const tierra={fr:[[F1,'sale(applyFog(c,-V,D,vW.y),1.,N,a,t.a);']]};
 // cada sombreador se reconoce por lo que contiene, no por su huella, que cambia al tocar cualquier línea
 const OP=[
+ [e=>e.fs.includes('uniform sampler2D atl;'),{fr:[[F1,'sale(applyFog(c,-V,D,vW.y),1.,N,al,ao);']]}],
  [e=>e.fs.includes('shoreWet(vW,a,rk)'),tierra],
- [e=>e.fs.includes('vW.xz/900.'),{fr:[['gl_FragColor=vec4(applyFog(c,-V,D,vW.y*.5),1.);','sale(applyFog(c,-V,D,vW.y*.5),1.,N,a,1.);']]}],
+ [e=>e.fs.includes('float hf(vec2 q)'),{fr:[['gl_FragColor=vec4(applyFog(c,-V,D,vW.y*.5),1.);','sale(applyFog(c,-V,D,vW.y*.5),1.,N,a,1.);']]}],
  [e=>e.fs.includes('varying mat3 vR;'),{fr:[[F1,'sale(applyFog(c,-V,D,vW.y),1.,N,a,ao);']]}],
  [e=>e.fs.includes('uniform sampler2D pD,pN;'),{fr:[['gl_FragColor=vec4(applyFog(c,-V,D,vW.y),clamp(a,0.,1.));','sale(applyFog(c,-V,D,vW.y),clamp(a,0.,1.),N,al,.45+.55*smoothstep(0.,.35,vY));'],['if(clip>-900.){','if(espejo>.5){'],['&&rA>0.)','&&rA>0.&&espejo<.5)']]}],
  [e=>e.fs.includes('uniform sampler2D rD,rN;'),{fr:[['gl_FragColor=vec4(applyFog(c,-V,D,vW.y),a);','sale(applyFog(c,-V,D,vW.y),a,N,al,vK.x>.5?ao*ao:ao*.8);']]}],

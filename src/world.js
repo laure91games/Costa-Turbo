@@ -34,10 +34,10 @@ export const PRUEBA=[
   atajos:[{arco:1,v:24,lim:262,k:.44,P:[[-200,270],[-280,284],[-352,279],[-396,304],[-421.5,353.7],[-436,382],[-462,420],[-505,456],[-560,482],[-614,492]]}]}];
 // lugares: ol olas respecto al tiempo elegido, az rumbo del sol, agua, color de los recercados y a qué punto del recorrido mira el menú
 export const LUGAR={calas:{n:'Las calas',ol:1,menu:34},
- nerja:{n:'Nerja',ex:{manana:1.27},sat:{manana:1.05},con:{amanecer:1.09},fog:{amanecer:.75},hoja:[.86,.94,.92],ol:.9,menu:138,az:{amanecer:-2.62,manana:-2.5,atardecer:-.42,temporal:-1.6},agua:[1.0,1.18,1.12],tri:['#d9c9a4','#b9c9cf']},
+ nerja:{n:'Nerja',orl:2,ex:{manana:1.22},sky:{manana:1.45},sat:{manana:1.05},con:{amanecer:1.09},fog:{amanecer:.75},hoja:[.86,.94,.92],ol:.9,menu:138,az:{amanecer:-2.62,manana:-1.0,atardecer:-.42,temporal:-1.6},agua:[1.0,1.18,1.12],tri:['#d9c9a4','#b9c9cf']},
  sevilla:{n:'Sevilla',hoja:[.66,.86,.86],ol:.24,menu:74,rio:1,az:{amanecer:-2.75,manana:-1.9,atardecer:-.30,temporal:-1.6},deep:[.0085,.0125,.0060],scat:[.034,.045,.019],tri:['#d9a035','#a8492f']},
  malaga:{n:'Málaga',hoja:[.72,.88,.86],ol:.40,menu:76,ex:{temporal:1.5},con:{temporal:1.12},sat:{temporal:1.12},fog:{temporal:.5},az:{amanecer:-2.7,manana:-1.9,atardecer:-.4,temporal:-1.6},deep:[.0050,.0200,.0250],scat:[.0170,.0640,.0600],tri:['#e4d6b6','#c98a5a']},
- umbria:{n:'Punta Umbría',hoja:[.80,.92,.80],ol:1.12,menu:14,ex:{manana:1.24},sat:{manana:1.05},az:{amanecer:-1.5,manana:-2.35,atardecer:-.6,temporal:-1.6},agua:[1.15,.92,.86],tri:['#d9a24a','#b9c9cf']},
+ umbria:{sky:{manana:1.4},n:'Punta Umbría',hoja:[.80,.92,.80],ol:1.12,menu:14,ex:{manana:1.24},sat:{manana:1.05},az:{amanecer:-1.5,manana:-2.35,atardecer:-.6,temporal:-1.6},agua:[1.15,.92,.86],tri:['#d9a24a','#b9c9cf']},
  burriana:{n:'Burriana',fog:{anochecer:.55},hoja:[.82,.92,.80],ol:.80,menu:180,az:{amanecer:-2.7,manana:-1.95,atardecer:.36,temporal:-1.6,anochecer:.42},agua:[1.0,1.05,1.0],tri:['#d9b27a','#b9c9cf']}};
 // en Punta Umbría la ría queda resguardada: menos ola y agua más turbia que en el mar abierto (1 mar, .45 ría)
 const RB=[[-588,-416],[-478,-508],[-300,-350],[-100,-150],[500,900]];
