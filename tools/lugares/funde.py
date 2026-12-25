@@ -21,14 +21,15 @@ if K=='ner':
     import ner_det as nd
     from shapely.geometry import Polygon,LineString
     from shapely.ops import unary_union
-    P=[LineString(a).buffer(w_*.5+.9) for a,w_ in nd.SENDAS]+[LineString([p[:2] for p in nd.PASEO]).buffer(2.4)]+[p.buffer(-1.6) for p in nd.ARENA.values()]
+    P=[LineString(a).buffer(w_*.5+.12) for a,w_ in nd.SENDAS]+[LineString([p[:2] for p in nd.PASEO]).buffer(2.4)]+[p.buffer(-1.6) for p in nd.ARENA.values()]
     for p in P:
         for g in(p.geoms if hasattr(p,'geoms') else [p]):
             if not g.is_empty:cv2.fillPoly(prot,[px(np.array(g.exterior.coords),N)],255,cv2.LINE_8,4)
 gz,gx=np.gradient(gf(T,1.2),dx);pend=np.hypot(gx,gz);roc=(Z>T-.6)&(Z>-2.6);emp=(pend>.62)&(T>.6)&(d<130)
 m=(roc|emp)&(d<150)&(d>-14)&(td<640);m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)));m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3)))
 m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)))
-if K=='ner':m[(X>330)]=0
+if K=='ner':
+    m[(X>700)]=0;tl=np.zeros((N,N),np.uint8);cv2.fillPoly(tl,[px(np.array(Polygon([(33,249),(30,246),(8,246),(-22,245),(-46,247),(-52,262),(-20,268),(2,266),(24,262),(34,256)]).buffer(1.5).exterior.coords),N)],1,cv2.LINE_8,4);m|=tl
 lib=(prot>0)|(casa<1.2)
 if K!='ner':lib|=arena
 m[lib]=0
@@ -158,7 +159,7 @@ for a in range(nT):
         if nl>1:
             base=np.unique(lb[:,0]);sol=np.isin(lb,base[base>0])
         # se cierran las rendijas de menos de un metro
-        e_=edt(~sol)*vx<=.5;sol=edt(e_)*vx>.5+vx*.5;sol|=techo&~((A>0)&(fuera<lim));sol&=baja
+        e_=edt(~sol)*vx<=.5;sol=edt(e_)*vx>.5+vx*.5;sol|=techo&~((A>0)&(fuera<lim));sol&=baja;ai,na=label(~sol);sol|=(ai>0)&(ai!=ai[0,-1,0])   # sin huecos encerrados
         F=gf(sol.astype(np.float32),.85)-.5
         if F.max()<0 or F.min()>0:continue
         v,f,nn,_=measure.marching_cubes(F,0.,spacing=(vx,vx,vx),gradient_direction='ascent');v=v+np.array([ox+vx/2,Y0+vx/2,oz+vx/2]);nn=-nn if (nn[:,1].mean()<0) else nn

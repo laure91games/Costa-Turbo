@@ -14,7 +14,7 @@ export async function cargaCosta(L){const j=await L.json('costa_'+lugar+'.json')
 export class Costa{
  constructor(U,ground,foto,tn,D,q){this.g=new THREE.Group();this.shadow=new THREE.Group();this.L=[];this.q=q;const FO=FOTO[lugar];
   this.u={...U,...ground,clip:{value:-999},foto:{value:foto},fotoB:{value:new THREE.Vector4(FO[0],FO[1],1/FO[2],1/FO[3])},tono:{value:new THREE.Vector3(...tn)}};
-  const mat=this.mat=new THREE.ShaderMaterial({uniforms:this.u,vertexShader:`attribute vec4 p4,n4,c4;varying vec3 vW,vN;varying vec4 vQ;varying float vE;void main(){vec4 p=modelMatrix*vec4(p4.xyz,1.);vW=p.xyz;vN=n4.xyz;vQ=vec4(c4.rgb*2.,p4.w);vE=n4.w;gl_Position=projectionMatrix*viewMatrix*p;}`,
+  const mat=this.mat=new THREE.ShaderMaterial({uniforms:this.u,side:THREE.DoubleSide,vertexShader:`attribute vec4 p4,n4,c4;varying vec3 vW,vN;varying vec4 vQ;varying float vE;void main(){vec4 p=modelMatrix*vec4(p4.xyz,1.);vW=p.xyz;vN=n4.xyz;vQ=vec4(c4.rgb*2.,p4.w);vE=n4.w;gl_Position=projectionMatrix*viewMatrix*p;}`,
    fragmentShader:`precision highp float;precision highp sampler2DArray;${WORLD}${palida(SPLAT)}uniform sampler2D foto;uniform vec4 fotoB;uniform vec3 tono;uniform float clip;varying vec3 vW,vN;varying vec4 vQ;varying float vE;
  void main(){${CLIP}vec3 V=cameraPosition-vW;float D=length(V);V/=D;vec3 Ng=normalize(vN),a,N;rockTri(vW,Ng,D,a,N);float ao=vQ.a;vec2 q=vW.xz;float n1=texture2D(noi,vec2((q.x+q.y)/71.,vW.y/33.)).a,n2=texture2D(noi,q/19.+vW.y/23.).a,n3=texture2D(noi,q/4.7+vW.y/3.9).a;
   // el color medido en el escaneo manda; la foto aérea lo ajusta en las caras que miran al cielo
@@ -22,6 +22,8 @@ export class Costa{
   a*=.80+.42*n1;a=mix(a,a*vec3(1.13,.93,.72),smoothstep(.50,.74,n2)*.36);
   // chorretones de óxido y cal que bajan por las paredes
   float ch=texture2D(noi,vec2((q.x-q.y)/2.9,vW.y/37.)).a,pa=1.-abs(Ng.y);a*=1.-.34*smoothstep(.52,.80,ch)*pa;a=mix(a,a*1.22+.012,smoothstep(.58,.82,texture2D(noi,vec2((q.x+q.y)/1.7+.37,vW.y/29.)).a)*pa*.5);
+  // grietas y juntas de la roca: a media distancia dan el dibujo que la textura ya no llega a mostrar
+  {vec2 k1=vec2((q.x+q.y)*.71,vW.y*1.25)+(vec2(n2,n1)-.5)*7.,k2=vec2((q.x-q.y)*.71,vW.y*1.1)+(vec2(n3,n2)-.5)*2.6;float g1=abs(texture2D(noi,k1/13.).a-.5),g2=abs(texture2D(noi,k2/5.1+.31).r-.5);a*=1.-(.46*smoothstep(.030,.002,g1)+.26*smoothstep(.034,.002,g2))*(.35+.65*pa);a*=mix(1.,.86+.30*smoothstep(.40,.60,texture2D(noi,k1/7.7+.6).r),.8);}
   ${LITE?'':`if(D<85.){float k=smoothstep(85.,18.,D);vec3 w=abs(Ng);w/=w.x+w.y+w.z;vec3 d=ga(vW.zy/2.3,1.).rgb*w.x+ga(vW.xz/2.3,1.).rgb*w.y+ga(vW.xy/2.3,1.).rgb*w.z;a*=mix(1.,dot(d,vec3(.33))/.235,k*.55);if(D<30.){float k2=smoothstep(30.,6.,D);vec2 e=vec2(.012,0.);vec2 s=w.y>.5?q:vec2(w.x>w.z?q.y:q.x,vW.y);float g0=texture2D(noi,s/.37).a,gx=texture2D(noi,(s+e.xy)/.37).a,gy=texture2D(noi,(s+e.yx)/.37).a;vec2 g=vec2(gx-g0,gy-g0)*1.5*k2;vec3 T1=normalize(vec3(Ng.z,0.,-Ng.x)+1e-4),T2=cross(Ng,T1);N=normalize(N-(T1*g.x+T2*g.y));a*=mix(1.,.80+.40*g0,k2);}}`}
   // hendiduras: polvo oscuro y tierra
   a*=mix(vec3(.50,.44,.37),vec3(1.),smoothstep(.12,.66,ao+(n3-.5)*.12));
