@@ -27,6 +27,8 @@ Nerja, Sevilla, Malaga, Punta Umbria y Burriana:
 - En Burriana, la costa, los espigones, el puerto, las calles y el paseo salen del plano; el relieve de la playa, las casas, la silueta de las sierras y todo el festival (escenarios, publico, noria, globo, camping y musica) son decorado propio. No hay marcas ni relacion con ningun festival.
 - Los monumentos estan modelados para este juego, de forma simplificada. El juego no tiene relacion con los establecimientos ni las instituciones que aparecen.
 
+Mapa del menu: relieve y color de Natural Earth (dominio publico, naturalearthdata.com). Contornos de Espana: obra derivada de las Lineas limite del Instituto Geografico Nacional, CC BY 4.0 ign.es, a traves de es-atlas (MIT).
+
 Personas: Microsoft Rocketbox Avatar Library, con cambios de postura, forma, ropa y color. Corredores: Sports_Female_01 y Sports_Male_01.
 Publico del festival: Female_Adult_08, Female_Adult_17, Female_Party_01, Male_Adult_01, Male_Adult_16, Sports_Female_01, Sports_Female_02, Sports_Male_01 y Sports_Male_04.
 https://github.com/microsoft/Microsoft-Rocketbox

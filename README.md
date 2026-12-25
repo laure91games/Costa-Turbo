@@ -29,7 +29,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 | 5. Punta Umbría | Mañana | 3,4 km | 2 |
 | 6. Burriana | Anochecer | 2,7 km | 2 |
 
-- El turbo se carga con saltos, trucos, derrapes, rebufo, flotadores y carriles luminosos.
+- El turbo se carga con saltos, trucos, derrapes, rebufo, banderas azules y carriles luminosos.
 - Las barreras naranjas se rodean, o se saltan por su rampa.
 - El arco amarillo marca un atajo.
 - Si aceleras justo antes del «¡Ya!», sales lanzado.
@@ -40,20 +40,20 @@ Pasa entre las boyas y caza segundos antes de que el reloj llegue a cero. Tu mar
 
 | Fase | Puertas | Reloj al salir | Plata | Oro |
 | --- | --- | --- | --- | --- |
-| 1. Las calas | 16 | 18 s | 22 s | 42 s |
-| 2. Nerja | 21 | 30 s | 20 s | 40 s |
-| 3. Sevilla | 17 | 22 s | 17 s | 32 s |
-| 4. Málaga | 20 | 12 s | 22 s | 42 s |
-| 5. Punta Umbría | 21 | 30 s | 20 s | 42 s |
-| 6. Burriana | 22 | 30 s | 20 s | 42 s |
+| 1. Las calas | 16 | 18 s | 12 s | 22 s |
+| 2. Nerja | 21 | 30 s | 13 s | 24 s |
+| 3. Sevilla | 17 | 22 s | 9 s | 17 s |
+| 4. Málaga | 20 | 12 s | 20 s | 36 s |
+| 5. Punta Umbría | 21 | 30 s | 10 s | 20 s |
+| 6. Burriana | 22 | 30 s | 12 s | 24 s |
 
-El bronce es por llegar.
+El bronce es por llegar. La mejor medalla de cada fase se ve en el mapa del menú.
 
 | Qué | Tiempo |
 | --- | --- |
 | Pasar una puerta | +1,5 s |
-| Flotador a rayas | +1 s |
-| Cronómetro dorado | +5 s |
+| Bandera naranja | +1 s |
+| Bandera amarilla o globo | +5 s |
 | Cinco puertas seguidas | +3 s |
 | Saltarse una puerta | −3 s |
 
@@ -140,10 +140,11 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/disp.js`, `src/tactil.js` | Detección de teléfonos, sus calidades gráficas y los mandos táctiles |
 | `src/vuelo.js` | Vuelo de presentación del circuito antes de la salida |
 | `src/crono.js` | Reglas del contrarreloj: puertas, objetos, rachas y medallas |
+| `src/boyas.js` | Boyas de las puertas |
 | `src/balizas.js` | Corchera, paneles de curva y luces de la puerta siguiente |
 | `src/festival.js`, `src/musica.js` | Festival de Burriana: escenarios, pantallas, focos, público, noria, fuegos artificiales y su música sintetizada |
-| `src/pista.js` | Carriles de turbo, barreras, arco del atajo y flotadores de la carrera |
-| `src/premios.js` | Flotadores y cronómetros |
+| `src/pista.js` | Carriles de turbo, barreras, arco del atajo y banderas de turbo de la carrera |
+| `src/premios.js` | Banderas y globos |
 | `src/ranking.js` | Clasificación en línea |
 | `src/sim.js` | Física de la moto, choques, daños, trazada y rivales |
 | `src/ocean.js` | Océano, estelas y espuma |

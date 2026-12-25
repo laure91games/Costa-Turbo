@@ -9,11 +9,11 @@ function layout(){const M=m=>Math.round(m*N/course.len);const rs=ramps.filter(q=
  for(let k=1;k<n;k++){let hz=0,i=START+k*N/n,o=sd*(2.4+r()*3.8);sd=-sd;for(const q of rs){const d=after(i,q.i),b=after(q.i,i);if(b<M(42)){i-=M(42)-b;o=q.l*.6}else if(d<M(82)){i+=M(82)-d;hz=1;const c=at(i,0),D=82;o=clamp(((q.x+q.tx*D-c.x)*-c.tz+(q.z+q.tz*D-c.z)*c.tx)*.85,-9,9)}} // tras la rampa, la puerta espera donde cae la moto
   for(const q of carriles)if(Math.min(after(i,q.i),after(q.i,i))<M(30))o=q.l; // el carril de turbo pasa entre las dos boyas
   if(P.m){const e=k=>Math.atan2(course.tx[((Math.round(k)%N)+N)%N],course.tz[((Math.round(k)%N)+N)%N]),q=e(i+5)-e(i-9);if(Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))>.85)continue;const q2=e(i-9)-e(i-26);if(Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))>.45){o*=.25;hz=1}else if(Math.abs(Math.atan2(Math.sin(q2),Math.cos(q2)))>1.1){o=0;hz=1}} // sin puertas en plena horquilla; cerca de ella van centradas y son más anchas
-  const g=at(i,o),p=G[G.length-1];if(after(g.i,p.i)<60*N/course.len)continue;g.w=hz?9.5:5.6;while(Math.abs(g.o)>.5&&!deep(at(g.i,g.o+Math.sign(g.o)*g.w),2)){Object.assign(g,at(g.i,g.o*.7))}G.push(g)}
+  const g=at(i,o),p=G[G.length-1];if(after(g.i,p.i)<60*N/course.len)continue;g.w=hz?7.6:4.6;while(Math.abs(g.o)>.5&&!deep(at(g.i,g.o+Math.sign(g.o)*g.w),2)){Object.assign(g,at(g.i,g.o*.7))}G.push(g)}
  const I=[];let c=0;
  for(let k=0;k<G.length;k++){const a=G[k],b=G[(k+1)%G.length],L=after(b.i,a.i)||N,rp=rs.some(q=>after(q.i,a.i)<L);if(rp||L<min)continue;
   if(c++%4===3){for(const s of[Math.sign(a.o+b.o)||1,-(Math.sign(a.o+b.o)||1)]){const p=at(a.i+L*.5,s*13.5);if(deep(p,4)){I.push({...p,k:'reloj',y:1.55,air:0});break}}continue} // reloj fuera de la trazada
-  const bow=(r()-.5)*5;for(let j=0;j<3;j++){const t=.28+.22*j,e=t*t*(3-2*t),p=at(a.i+L*t,a.o+(b.o-a.o)*e+bow*Math.sin(t*Math.PI));if(deep(p,1.5))I.push({...p,k:'aro',y:0,air:0})}}
+  const bow=(r()-.5)*5;const nb=L*course.len/N>125?3:2;for(let j=0;j<nb;j++){const t=nb>2?.28+.22*j:.34+.30*j,e=t*t*(3-2*t),p=at(a.i+L*t,a.o+(b.o-a.o)*e+bow*Math.sin(t*Math.PI));if(deep(p,1.5))I.push({...p,k:'aro',y:0,air:0})}}
  for(const q of rs.slice(0,4)){const d=24;I.push({i:(q.i+6)%N,o:q.l,x:q.x+q.tx*d,z:q.z+q.tz*d,tx:q.tx,tz:q.tz,k:'reloj',y:5.5,air:1})} // reloj en el aire: hay que saltar
  const S0=at(START-6,0);return{gates:G,items:I.filter(q=>Math.hypot(q.x-S0.x,q.z-S0.z)>13)}} // nada encima de la salida
 export class Crono{

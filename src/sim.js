@@ -165,8 +165,8 @@ function bump(c,o,im,el,k,kind){const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),X=o.
  const s=-vn*k;if(s>1)c.hitBy(kind,s,rx,.3,rz,-nx,-nz,null,14);return s}
 const tmp={x:0,z:0,ux:0,uz:1,h:0,r:0};
 export function obstacles(L,h){for(const b of buoys){const k=Math.exp(-h*1.3);b.vx=(b.vx+(b.x0-b.x)*2.2*h)*k;b.vz=(b.vz+(b.z0-b.z)*2.2*h)*k;b.x+=b.vx*h;b.z+=b.vz*h}for(const b of paneles){const k=Math.exp(-h*1.3);b.vx=(b.vx+(b.x0-b.x)*2.2*h)*k;b.vz=(b.vz+(b.z0-b.z)*2.2*h)*k;b.x+=b.vx*h;b.z+=b.vz*h}
- for(const c of L){for(const b of paneles){const X=b.x-c.p.x,Z=b.z-c.p.z;if(X*X+Z*Z<16&&c.p.y<2.4)bump(c,b,2.2,.3,.42,'panel')}
-  for(const b of buoys){const X=b.x-c.p.x,Z=b.z-c.p.z;if(X*X+Z*Z>12||c.p.y>2.2)continue;b.ux=0;b.uz=1;b.h=0;b.r=.78;bump(c,b,3.2,.35,.42,'boya')}
+ for(const c of L){for(const b of paneles){const X=b.x-c.p.x,Z=b.z-c.p.z;if(X*X+Z*Z<16&&c.p.y<1.7)bump(c,b,3.4,.3,.34,'panel')}
+  for(const b of buoys){const X=b.x-c.p.x,Z=b.z-c.p.z;if(X*X+Z*Z>12||c.p.y>1.5)continue;b.ux=0;b.uz=1;b.h=0;b.r=.40;bump(c,b,6.5,.3,.30,'boya')}
   for(const o of fixed)if(!o.off)bump(c,o,0,o.e??.3,o.k??1,o.n);if(c.air<.08||c.p.y<c.wy+.75)for(const o of vallas)bump(c,o,0,o.e,o.k,o.n);
   for(const r of ramps){const dx=c.p.x-r.x,dz=c.p.z-r.z;if(dx*dx+dz*dz>60)continue;const a=dx*r.tx+dz*r.tz,b=dx*-r.tz+dz*r.tx,y=r.y+rampY(clamp((a+r.L/2)/r.L));
    if(a>-.6&&c.p.y<y-.55&&Math.abs(b)>r.W-.4){const s=Math.sign(b);tmp.x=r.x+r.tx*2.3-r.tz*s*(r.W-.05);tmp.z=r.z+r.tz*2.3+r.tx*s*(r.W-.05);tmp.ux=r.tx;tmp.uz=r.tz;tmp.h=2.2;tmp.r=.42;bump(c,tmp,0,.3,.7,'rampa')}
@@ -190,4 +190,4 @@ export function trazada(){const N=course.N,seg=course.len/N,{x,z,tx,tz}=course,F
 const M_=(m,seg)=>Math.round(m/seg);
 // los cinco rivales: Vega (constante), Bruno (el agresivo), Nuria (la fina), Iker (se la juega) y Alba (irregular). El nivel, de 0 a 1, lo ajustan los resultados del jugador
 export function RIVALES(n){const P=[[.45,.5,1.00,.35],[.95,.8,.97,.5],[.35,1,1.05,.2],[.8,.3,.99,.9],[.2,0,.95,.3]],T=[34,20,8,-8,-26];for(let i=4;i>0;i--){const j=Math.random()*(i+1)|0;[T[i],T[j]]=[T[j],T[i]]}
- return P.map(([agr,s,cv,at],i)=>({agr,at,cv:cv*lerp(.86,1.04,n),skill:lerp(29,35,n)+s*.9,tg:T[i]*(.55+.6*n)+lerp(-46,7,n)}))}
+ return P.map(([agr,s,cv,at],i)=>({agr,at,cv:cv*lerp(.90,1.07,n),skill:lerp(30,36.2,n)+s*.9,tg:T[i]*(.55+.6*n)+lerp(-36,12,n)}))}
