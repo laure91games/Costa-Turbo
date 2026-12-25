@@ -47,7 +47,9 @@ Pasa entre las boyas y caza segundos antes de que el reloj llegue a cero. Tu mar
 | 5. Punta Umbría | 21 | 30 s | 10 s | 20 s |
 | 6. Burriana | 22 | 30 s | 12 s | 24 s |
 
-El bronce es por llegar. La mejor medalla de cada fase se ve en el mapa del menú.
+El bronce es por llegar.
+
+En el mapa del menú cada fase tiene dos medallas: la del crono (cinta roja, según el tiempo que te sobra) y la de la clasificación en línea (cinta azul, para los tres primeros puestos). Si estás en la clasificación pero fuera del podio, se ve tu puesto.
 
 | Qué | Tiempo |
 | --- | --- |
