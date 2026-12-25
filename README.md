@@ -8,7 +8,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 - **Carrera contra cinco rivales** que buscan el rebufo, adelantan, cierran la puerta y se equivocan. Su nivel sube si ganas y baja si te quedas atrás
 - **Contrarreloj** de una vuelta, con clasificación en línea de hoy y de siempre
 - **Cinco lugares reales**, levantados con mapas públicos: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga, Punta Umbría, con su playa de mar y su playa de ría, y la playa del Arenal de Burriana en pleno festival de música
-- **Recorrido siempre a la vista**: corchera de flotadores a los dos lados (rojo a tu izquierda, amarillo a tu derecha), paneles de flechas en las curvas, la puerta siguiente iluminada, flechas de guía sobre el agua que avisan cuando toca frenar (se pueden quitar) y minimapa con rampas, atajos y rivales
+- **Recorrido siempre a la vista**: corchera de flotadores a los dos lados (rojo a tu izquierda, amarillo a tu derecha), paneles de flechas en las curvas, la puerta siguiente iluminada y minimapa con rampas, atajos y rivales
 - **Vista del circuito** antes de cada salida, con los puntos de interés marcados, y vuelo por los sitios más reconocibles
 - Olas con física, rampas, trucos, turbo, choques con daños y caídas al agua
 - Hombre o mujer, con tres conjuntos de playa cada uno; parpadean, miran y sonríen, y la camisa y la coleta se mueven con el viento
@@ -140,7 +140,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/disp.js`, `src/tactil.js` | Detección de teléfonos, sus calidades gráficas y los mandos táctiles |
 | `src/vuelo.js` | Vuelo de presentación del circuito antes de la salida |
 | `src/crono.js` | Reglas del contrarreloj: puertas, objetos, rachas y medallas |
-| `src/balizas.js` | Corchera, paneles de curva, luces de la puerta siguiente y flechas de guía |
+| `src/balizas.js` | Corchera, paneles de curva y luces de la puerta siguiente |
 | `src/festival.js`, `src/musica.js` | Festival de Burriana: escenarios, pantallas, focos, público, noria, fuegos artificiales y su música sintetizada |
 | `src/pista.js` | Carriles de turbo, barreras, arco del atajo y flotadores de la carrera |
 | `src/premios.js` | Flotadores y cronómetros |
