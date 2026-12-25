@@ -1,11 +1,22 @@
 // Árboles de cerca: tronco simplificado y copa de racimos fotografiados del propio árbol escaneado (tools/lugares/tx)
 import * as THREE from 'three';
 import {WORLD,LITE} from './gl.js';
+import {rng} from './world.js';
 export async function cargaArboles(L){const j=await L.json('arboles.json'),b=atob(j.z),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const B=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
  return j.g.map(g=>({...g,p:new Int16Array(B,g.p[0],g.p[1]),nor:new Int8Array(B,g.nor[0],g.nor[1]),uv:new Uint16Array(B,g.uv[0],g.uv[1]),i:new Uint16Array(B,g.i[0],g.i[1])}))}
+// arbustos de cerca: cúpula de los mismos racimos, cerrada hasta el suelo; fila del atlas 0 lentisco verde, 1 hoja olivácea
+function arbusto(H,A,fila,n,sd,alto=0){const r=rng(sd),V=[],k=Math.max(H,A)*1.15,ps=k/32767,p=new Int16Array(n*16),nor=new Int8Array(n*16),uv=new Uint16Array(n*8),ix=new Uint16Array(n*6);
+ for(let c=0;c<n;c++){const t=(c+.5)/n,a=c*2.39996+r()*.5,y=Math.pow(1-t,alto?.75:.62),w=Math.sqrt(Math.max(0,1-y*y))*(.86+.14*r()),lob=1+.20*Math.sin(a*3+sd)+.12*Math.sin(a*5+sd*2),in_=c%4===0?.55+r()*.2:.86+r()*.16,cx=Math.cos(a)*w*A*.5*lob*in_*.80,cz=Math.sin(a)*w*A*.5*lob*in_*.80,cy=(.10+y*.80)*H*(c%4===0?.8:1)+(r()-.5)*.06*H;
+  let nx=Math.cos(a)*w*(H/A*1.6+.4),ny=y*1.1+.12,nz=Math.sin(a)*w*(H/A*1.6+.4),l=Math.hypot(nx,ny,nz);nx/=l;ny/=l;nz/=l;
+  // orientación del racimo: mira hacia fuera con algo de azar
+  let fx=nx+(r()-.5)*.9,fy=ny+(r()-.5)*.7,fz=nz+(r()-.5)*.9;l=Math.hypot(fx,fy,fz);fx/=l;fy/=l;fz/=l;let ux=fz,uz=-fx,uy=0;l=Math.hypot(ux,uz)||1;ux/=l;uz/=l;const vx=fy*uz-fz*uy,vy=fz*ux-fx*uz,vz=fx*uy-fy*ux,g=r()*6.283,cg=Math.cos(g),sg=Math.sin(g),s=(.30+.12*r())*Math.sqrt(H*A)*(n>90?.86:1),q=(r()*4)|0,fl=r()<.5,ao=Math.min(1,(.42+.50*y+.20*r())*(c%4===0?.55:1));
+  for(let j=0;j<4;j++){const a0=(j===0||j===3?-1:1)*s*.5,b0=(j<2?-1:1)*s*.5,A0=a0*cg-b0*sg,B0=a0*sg+b0*cg,o=c*4+j;p[o*4]=(cx+ux*A0+vx*B0)/ps;p[o*4+1]=Math.max(-.06*H,cy+uy*A0+vy*B0)/ps;p[o*4+2]=(cz+uz*A0+vz*B0)/ps;p[o*4+3]=ao*32767;nor[o*4]=nx*127;nor[o*4+1]=ny*127;nor[o*4+2]=nz*127;nor[o*4+3]=1;const U=(fl?(j===0||j===3?1:0):(j===0||j===3?0:1));uv[o*2]=(q+.004+U*.992)/4*65535;uv[o*2+1]=(fila?.502+(j<2?0:.496):.002+(j<2?0:.496))*65535}
+  ix.set([c*4,c*4+1,c*4+2,c*4,c*4+2,c*4+3],c*6)}
+ return{ps,H,p,nor,uv,i:ix}}
+export function arbustos(meta){return[[4,0,64],[5,0,58],[6,0,52],[7,1,96],[8,1,84],[10,0,110]].map(([s,f,n],i)=>({s,...arbusto(meta[s].H,meta[s].size*(s===7||s===8?.92:.95),f,n,31+i*17,s===10?1:0)}))}
 export class Arboles{
  // P: lista de plantas de buildPlants (x,y,z,escala,especie,giro,azar)
- constructor(U,G,tD,tN,P,R,tinte){this.R=R;this.g=new THREE.Group();this.x=1e9;this.z=1e9;this.L=G.map((g,s)=>({g,P:P.filter(p=>p[4]===s)}));
+ constructor(U,G,tD,tN,P,R,tinte){this.R=R;this.g=new THREE.Group();this.x=1e9;this.z=1e9;this.L=G.map((g,s)=>({g,P:P.filter(p=>p[4]===(g.s??s))}));
   this.u={...U,rD:{value:tD},rN:{value:tN},clip:{value:-999},rA:{value:R},tinte:{value:new THREE.Vector3(...tinte)}};
   const mat=new THREE.ShaderMaterial({uniforms:this.u,side:THREE.DoubleSide,alphaToCoverage:true,vertexShader:`attribute vec4 p,nr,ia,ib;attribute vec2 uv0;uniform float time;varying vec3 vW,vN,vO;varying vec2 vU;varying vec4 vK;void main(){float c=cos(ib.x),s=-sin(ib.x);vec3 q=p.xyz*ia.w*ib.w;q=vec3(q.x*c+q.z*s,q.y,-q.x*s+q.z*c);vec3 n=normalize(nr.xyz);vN=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c);vO=p.xyz*ib.w;vec3 w=ia.xyz+q;float h=q.y*q.y;w.x+=sin(time*1.4+ia.x*.17+ia.z*.21)*.0026*h;w.z+=cos(time*1.1+ia.x*.13)*.0019*h;if(nr.w>.5/127.){float f=sin(time*3.1+dot(w,vec3(1.7,2.3,1.1)))*.018*ia.w;w+=vN*f;}vW=w;vU=uv0;vK=vec4(nr.w*127.,p.w,ib.y,distance(cameraPosition.xz,ia.xz));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   fragmentShader:`precision highp float;${WORLD}uniform sampler2D rD,rN;uniform float clip,rA;uniform vec3 tinte;varying vec3 vW,vN,vO;varying vec2 vU;varying vec4 vK;void main(){if(vW.y<clip)discard;float ig=ign(gl_FragCoord.xy);if(ig<smoothstep(rA*.86,rA,vK.w))discard;vec3 V=cameraPosition-vW;float D=length(V);V/=D;vec3 N=normalize(vN),al;float a=1.,ao=vK.y;
@@ -15,7 +26,7 @@ export class Arboles{
    else{float b=texture2D(noi,vec2(atan(vO.x,vO.z)*.6,vO.y*.35)).r,b2=texture2D(noi,vO.xz*1.3+vO.y*.21).a;al=mix(vec3(.060,.050,.040),vec3(.235,.205,.170),b*.7+b2*.3);N=normalize(N+vec3(b-.5,0.,b2-.5)*.7);}
    float sv=sunVis(vW+sun*.9,vec3(0.,.4,0.),ig*6.28),nl=dot(N,sun),tr=pow(max(dot(-V,sun),0.),3.);vec3 E;if(vK.x>.5)E=sunL*sv*(max(nl*.78+.22,0.)*.95+tr*.65)*(.18+.82*ao)+irr(N)*ao*ao;else E=sunL*sv*max(nl,0.)+irr(N)*ao*.8;
    vec3 c=al*.31831*E;c+=sunL*sv*.020*ao*step(.5,vK.x)*pow(max(dot(N,normalize(V+sun)),0.),18.);gl_FragColor=vec4(applyFog(c,-V,D,vW.y),a);}`});
-  for(const l of this.L){const g=l.g,n=Math.min(l.P.length,420),e=new THREE.InstancedBufferGeometry();e.setAttribute('p',new THREE.BufferAttribute(g.p,4,true));e.setAttribute('position',e.attributes.p);e.setAttribute('nr',new THREE.BufferAttribute(g.nor,4,true));e.setAttribute('uv0',new THREE.BufferAttribute(g.uv,2,true));e.setIndex(new THREE.BufferAttribute(g.i,1));
+  for(const l of this.L){const g=l.g,n=Math.min(l.P.length,g.s?1100:420),e=new THREE.InstancedBufferGeometry();e.setAttribute('p',new THREE.BufferAttribute(g.p,4,true));e.setAttribute('position',e.attributes.p);e.setAttribute('nr',new THREE.BufferAttribute(g.nor,4,true));e.setAttribute('uv0',new THREE.BufferAttribute(g.uv,2,true));e.setIndex(new THREE.BufferAttribute(g.i,1));
    l.a=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(n,1)*4),4);l.b=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(n,1)*4),4);l.a.setUsage(THREE.DynamicDrawUsage);l.b.setUsage(THREE.DynamicDrawUsage);e.setAttribute('ia',l.a);e.setAttribute('ib',l.b);e.instanceCount=0;l.n=n;l.e=e;const m=new THREE.Mesh(e,mat);m.frustumCulled=false;l.m=m;if(n)this.g.add(m)}}
  cull(cam){const c=cam.position;if(Math.hypot(c.x-this.x,c.z-this.z)<4)return;this.x=c.x;this.z=c.z;const R=this.R+6,R2=R*R;for(const l of this.L){let k=0;for(const p of l.P){const dx=p[0]-c.x,dz=p[2]-c.z;if(dx*dx+dz*dz>R2||k>=l.n)continue;l.a.array.set([p[0],p[1],p[2],p[3]],k*4);l.b.array.set([p[5],p[6],0,l.g.ps*32767],k*4);k++}l.e.instanceCount=k;l.m.visible=k>0;l.a.needsUpdate=l.b.needsUpdate=true}}
 }

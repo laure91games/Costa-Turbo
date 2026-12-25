@@ -8,9 +8,13 @@ _z=np.arange(-9000.,-99.,2.);_s=1-.52*np.clip((-100-_z)/160,0,1)**2*(3-2*np.clip
 def encoge(z):z=np.asarray(z,float);return np.where(z<-101,np.interp(z,_z,_w),z)
 def estira(w):w=np.asarray(w,float);return np.where(w<-101,np.interp(w,_w,_z),w)
 WARP=[0]
+ESC=[1.]   # Santander y San Sebastián van al 85 % de su tamaño real en planta
+MUEVE=[None]
 def dec(g,c=(0,0)):
     a=np.array(g,float).reshape(-1,2).cumsum(0)/10
     if WARP[0]:a=np.column_stack([a[:,0],encoge(a[:,1])])
+    a=a*ESC[0]
+    if MUEVE[0]:a=MUEVE[0](a)
     return a-np.array(c)
 def num(v,d=None):
     try:return float(str(v).split(';')[0].replace(',','.').replace('m','').strip())

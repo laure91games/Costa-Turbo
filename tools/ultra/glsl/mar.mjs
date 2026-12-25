@@ -54,7 +54,7 @@ void main(){vec3 V=cameraPosition-vW;float D=length(V);V/=D;
  for(int i=0;i<int(nluz);i++){vec3 d=luP[i].xyz-vW;float dl=length(d);vec3 l=d/dl,h=normalize(V+l);vec2 y=-h.xz/max(h.y,.05)-sl;float s2=s2v+.004;col+=luC[i].rgb*(luP[i].w*luP[i].w/(dl*dl+luP[i].w*luP[i].w))*min(.055*exp(-dot(y,y)/(2.*s2))/(6.2832*s2),3.)*F*3.;}
  // ---- espuma ----
  float n1=texture2D(noi,vP/61.).a,surge=sin(time*.9+n1*9.)*.5+.5,capA=texture2D(fA,vP/${L[0]}).r;float cap=(smoothstep(.66,.16,J+.10+(1.-a1.w)*0.)*1.05+capA*smoothstep(.95,.55,J)*smoothstep(.40,.62,gu*.5+gv*.5+.10*caps)*.95)*caps*vE;
- float n2=texture2D(noi,vP/19.+vec2(time*.006,0.)).a,n4=texture2D(noi,vP/5.3-vec2(0.,time*.009)).a,be=bd*orl,fr=bd*1.55+time*.42+n1*7.+n2*2.,li=smoothstep(.52,.97,sin(fr)*.5+.5)*smoothstep(3.6,.5,be)*smoothstep(.34,.60,n2*.6+n4*.4)/mix(1.,orl,.6),shore=smoothstep(.62+surge*.75,.02,be)*1.05+li*.62+smoothstep(4.5,.3,be)*.20*smoothstep(.40,.62,n1*.5+n2*.5);${RI?'shore*=mix(smoothstep(1.7,.2,bd)*.8,1.,kR);':''}
+ float n2=texture2D(noi,vP/19.+vec2(time*.006,0.)).a,n4=texture2D(noi,vP/5.3-vec2(0.,time*.009)).a,be=bd*orl,fr=bd*1.55+time*.42+n1*7.+n2*2.,li=smoothstep(.52,.97,sin(fr)*.5+.5)*smoothstep(3.6,.5,be)*smoothstep(.34,.60,n2*.6+n4*.4)/mix(1.,orl,.6),shore=smoothstep(.62+surge*.75,.02,be)*(.46+.60*smoothstep(.30,.64,n4*.62+n2*.38))+li*.62+smoothstep(4.5,.3,be)*.20*smoothstep(.40,.62,n1*.5+n2*.5);shore=min(shore,.24+.40*n4+.20*surge);${RI?'shore*=mix(smoothstep(1.7,.2,bd)*.8,1.,kR);':''}
  float cov=clamp(wf_*1.02*(.62+.76*n4)+cap+shore,0.,1.35);
  if(cov>.004){vec2 fu=vP+sl*.16;float far=smoothstep(45.,220.,D),px=max(fwidth(vP.x),fwidth(vP.y));
   // dibujo de encaje igualado: con cobertura c, tapa justo c de la superficie. Tres escalas; con remolino manda la burbuja fina
