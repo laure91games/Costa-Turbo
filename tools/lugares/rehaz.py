@@ -10,6 +10,7 @@ mi=cv2.erode(np.where(Zc>-50,Zc,TB).astype(np.float32),cv2.getStructuringElement
 T=np.where(m>0,TB-.75*s,TB);T=np.where(s>.55,np.minimum(T,mi-.45),T);T=np.where((m>0)&(TB>.2)&(s<.55)&(s>0),np.minimum(T,TB-.2*s),T)
 if K!='ner':   # a unos metros de la orilla el fondo no llega a asomar entre las olas
     d_=np.load(f'out/terr_{K}.npz')['d'];u_=np.clip((-d_-7)/19,0,1);T=np.where((m==0)&(d_<-7),np.minimum(T,-1.6*u_*u_*(3-2*u_)),T)
+    ax_=((np.arange(N)+.5)/N-.5)*S;e_=S/2-np.maximum(np.abs(ax_)[None,:],np.abs(ax_)[:,None]);e_=np.clip((e_-4)/85,0,1);T=np.where((m==0)&(d_<-6),np.minimum(T,T*e_*e_*(3-2*e_)-21*(1-e_*e_*(3-2*e_))),T)   # el bajío no se corta en el borde del mapa
 # islotes de arena que solo existían para sostener una piedra: al fondo, que la piedra asoma sola
 from scipy.ndimage import label
 lb,nl=label(T>-.75);tam=np.bincount(lb.ravel());isl=(tam[lb]<700)&(lb>0)&(p['Zn']<T+.25);isl=cv2.dilate(isl.astype(np.uint8),np.ones((5,5),np.uint8));fu=np.clip(gf(isl.astype(np.float32),2.)*2.2,0,1);T=np.where((T>-2.6)&(tam[lb]<700),T+(np.minimum(T,-1.7)-T)*fu,T)
