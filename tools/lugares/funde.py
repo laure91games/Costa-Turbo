@@ -8,7 +8,7 @@ from skimage import measure
 from PIL import Image
 sys.path.insert(0,'/home/claude/geo')
 K=sys.argv[1];S=1844.;N=2048;vx=.25;Y0=-3.5
-CF={'ner':dict(w='tmpn/tmp/world.npz',t='tmpn/tmp/terr.npz',i='tmpn/tmp/inst.json',nom='nerja')}.get(K) or dict(w=f'out/world_{K}.npz',t=f'out/terr_{K}.npz',i=f'out/inst_{K}.json',nom={'san':'santander','don':'donostia'}[K])
+CF={'ner':dict(w='tmpn/tmp/world.npz',t='tmpn/tmp/terr.npz',i='tmpn/tmp/inst.json',nom='nerja')}.get(K) or dict(w=f'out/world_{K}.npz',t=f'out/terr_{K}.npz',i=f'out/inst_{K}.json',nom={'san':'santander','don':'donostia','vig':'vigo'}[K])
 w=np.load(CF['w']);q=np.load(CF['t']);T0=q['h'].astype(np.float32);T=w['T'].astype(np.float32);Z=w['Z'].astype(np.float32);td=w['td'];d=q['d'];I=json.load(open(CF['i']))
 def mat(i):
     n,x,y,z,ya,pi,ro,s,sy=i[:9];c,k=math.cos,math.sin;Ry=np.array([[c(ya),0,k(ya)],[0,1,0],[-k(ya),0,c(ya)]]);Rx=np.array([[1,0,0],[0,c(pi),-k(pi)],[0,k(pi),c(pi)]]);Rz=np.array([[c(ro),-k(ro),0],[k(ro),c(ro),0],[0,0,1]]);return Ry@Rx@Rz@np.diag([s,s*sy,s*(i[9] if len(i)>9 else 1)]),np.array([x,y,z])
@@ -29,6 +29,7 @@ gz,gx=np.gradient(gf(T,1.2),dx);pend=np.hypot(gx,gz);roc=(Z>T-.6)&(Z>-2.6);emp=(
 if K!='ner':   # en el norte la orilla sin arena es toda de roca: plataforma y pie de los cortados
     pav=(su[...,1]>110)|(su[...,2]>110);lla=(d>-6)&(d<30)&(T<6.5)&(T>-2.6)&(q['dl']>10.5)&(q['pl']<.05)&~pav&(cv2.distanceTransform((q['pl']<.3).astype(np.uint8),cv2.DIST_L2,5)*dx>7)
     if K=='don':lla&=~(((np.abs(X+532)<100)&(np.abs(Z_-190)<78))|((X<-600)&(X>-815)&(Z_<140)&(Z_>-40)))
+    if K=='vig':emp&=(d<17)&(pend>.85);lla&=cv2.dilate(q['mu'].astype(np.uint8),np.ones((9,9),np.uint8))==0
     roc|=lla
     emp&=q['dm']>7;emp&=(gf(q['bosq'].astype(np.float32),2.)<.45)|(pend>1.05);roc&=q['dm']>3.2
 m=(roc|emp)&(d<150)&(d>-14)&(td<640);m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)));m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3)))

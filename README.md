@@ -4,10 +4,10 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 
 **Jugar:** <https://laure91games.github.io/Costa-Turbo/>
 
-- **Ocho circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, barreras que se rodean o se saltan y atajos
+- **Nueve circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, barreras que se rodean o se saltan y atajos
 - **Carrera contra cinco rivales** que buscan el rebufo, adelantan, cierran la puerta y se equivocan. Su nivel sube si ganas y baja si te quedas atrás
 - **Contrarreloj** de una vuelta, con clasificación en línea de hoy y de siempre
-- **Siete lugares reales**, levantados con mapas públicos: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga, Punta Umbría, con su playa de mar y su playa de ría, la playa del Arenal de Burriana en pleno festival de música, la bahía de Santander con la península de la Magdalena, y San Sebastián con la playa de la Concha
+- **Ocho lugares reales**, levantados con mapas públicos: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga, Punta Umbría, con su playa de mar y su playa de ría, la playa del Arenal de Burriana en pleno festival de música, la bahía de Santander con la península de la Magdalena, San Sebastián con la playa de la Concha y la ría de Vigo a la puesta de sol, con las Cíes al fondo
 - **Recorrido siempre a la vista**: corchera de flotadores a los dos lados (rojo a tu izquierda, amarillo a tu derecha), paneles de flechas en las curvas, la puerta siguiente iluminada y minimapa con rampas, atajos y rivales
 - **Vista del circuito** antes de cada salida, con los puntos de interés marcados, y vuelo por los sitios más reconocibles
 - Física propia: turbina que se llena y se vacía, casco que cantea y muerde el agua, pantocazos contra las olas, estelas que mueven a las demás motos, choques con daños y caídas
@@ -31,6 +31,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 | 6. Burriana | Anochecer | 2,7 km | 2 |
 | 7. Santander | Nubes y claros | 4,1 km | 2 |
 | 8. San Sebastián | Última hora de la tarde | 3,8 km | 2 |
+| 9. Ría de Vigo | Puesta de sol | 4,1 km | 2 |
 
 - No hay turbo: se gana con la trazada, el rebufo, los saltos y los atajos.
 - La tobera es la que gira la moto: sin gas apenas dobla. Freno y giro a la vez, derrape.
@@ -44,14 +45,15 @@ Pasa entre las boyas y caza segundos antes de que el reloj llegue a cero. Tu mar
 
 | Fase | Puertas | Reloj al salir | Plata | Oro |
 | --- | --- | --- | --- | --- |
-| 1. Las calas | 16 | 18 s | 12 s | 22 s |
-| 2. Nerja | 21 | 30 s | 17 s | 30 s |
-| 3. Sevilla | 17 | 22 s | 9 s | 17 s |
-| 4. Málaga | 20 | 12 s | 20 s | 36 s |
-| 5. Punta Umbría | 21 | 30 s | 10 s | 20 s |
-| 6. Burriana | 22 | 30 s | 12 s | 24 s |
-| 7. Santander | 27 | 38 s | 14 s | 26 s |
-| 8. San Sebastián | 25 | 36 s | 14 s | 26 s |
+| 1. Las calas | 19 | 10 s | 10 s | 17 s |
+| 2. Nerja | 25 | 28 s | 14 s | 25 s |
+| 3. Sevilla | 19 | 22 s | 9 s | 17 s |
+| 4. Málaga | 21 | 12 s | 18 s | 27 s |
+| 5. Punta Umbría | 25 | 26 s | 10 s | 19 s |
+| 6. Burriana | 25 | 24 s | 11 s | 17 s |
+| 7. Santander | 27 | 36 s | 12 s | 21 s |
+| 8. San Sebastián | 26 | 38 s | 11 s | 20 s |
+| 9. Ría de Vigo | 27 | 36 s | 12 s | 21 s |
 
 El bronce es por llegar.
 
@@ -76,6 +78,7 @@ En el mapa del menú cada fase tiene dos medallas: la del crono (cinta roja, seg
 | Burriana | Playa del Arenal con tres escenarios, miles de personas bailando, noria, globo cautivo, camping y puestos de comida, los espigones, el Far Negre y el puerto, con las sierras detrás |
 | Santander | Palacio de la Magdalena y sus caballerizas, playas de la Magdalena y Bikini, embarcadero real, faro de la Cerda, isla de la Torre, la Horadada, isla de Mouro, el Camello y el Gran Casino del Sardinero |
 | San Sebastián | Playas de la Concha y Ondarreta, ayuntamiento, La Perla, palacio de Miramar, monte Igueldo con su torreón, isla de Santa Clara, monte Urgull con el Sagrado Corazón, el puerto y el Club Náutico |
+| Ría de Vigo | Puente de Rande con su ampliación, monte de A Guía con la ermita y el Cristo, las bateas, que hacen de eslalon, marina Dávila, los astilleros de Teis, el puerto de contenedores, la playa de Rande, Domaio y, a poniente, las islas Cíes con el sol encima |
 
 ![Nerja](data/portada_nerja.webp)
 ![Sevilla](data/portada_sevilla.webp)
@@ -86,6 +89,10 @@ En el mapa del menú cada fase tiene dos medallas: la del crono (cinta roja, seg
 ![Santander](data/portada_santander.webp)
 
 ![San Sebastián](data/portada_donostia.webp)
+
+![Ría de Vigo](data/portada_vigo.webp)
+
+En la ría de Vigo hay cinco kilómetros entre A Guía y Rande: el circuito junta los dos trozos reales, a tres cuartos de su tamaño en planta, y acerca las Cíes para que se vean bien en el horizonte.
 
 El relieve, la costa, las calles y los edificios salen de datos públicos. Los monumentos están modelados a mano y simplificados, y el fondo del agua es inventado: no sirve para navegar. En Punta Umbría, el tramo final del espigón mide la mitad de lo real, para que la vuelta no sea eterna, y los chalets están repartidos por las manzanas reales, porque el plano público no los trae. En Burriana, la costa, los espigones, el puerto, las calles y el paseo salen del plano; el relieve de la playa, las casas y la silueta de las sierras son aproximados, y todo el festival (escenarios, público, noria y música) es decorado propio, sin marcas ni relación con ningún festival.
 
@@ -181,7 +188,8 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `tools/mundo` | Generadores del terreno, las rocas y las plantas |
 | `src/costa.js` | Costa de una sola pieza: acantilados y rocas fundidos en una malla cerrada, con tres niveles de detalle |
 | `src/norte.js` | Monumentos, paseos, playas y barcos de Santander y San Sebastián |
-| `tools/lugares` | Generadores de Nerja, Sevilla, Málaga, Punta Umbría, Santander y San Sebastián a partir de OpenStreetMap y del modelo de elevaciones del IGN |
+| `src/vigo.js` | Puente de Rande, ermita de A Guía, bateas, marina, astilleros y puerto de la ría de Vigo |
+| `tools/lugares` | Generadores de Nerja, Sevilla, Málaga, Punta Umbría, Santander, San Sebastián y la ría de Vigo a partir de OpenStreetMap y del modelo de elevaciones del IGN |
 | `tools/burriana` | Generador de Burriana a partir del plano de OpenStreetMap, su cielo y el público del festival |
 | `tools/lugares/tx` | Preparación de los materiales de fachadas y suelos, las ventanas y puertas, y los árboles de cerca |
 | `tools/movil` | Copias reducidas de las texturas para teléfonos (`data/m`) |
@@ -193,6 +201,6 @@ Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del e
 
 ## Créditos
 
-Mapas de Nerja, Sevilla, Málaga, Punta Umbría, Burriana, Santander y San Sebastián: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional. La costa de Nerja (arena, peñascos y vegetación) está digitalizada sobre la ortofoto PNOA CC BY 4.0 scne.es, y el color del suelo de Nerja, Santander y San Sebastián es una versión tratada de esa misma ortofoto.
+Mapas de Nerja, Sevilla, Málaga, Punta Umbría, Burriana, Santander, San Sebastián y la ría de Vigo: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional. La costa de Nerja (arena, peñascos y vegetación) está digitalizada sobre la ortofoto PNOA CC BY 4.0 scne.es, y el color del suelo de Nerja, Santander, San Sebastián y la ría de Vigo es una versión tratada de esa misma ortofoto.
 
 Los demás recursos de terceros y sus licencias están en [`CREDITOS.txt`](CREDITOS.txt).

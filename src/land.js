@@ -38,7 +38,7 @@ float plano(vec3 p,vec3 Ng,float st,float D,inout vec3 al,inout vec3 N,inout flo
  if(as_>.004){capa(8.,q/5.3,D,a,n);vec3 c=vec3(.085,.085,.088)*a*(.75+.5*n1);float bor=smoothstep(.42,.5,k.r)*smoothstep(.74,.60,k.r);c=mix(c,vec3(.36,.34,.31),bor*.8);al=mix(al,c,as_);N=normalize(mix(N,nsu(Ng,(n.xy*2.-1.)*.7),as_));ro=mix(ro,n.z,as_);cub=max(cub,as_);}
  return cub;}`;
 // roca de Nerja: conglomerado gris claro, menos rojizo que el de Las calas
-const CLARO=()=>lugar==='nerja'||lugar==='santander'||lugar==='donostia';
+const CLARO=()=>lugar==='nerja'||lugar==='santander'||lugar==='donostia'||lugar==='vigo';
 const PAL='{float l=dot(al,vec3(.33));al=mix(al,l*vec3(1.17,1.0,.80),.6)*1.16;}',palida=s=>CLARO()?s.replace('p.y-.25-n*.9-','p.y*2.-.1-n*.7-').replace('smoothstep(.55,.75,m1)*.5);}','smoothstep(.55,.75,m1)*.5);'+PAL+'}'):s;
 // recorte del reflejo: en PC, por píxel; en el teléfono lo hace la proyección de la cámara reflejada (un discard impide a la gráfica saltarse lo tapado)
 const CLIP=LITE?'':'if(vW.y<clip)discard;';
@@ -48,7 +48,7 @@ const HONDO=`if(vW.y<-7.){vec2 q=vW.xz;float st=1.-Ng.y,n1=texture2D(noi,q/173.)
 const MARIS=`{vec3 kk=texture2D(orto,vW.xz/${T}+.5).rgb;float es=smoothstep(.35,.65,min(kk.r,kk.b));if(es>.01){vec3 b2,M2;rockTri(vW,Ng,D,b2,M2);a=mix(a,b2*vec3(.58,.57,.56),es);N=normalize(mix(N,M2,es));ro=.9;rk=max(rk,es);}vec2 q=vW.xz;float mm=step(q.x,q.y<130.?-560.:mix(-560.,90.,(q.y-130.)/770.));if(mm>.5){float n1=texture2D(noi,q/61.).a,n2=texture2D(noi,q/11.).a,n3=texture2D(noi,q/2.3).a,v=smoothstep(.40,.56,n2*.55+n1*.35+n3*.25-.06)*smoothstep(1.05,1.65,vW.y+(n3-.5)*.5);vec3 fa=vec3(.105,.088,.064)*(.75+.5*n2),ve=mix(vec3(.054,.072,.024),vec3(.122,.122,.046),n1*.6+n3*.4);ve=mix(ve,vec3(.150,.066,.040),smoothstep(.56,.72,n1*.5+n2*.5)*.34);a=mix(a*.35+fa*.65,ve*(.65+.7*n3),v);vec2 e=vec2(.35,0.);N=normalize(mix(N,Ng,.5)-vec3(texture2D(noi,(q+e.xy)/2.3).a-texture2D(noi,(q-e.xy)/2.3).a,0.,texture2D(noi,(q+e.yx)/2.3).a-texture2D(noi,(q-e.yx)/2.3).a)*v*2.6);ro=mix(.62,.96,v);}}`;
 // caja que ocupa la ortofoto de cada sitio (x0, z0, ancho, fondo)
 export {SPLAT,palida,CLIP};
-export const FOTO={nerja:[-922,-160,1526,1049.125],santander:[-420,-522,1342,922.625],donostia:[-922,-650,1844,1267.75]};
+export const FOTO={nerja:[-922,-160,1526,1049.125],santander:[-420,-522,1342,922.625],donostia:[-922,-650,1844,1267.75],vigo:[-922,-740,1844,1661.52]};
 export function buildLand(U,q,ground,orto,cap={},foto=null){const FO=foto&&FOTO[lugar];const MAR=lugar==='umbria',CLA=MAR||lugar==='burriana';
  const u={...U,...ground,...cap,clip:{value:-999},orto:{value:orto||null},...(FO?{foto:{value:foto},fotoB:{value:new THREE.Vector4(FO[0],FO[1],1/FO[2],1/FO[3])}}:{})},OR=!!orto,SP=palida(SPLAT);
  const mat=new THREE.ShaderMaterial({uniforms:u,vertexShader:`uniform sampler2D ter;attribute float sk;varying vec3 vW;void main(){vec4 p=modelMatrix*vec4(position,1.);p.y=textureLod(ter,p.xz/${T}+.5,0.).r-sk;vW=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
@@ -63,7 +63,7 @@ export function buildLand(U,q,ground,orto,cap={},foto=null){const FO=foto&&FOTO[
  return{group:g,mat,u}}
 // ---------- rocas escaneadas ----------
 // color medio de cada pieza y el del conglomerado de Nerja a pleno sol: todas acaban en el mismo tono
-const ROCA=({santander:[.300,.268,.212],donostia:[.262,.218,.160]})[lugar]||[.345,.275,.195],TONO={mountainside:[.188,.144,.102],rock_face_01:[.159,.122,.087],rock_face_02:[.258,.198,.127],namaqualand_cliff_01:[.216,.168,.12],namaqualand_cliff_02:[.287,.223,.159],coastal_cliff_02:[.235,.195,.133],coast_land_rocks_02:[.136,.098,.061],coast_land_rocks_03:[.127,.093,.06],boulder_01:[.238,.165,.109],namaqualand_boulder_02:[.159,.112,.074]};
+const ROCA=({santander:[.300,.268,.212],donostia:[.262,.218,.160],vigo:[.215,.196,.168]})[lugar]||[.345,.275,.195],TONO={mountainside:[.188,.144,.102],rock_face_01:[.159,.122,.087],rock_face_02:[.258,.198,.127],namaqualand_cliff_01:[.216,.168,.12],namaqualand_cliff_02:[.287,.223,.159],coastal_cliff_02:[.235,.195,.133],coast_land_rocks_02:[.136,.098,.061],coast_land_rocks_03:[.127,.093,.06],boulder_01:[.238,.165,.109],namaqualand_boulder_02:[.159,.112,.074]};
 const fr=new THREE.Frustum(),pm=new THREE.Matrix4(),sp=new THREE.Sphere();
 export class Rocks{
  constructor(U,ground,tx,q){this.g=new THREE.Group();this.L=[];this.q=q;this.u={...U,...ground,clip:{value:-999}};this.shadow=new THREE.Group();
@@ -121,4 +121,6 @@ void main(){vec3 V=cameraPosition-vW;float D=length(V);V/=D;vec3 G=normalize(vN)
  vec3 a=mix(mat_,tie,smoothstep(.52,.70,n2*.5+n*.5)*.5);a=mix(a,pin,pi*.85);a=mix(a,roca,smoothstep(.30,.52,st*.8+sg*.5+(n3-.5)*.35)*mix(.55,1.,smoothstep(250.,900.,vW.y)));
  // llano litoral: huertas, invernaderos y casas sueltas
  float ll=smoothstep(110.,45.,vW.y)*smoothstep(.12,.05,sg);if(ll>.01){vec2 c=q/vec2(64.,41.);c=mat2(.92,.39,-.39,.92)*c;vec2 i=floor(c),f=abs(fract(c)-.5);float k=fract(sin(dot(i,vec2(12.9,78.2)))*4375.5);vec3 b=k<.30?vec3(.46,.47,.45):k<.62?vec3(.085,.105,.040):k<.8?vec3(.19,.15,.095):vec3(.12,.12,.06);b=mix(b,vec3(.10,.095,.055),smoothstep(.42,.47,max(f.x,f.y)));a=mix(a,b,ll*.75);}
- float hue=.55+.45*smoothstep(20.,85.,h0);vec3 c=a*.31831*(sunL*max(dot(N,sun),0.)*smoothstep(-.05,.15,dot(G,sun))+irr(N)*hue);gl_FragColor=vec4(applyFog(c,-V,D,vW.y*.5),1.);}`});const k=new THREE.Mesh(g,m);k.frustumCulled=false;return k}
+ float hue=.55+.45*smoothstep(20.,85.,h0);vec3 c=a*.31831*(sunL*max(dot(N,sun),0.)*smoothstep(-.05,.15,dot(G,sun))+irr(N)*hue);gl_FragColor=vec4(applyFog(c,-V,D,vW.y*.5),1.);}`});if(lugar==='vigo')m.fragmentShader=gallego(m.fragmentShader);const k=new THREE.Mesh(g,m);k.frustumCulled=false;return k}
+// montes de la ría: eucalipto y pino cerrado, prados claros abajo y poca roca a la vista
+const gallego=s=>s.replace('mix(vec3(.058,.060,.034),vec3(.118,.104,.064)','mix(vec3(.034,.048,.020),vec3(.072,.086,.036)').replace('vec3(.030,.042,.021)*(.7+.6*n4)','vec3(.022,.034,.016)*(.55+.9*n4)*(.75+.5*texture2D(noi,q/8.3).a)').replace('*smoothstep(18.,70.,vW.y);','*smoothstep(4.,26.,vW.y);').replace('smoothstep(.46,.60,n*.45','smoothstep(.36,.52,n*.45').replace('*mix(.55,1.,smoothstep(250.,900.,vW.y))','*mix(.16,.75,smoothstep(330.,900.,vW.y))').replace('mix(a,b,ll*.75)','mix(a,b,ll*.16)');

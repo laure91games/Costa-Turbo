@@ -1,6 +1,6 @@
 # funde_*.pkl → mallas simplificadas en tres detalles que comparten vértices (meshoptimizer, bordes fijos) y empaquetado
 import pickle,numpy as np,sys,subprocess,json,os,zlib,base64,shutil
-K=sys.argv[1];NOM={'ner':'nerja','san':'santander','don':'donostia'}[K];d=pickle.load(open(f'out/funde_{K}.pkl','rb'));o=d['out'];T='/tmp/mo/t';shutil.rmtree(T,ignore_errors=True);os.makedirs(T)
+K=sys.argv[1];NOM={'ner':'nerja','san':'santander','don':'donostia','vig':'vigo'}[K];d=pickle.load(open(f'out/funde_{K}.pkl','rb'));o=d['out'];T='/tmp/mo/t';shutil.rmtree(T,ignore_errors=True);os.makedirs(T)
 td=np.load({'ner':'tmpn/tmp/world.npz'}.get(K,f'out/world_{K}.npz'))['td'];S=1844.
 def cal(t):
     i=((t['v'][::50,0]/S+.5)*2048).astype(int);j=((t['v'][::50,2]/S+.5)*2048).astype(int);m=float(np.percentile(td[j,i],15));c=t['v'].mean(0);car=K=='ner' and -130<c[0]<110 and 130<c[2]<290;return [round(float(np.interp(m,[25,70,140,260],[.17,.11,.060,.030]))*(1.35 if car else 1),3),.032 if car else round(float(np.interp(m,[25,60,140,260],[.045,.065,.11,.18])),3)]

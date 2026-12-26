@@ -33,7 +33,7 @@ def raster(L):
 PA={'mountainside':.7,'rock_face_01':2.2,'rock_face_02':1.4,'namaqualand_cliff_02':3.0,'coastal_cliff_02':3.0,'namaqualand_cliff_01':.5}
 # --- 1. pies de cortado: contorno de la base del escarpe, no de la orilla (hay plataforma delante) ---
 tot=0;ya=np.zeros((N,N),bool)
-cand=np.argwhere((q['dm']>9)&(esq>.45)&(T>2.)&(d<90)&(td<560)&(casa>3)&(pl<.2));gm=np.hypot(gx,gz);pr=gm[cand[:,0],cand[:,1]]*rs.uniform(.6,1,len(cand));
+cand=np.argwhere((q['dm']>9)&(esq>.45)&(T>2.)&(d<(34 if k=='vig' else 90))&(td<560)&(casa>3)&(pl<.2));gm=np.hypot(gx,gz);pr=gm[cand[:,0],cand[:,1]]*rs.uniform(.6,1,len(cand));
 for o_ in np.argsort(-pr):
     j,i=cand[o_]
     if ya[j,i]:continue
@@ -52,7 +52,7 @@ for n in PB:
     p=M[n]['p1'];lo,hi=M[n]['lo'],M[n]['hi'];ce=(lo+hi)/2;w_=np.abs(p-ce)<(hi-lo)*.22;Q[n]=np.array([ce[0],ce[1],np.median(p[w_[:,0]&w_[:,1],2])])
 nf=0
 for vu in range(4):
-    Zc=raster(I);falta=(q['dm']>8)&((bosq<.45)|(gm>1.05))&(gm>.60)&(T>2.4)&(d<105)&(td<600)&(casa>2.2)&(pl<.2)&(Zc<T-.1);falta=cv2.erode(falta.astype(np.uint8),np.ones((3,3),np.uint8))>0;ca=np.argwhere(falta);rs.shuffle(ca);oc=np.zeros((N,N),np.uint8);k0=nf
+    Zc=raster(I);falta=(q['dm']>8)&((bosq<.45)|(gm>1.05))&(gm>.60)&(T>2.4)&(d<105)&(td<600)&(casa>2.2)&(pl<.2)&(Zc<T-.1);falta&=(k!='vig')|((d<38)&(gm>.72)&(bosq<.5));falta=cv2.erode(falta.astype(np.uint8),np.ones((3,3),np.uint8))>0;ca=np.argwhere(falta);rs.shuffle(ca);oc=np.zeros((N,N),np.uint8);k0=nf
     for j,i in ca:
         if oc[j,i]:continue
         x,z=((i+.5)/N-.5)*S,((j+.5)/N-.5)*S
@@ -79,13 +79,14 @@ bo=['boulder_01','namaqualand_boulder_02'];es=lambda lo,hi,ex=2.:lambda j,i,a:(l
 dpl=cv2.distanceTransform((pl<.5).astype(np.uint8),cv2.DIST_L2,5)*S/N;rocosa=(q['dm']>7)&(pl<.15)&(dl>13)&(casa>4)&(dpl>(9+6*rs.rand(N,N)))
 puerto=np.zeros((N,N),bool)
 ax=((np.arange(N)+.5)/N-.5)*S;X_,Z_=np.meshgrid(ax,ax)
-if not san:puerto=((np.abs(X_+532)<98)&(np.abs(Z_-190)<74))|((X_<-600)&(X_>-815)&(Z_<140)&(Z_>-40))
+if k=='vig':puerto=q['mu']
+if k=='don':puerto=((np.abs(X_+532)<98)&(np.abs(Z_-190)<74))|((X_<-600)&(X_>-815)&(Z_<140)&(Z_>-40))
 n1=suelta(rocosa&~puerto&(d>-7)&(d<10)&(T>-3.2)&(T<2.6)&(td<520)&(td>24),1050 if san else 900,.95,es(1.0,5.2,2.2),['boulder_01','namaqualand_boulder_02','coast_land_rocks_02','coast_land_rocks_03'],[.30,.30,.22,.18])
 n2=suelta(rocosa&~puerto&(d>4)&(d<34)&(esq<.4)&(bosq<.3)&(T>1.2)&(T<9)&(td<430)&(gm>.10),320,1.5,es(.7,3.0,2.4),['boulder_01','namaqualand_boulder_02','coast_land_rocks_02','coast_land_rocks_03'],[.3,.26,.24,.20])
 # --- 3. escollera de los espigones ---
 esc=(dl>2.6)&(dl<8.6)&(d<9)&(T<2.6 if san else T<3.3)&(T>-1.6);n3=suelta(esc&(td>14),620,.62,es(1.1,1.9,1.),bo,[.5,.5],.2)
 n4=0
-if not san:   # defensa del Paseo Nuevo y del Peine del Viento
+if k=='don':   # defensa del Paseo Nuevo y del Peine del Viento
     pn=(d>-6)&(d<4)&~puerto&(((X_<-380)&(Z_>380))|((X_>470)&(X_<560)&(Z_>-60)&(Z_<130)));n4=suelta(pn&(td>22)&(td<700)&(T>-3),420,.7,es(1.4,3.2,1.3),bo,[.5,.5],.2)
 print('sueltas',n1,n2,'escollera',n3,n4)
 # --- 4. el terreno abraza la roca ---
