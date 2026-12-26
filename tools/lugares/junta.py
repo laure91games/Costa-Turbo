@@ -1,6 +1,6 @@
 import json,sys,re,base64,gzip,glob,os
 n,o=int(sys.argv[1]),sys.argv[2];P={}
-for f in sorted(glob.glob('/tmp/claude-tool-results/*/*javascript_tool*.txt'),key=os.path.getmtime,reverse=True):
+for f in sorted(glob.glob('/tmp/claude-tool-results/*/*'),key=os.path.getmtime,reverse=True):
     try:s=''.join(x.get('text','') for x in json.loads(open(f).read()))
     except Exception:continue
     m=re.search(r'@(\d+)@([A-Za-z0-9+/=]+)@',s)

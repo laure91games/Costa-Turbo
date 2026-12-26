@@ -12,7 +12,7 @@ async def main():
     R={}
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox'])
-        for l,n in enumerate(['calas','nerja','sevilla','malaga','umbria','burriana']):
+        for l,n in enumerate(['calas','nerja','sevilla','malaga','umbria','burriana','santander','donostia']):
             if len(sys.argv)>1 and str(l) not in sys.argv[1]:continue
             c=await b.new_context(viewport={'width':480,'height':270});pg=await c.new_page()
             pg.on('pageerror',lambda e:print('ERR',str(e)[:300]))
