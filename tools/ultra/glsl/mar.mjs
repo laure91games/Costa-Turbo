@@ -43,7 +43,7 @@ void main(){vec3 V=cameraPosition-vW;float D=length(V);V/=D;
  vec3 am=irr(vec3(0.,1.,0.))+focos(vW,vec3(0.,1.,0.),.5);vec3 Ed=sunL*max(sun.y,.05)*mix(sh,1.,.12)*.95+am;float shal=exp(-max(bd,0.)*.10);
  vec3 body=mix(${RI?'dR':'deep'},${sc},shal*.8)*Ed*.31831;
  // las burbujas hundidas devuelven la luz: la estela se ve turquesa y lechosa por debajo de la espuma
- float bub=1.-exp(-wb*1.7-wt*.6);vec3 lech=(${sc}*2.0+vec3(.030,.075,.078))*Ed*.31831*1.55;
+ float bub=1.-exp(-wb*1.7-wt*.6);vec3 lech=(${sc}*2.0+vec3(.028,.066,.068))*Ed*.31831*1.30;
  vec3 water=mix(body,bedc,Tr*(1.-bub*.75));water=mix(water,lech,bub*.62);
  // luz que atraviesa la cresta cuando el sol queda detrás
  float cre=clamp(vW.y*.45+.2+(1.-J)*.35,0.,1.7)*vE,back=pow(max(dot(-V,normalize(sun+N*.42)),0.),3.5);water+=${sc}*sunL*sh*(back*cre*.95+.06*cre*max(0.,1.-nv))*(1.-wf_*.4)*1.05;

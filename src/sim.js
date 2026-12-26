@@ -75,18 +75,18 @@ export class Craft{
   // derrape: freno + giro suelta la popa
   const wd=inW&&c.brk>.25&&as>.25&&u>8?1:0;this.dr+=(wd-this.dr)*(1-Math.exp(-h*(wd?7:4.2)));if(this.slip>0)this.slip=Math.max(0,this.slip-h/.6);
   if(inW){const hump=Math.exp(-(((sp-6)/4.5)**2)),trim=(.018+.12*hump)*thr-.075*c.brk*clamp(u/12);
-   this.vp-=trim*66*h;this.vr+=(st*(.47+.10*this.dr)*clamp(sp/9)*(.55+.45*thr)*67-22*this.roll)*h;this.vp*=Math.exp(-h*4);this.vr*=Math.exp(-h*7)}
+   this.vp-=trim*66*h;this.vr+=(st*(.40-.05*this.dr)*clamp(sp/9)*(.55+.45*thr)*67-22*this.roll)*h;this.vp*=Math.exp(-h*4);this.vr*=Math.exp(-h*7)}
   else{const tg=clamp(Math.atan2(-this.v.y,Math.max(6,sp))*.6,-.5,.42)+(c.lean||0)*.75;this.vp+=(tg-this.pitch)*3.6*h;this.vr+=(st*.34-this.roll)*10*h;this.vp*=Math.exp(-h*2.6);this.vr*=Math.exp(-h*2.6)}
   // empuje del chorro, freno, resistencia y pendiente de la ola
   const top=(c.top||TOP)*(1-.12*D[0])*(1+.075*this.draft),A0=12.6,k=u/top;let ax=0;
-  if(stern){ax+=thr*A0*(1-.25*clamp(sp/30));ax-=c.brk*(9.6-8.4*this.dr)*clamp(u/4,-.35,1)}
+  if(stern){ax+=thr*A0*(1-.25*clamp(sp/30));ax-=c.brk*(9.6-9.2*this.dr)*clamp(u/4,-.35,1)}
   ax-=inW?A0*.75*(.22*k+.78*k*Math.abs(k))*(wf*.45+.62)+clamp((front-back)/2.4,-.5,.5)*G*.46+this.dr*.6+as*as*4.4*clamp(sp/20)*(1-.7*this.dr):.012*u;
   if(this.down)ax-=u*1.6;this.v.x+=sy*ax*h;this.v.z+=cy*ax*h;
   // canto: el casco muerde el agua de lado hasta un límite; pasado ese límite, desliza
   const lat=this.v.x*cy-this.v.z*sy;this.lat=lat;if(inW){const su=(1-.85*this.slip)*(.55+.45*wf),A=(25+9*Math.min(1,Math.abs(this.roll)*2))*(1-.52*this.dr)*su,C=9.5*(1-.55*this.dr)*su,dl=clamp(A*Math.tanh(C*Math.abs(lat)/Math.max(A,.1))*h,0,Math.abs(lat))*Math.sign(lat),q=dl*lat/Math.max(6,Math.hypot(u,lat))*.55,g=-G*.30*clamp(lad/1.76,-.5,.5)*h;
    this.v.x+=-cy*dl+sy*q+cy*g;this.v.z+=sy*dl+cy*q-sy*g}
   // giro: manda la tobera, así que sin gas apenas gira; a más velocidad, curva más abierta. Las olas de lado empujan la proa
-  const wy_=Math.min(1.62,21.5/Math.max(1,sp))*clamp(sp/4.5)*(.40+.60*Math.max(thr,this.dr*.9))*(1+.38*this.dr),yr=inW?-st*wy_*(1-.65*this.dr*sstep(.7,1.6,Math.abs(lat)/Math.max(4,u)))-clamp(lad/1.76,-.4,.4)*.16*clamp(sp/15):-st*.32;this.vy+=(yr-this.vy)*(1-Math.exp(-h*(inW?(as>.05?8.5:9)*(1-.82*this.slip):.9)));
+  const wy_=Math.min(1.62,21.5/Math.max(1,sp))*clamp(sp/4.5)*(.40+.60*Math.max(thr,this.dr*.9))*(1+.38*this.dr),yr=inW?-st*wy_*(1-.92*this.dr*sstep(.7,1.35,Math.abs(lat)/Math.max(4,u)))-clamp(lad/1.76,-.4,.4)*.16*clamp(sp/15):-st*.32;this.vy+=(yr-this.vy)*(1-Math.exp(-h*(inW?(as>.05?8.5:9)*(1-.82*this.slip):.9)));
   this.vy=clamp(this.vy,-5,5);this.yaw+=this.vy*h;this.pitch=clamp(this.pitch+this.vp*h,-1.05,.95);this.roll=clamp(this.roll+this.vr*h,-1.15,1.15);this.p.addScaledVector(this.v,h);this.ramp_(h);
   this.v.y=clamp(this.v.y,-15,8.2);this.spd=u;this.thr+=(thr-this.thr)*(1-Math.exp(-h*6));
   // aterrizaje: cuenta si el casco cae paralelo a la ola
