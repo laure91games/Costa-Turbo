@@ -15,7 +15,7 @@ def talla(n,w,h):
     if n=='kit_m_n':return 1536
     if n.startswith('kit_'):return 1024
     if n=='plants_d':return 1536
-    if n in('plants_n','racimos_d','racimos_n','splash') or n.startswith('suelo_'):return 1024
+    if n in('plants_n','racimos_d','racimos_n','jirones') or n.startswith('suelo_'):return 1024
     if n.startswith('portada'):return 1280
     if n=='publico':return 1440
     if n=='caus' or n.startswith('fase_'):return 0

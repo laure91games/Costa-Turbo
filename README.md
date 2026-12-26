@@ -4,13 +4,14 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 
 **Jugar:** <https://laure91games.github.io/Costa-Turbo/>
 
-- **Ocho circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, carriles de turbo, barreras que se rodean o se saltan y atajos
+- **Ocho circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, barreras que se rodean o se saltan y atajos
 - **Carrera contra cinco rivales** que buscan el rebufo, adelantan, cierran la puerta y se equivocan. Su nivel sube si ganas y baja si te quedas atrás
 - **Contrarreloj** de una vuelta, con clasificación en línea de hoy y de siempre
 - **Siete lugares reales**, levantados con mapas públicos: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga, Punta Umbría, con su playa de mar y su playa de ría, la playa del Arenal de Burriana en pleno festival de música, la bahía de Santander con la península de la Magdalena, y San Sebastián con la playa de la Concha
 - **Recorrido siempre a la vista**: corchera de flotadores a los dos lados (rojo a tu izquierda, amarillo a tu derecha), paneles de flechas en las curvas, la puerta siguiente iluminada y minimapa con rampas, atajos y rivales
 - **Vista del circuito** antes de cada salida, con los puntos de interés marcados, y vuelo por los sitios más reconocibles
-- Olas con física, rampas, trucos, turbo, choques con daños y caídas al agua
+- Física propia: turbina que se llena y se vacía, casco que cantea y muerde el agua, pantocazos contra las olas, estelas que mueven a las demás motos, choques con daños y caídas
+- El agua que levanta cada moto, rivales incluidas, nace como láminas que se rompen en hilos y gotas y deja espuma donde cae
 - Hombre o mujer, con tres conjuntos de playa cada uno; parpadean, miran y sonríen, y la camisa y la coleta se mueven con el viento
 - Salpicaduras y gotas en la cámara
 - Teclado, mando o pantalla táctil; tres calidades gráficas y contador de FPS
@@ -31,10 +32,11 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 | 7. Santander | Nubes y claros | 4,1 km | 2 |
 | 8. San Sebastián | Última hora de la tarde | 3,8 km | 2 |
 
-- El turbo se carga con saltos, trucos, derrapes, rebufo, banderas azules y carriles luminosos.
+- No hay turbo: se gana con la trazada, el rebufo, los saltos y los atajos.
+- La tobera es la que gira la moto: sin gas apenas dobla. Freno y giro a la vez, derrape.
 - Las barreras naranjas se rodean, o se saltan por su rampa.
 - El arco amarillo marca un atajo.
-- Si aceleras justo antes del «¡Ya!», sales lanzado.
+- Si aceleras justo antes del «¡Ya!», sales con la turbina llena.
 
 ## Cómo funciona el contrarreloj
 
@@ -102,8 +104,7 @@ Después abre <http://localhost:8000> en Chrome o Edge, con la aceleración grá
 | Tecla | Acción |
 | --- | --- |
 | W A S D o flechas | Pilotar |
-| Mayús | Turbo |
-| S + giro | Derrapar y cargar turbo |
+| S + giro | Derrapar |
 | Espacio | Truco en el aire |
 | S en el aire | Levantar el morro |
 | C | Cambiar de cámara |
@@ -118,7 +119,6 @@ Después abre <http://localhost:8000> en Chrome o Edge, con la aceleración grá
 | Gesto | Qué hace |
 | --- | --- |
 | Arrastrar el pulgar izquierdo | girar; la moto acelera sola |
-| Turbo | turbo; pulsado justo antes del «¡Ya!», salida lanzada |
 | Freno | frenar; girando a la vez, derrapar; en el aire, levantar el morro |
 | Truco | truco en el aire |
 
@@ -132,7 +132,7 @@ Three.js se sigue cargando porque la física, las mallas y las matrices del jueg
 
 - **Mar:** el oleaje pequeño sale de tres espectros completos pasados a relieve por transformada de Fourier en la gráfica. Las 14 olas grandes son las mismas que nota la física.
 - **Espuma y estela:** dibujo de encaje igualado (con cobertura *c* tapa justo *c* de la superficie), burbujas hundidas que tiñen el agua de turquesa y rompiente en la orilla.
-- **Gotas:** hasta 196.000 a la vez, calculadas en la gráfica.
+- **Gotas:** hasta 196.000 a la vez, calculadas en la gráfica; nacen agrupadas en hilos sobre las láminas que levanta el casco.
 - **Luz:** sombras de contacto y luz rebotada en pantalla, tres mapas de sombra, reflejo del cielo según la rugosidad, haces de sol en el aire y focos de los escenarios.
 - **Personas:** piel que deja pasar la luz, tela mate y pelo con brillo propio.
 - **Imagen:** suavizado temporal con reescalado, desenfoque con la velocidad real de cada objeto y color por fase.
@@ -155,13 +155,14 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/boyas.js` | Boyas de las puertas |
 | `src/balizas.js` | Corchera, paneles de curva y luces de la puerta siguiente |
 | `src/festival.js`, `src/musica.js` | Festival de Burriana: escenarios, pantallas, focos, público, noria, fuegos artificiales y su música sintetizada |
-| `src/pista.js` | Carriles de turbo, barreras, arco del atajo y banderas de turbo de la carrera |
+| `src/pista.js` | Barreras y arco del atajo |
 | `src/premios.js` | Banderas y globos |
 | `src/ranking.js` | Clasificación en línea |
 | `src/sim.js` | Física de la moto, choques, daños, trazada y rivales |
 | `src/ocean.js` | Océano, estelas y espuma |
 | `src/craft.js` | Moto, corredores, ropa y pelo |
-| `src/fx.js` | Agua pulverizada y posproceso |
+| `src/rocion.js` | Agua que levanta cada moto: cortinas del casco, chorro, pantocazos, caídas y espuma |
+| `src/fx.js` | Gotas, jirones de lámina, neblina, lluvia y posproceso |
 | `src/land.js`, `src/world.js` | Terreno, plantas, recorridos y datos de cada prueba y lugar |
 | `src/ciudad.js` | Edificios, muelles y palmeras de los lugares reales, con materiales fotografiados y módulos de fachada |
 | `src/arboles.js` | Árboles de cerca: tronco y racimos de hojas en 3D |
