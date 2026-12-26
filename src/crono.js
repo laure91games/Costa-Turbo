@@ -10,6 +10,9 @@ function layout(){const M=m=>Math.round(m*N/course.len);const rs=ramps.filter(q=
   for(const q of carriles)if(Math.min(after(i,q.i),after(q.i,i))<M(30))o=q.l; // el carril de turbo pasa entre las dos boyas
   if(P.m){const e=k=>Math.atan2(course.tx[((Math.round(k)%N)+N)%N],course.tz[((Math.round(k)%N)+N)%N]),q=e(i+5)-e(i-9);if(Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))>.85)continue;const q2=e(i-9)-e(i-26);if(Math.abs(Math.atan2(Math.sin(q),Math.cos(q)))>.45){o*=.25;hz=1}else if(Math.abs(Math.atan2(Math.sin(q2),Math.cos(q2)))>1.1){o=0;hz=1}} // sin puertas en plena horquilla; cerca de ella van centradas y son más anchas
   const g=at(i,o),p=G[G.length-1];if(after(g.i,p.i)<60*N/course.len)continue;g.w=hz?7.6:4.6;while(Math.abs(g.o)>.5&&!deep(at(g.i,g.o+Math.sign(g.o)*g.w),2)){Object.assign(g,at(g.i,g.o*.7))}G.push(g)}
+ if(P.id>15)for(let k=0;k<G.length;k++){const a=G[k],L=after(G[(k+1)%G.length].i,a.i)||N;if(L<M(236))continue; // tramos largos sin puertas (rampas, horquillas): una centrada en el sitio más recto
+  let mj=null;for(let t=.36;t<=.68;t+=.02){const i=a.i+L*t;let c=0;for(const q of rs){const d=after(i,q.i),b=after(q.i,i);if(b<M(40))c+=3;if(d<M(78))c+=3*(1-d/M(78))+.6}const e=k=>Math.atan2(course.tx[((Math.round(k)%N)+N)%N],course.tz[((Math.round(k)%N)+N)%N]),q=e(i+7)-e(i-9);c+=Math.abs(Math.atan2(Math.sin(q),Math.cos(q)));{const p=e(i-3)-e(i-3-M(42));c+=1.4*Math.max(0,Math.abs(Math.atan2(Math.sin(p),Math.cos(p)))-.25)}if(!mj||c<mj.c)mj={c,i}}
+  if(mj.c<1.6){const g=at(mj.i,0);g.w=7.2;G.splice(k+1,0,g)}}
  const I=[];let c=0;
  for(let k=0;k<G.length;k++){const a=G[k],b=G[(k+1)%G.length],L=after(b.i,a.i)||N,rp=rs.some(q=>after(q.i,a.i)<L);if(rp||L<min)continue;
   if(c++%4===3){for(const s of[Math.sign(a.o+b.o)||1,-(Math.sign(a.o+b.o)||1)]){const p=at(a.i+L*.5,s*13.5);if(deep(p,4)){I.push({...p,k:'reloj',y:1.55,air:0});break}}continue} // reloj fuera de la trazada

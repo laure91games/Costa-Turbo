@@ -26,6 +26,11 @@ if K=='ner':
         for g in(p.geoms if hasattr(p,'geoms') else [p]):
             if not g.is_empty:cv2.fillPoly(prot,[px(np.array(g.exterior.coords),N)],255,cv2.LINE_8,4)
 gz,gx=np.gradient(gf(T,1.2),dx);pend=np.hypot(gx,gz);roc=(Z>T-.6)&(Z>-2.6);emp=(pend>.62)&(T>.6)&(d<130)
+if K!='ner':   # en el norte la orilla sin arena es toda de roca: plataforma y pie de los cortados
+    pav=(su[...,1]>110)|(su[...,2]>110);lla=(d>-6)&(d<30)&(T<6.5)&(T>-2.6)&(q['dl']>10.5)&(q['pl']<.05)&~pav&(cv2.distanceTransform((q['pl']<.3).astype(np.uint8),cv2.DIST_L2,5)*dx>7)
+    if K=='don':lla&=~(((np.abs(X+532)<100)&(np.abs(Z_-190)<78))|((X<-600)&(X>-815)&(Z_<140)&(Z_>-40)))
+    roc|=lla
+    emp&=q['dm']>7;emp&=(gf(q['bosq'].astype(np.float32),2.)<.45)|(pend>1.05);roc&=q['dm']>3.2
 m=(roc|emp)&(d<150)&(d>-14)&(td<640);m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)));m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3)))
 m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7)))
 if K=='ner':
@@ -175,14 +180,14 @@ for a in range(nT):
                 de,ij=cKDTree(mu).query(v,k=3,distance_upper_bound=.55,workers=2);k_=np.isfinite(de[:,2]);dv=mu[ij[k_]].mean(1)-v[k_];an=(dv*nn[k_]).sum(1);tg_=dv-an[:,None]*nn[k_];f_=np.clip((.55-de[k_,0])/.25,0,1)*np.clip((bi1(pe,v[k_,0],v[k_,2])-.35)/.4,0,1);v[k_]+=(nn[k_]*an[:,None]+tg_*.35)*f_[:,None]*.92;lej[k_]=np.minimum(lej[k_],de[k_,0])
         fr=np.clip((lej-.35)/.8,0,1);we=bi1(pe,v[:,0],v[:,2]);em=np.clip((1.-nn[:,1]-.12)/.25,0,1)
         # fracturas donde el escaneo no llega, y algo menos donde sí
-        o1,g1=fract(v+np.sin(v[:,[2,0,1]]*.7)*.35,.30,11);o2,g2=fract(v+np.sin(v[:,[1,2,0]]*1.9)*.12,.95,37);amp=(.22+.78*fr)*we*np.clip((v[:,1]+2.5)/2,0,1);dis=(o1*.95-.34*np.exp(-g1*11))*amp*(.35+.65*em)*(.22+.78*fr)+(o2*.27-.12*np.exp(-g2*10))*amp*(.45+.55*fr)
+        nor=K!='ner';o1,g1=fract(v+np.sin(v[:,[2,0,1]]*.7)*(.10 if nor else .35),.30,11);o2,g2=fract(v+np.sin(v[:,[1,2,0]]*1.9)*(.05 if nor else .12),.95,37);amp=(.22+.78*fr)*we*np.clip((v[:,1]+2.5)/2,0,1)*(.62 if nor else 1.);dis=(o1*.95-.34*np.exp(-g1*11))*amp*(.35+.65*em)*(.22+.78*fr)+(o2*.27-.12*np.exp(-g2*10))*amp*(.45+.55*fr)
         v=v+nn*dis[:,None];v[:,1]-=(1-we)*.55;v[:,1]=np.minimum(v[:,1],bi1(TOPE,v[:,0],v[:,2])+.3)
         dentro=lambda q_:(q_[:,0]>=x0-1e-6)&(q_[:,0]<=x0+TL+1e-6)&(q_[:,2]>=z0-1e-6)&(q_[:,2]<=z0+TL+1e-6)
         # fuera de la zona o bien hondo no hace falta malla
         ce=v[f].mean(1);hh=bi1(TB,ce[:,0],ce[:,2]);wc=bi1(pe,ce[:,0],ce[:,2]);ok=(ce[:,0]>=x0)&(ce[:,0]<x0+TL)&(ce[:,2]>=z0)&(ce[:,2]<z0+TL)&(wc>.02)&(ce[:,1]>-3.1);f=f[ok]
         if len(f)<20:continue
         us,inv=np.unique(f,return_inverse=True);v=v[us];nn=nn[us];tin=tin[us];lej=lej[us];f=inv.reshape(f.shape).astype(np.uint32)
-        out.append(dict(v=v.astype(np.float32),f=f,tin=tin.astype(np.float32),lej=lej.astype(np.float32),o=(ox,Y0,oz),k=(a,b)));np.save(f'/tmp/fv_{len(out)-1}.npy',np.packbits(sol));out[-1]['sh']=sol.shape
+        out.append(dict(v=v.astype(np.float32),f=f,tin=tin.astype(np.float32),lej=lej.astype(np.float32),o=(ox,Y0,oz),k=(a,b)));np.save(f'/tmp/fv_{K}_{len(out)-1}.npy',np.packbits(sol));out[-1]['sh']=sol.shape
         # altura de la nueva superficie
         aa=((v[:,0]/S+.5)*N).astype(int);bb=((v[:,2]/S+.5)*N).astype(int);np.maximum.at(Zn,(bb,aa),v[:,1].astype(np.float32))
     if out and a%3==0:print('col',a,'piezas',len(out),'tris',sum(len(o['f']) for o in out)//1000,'k',round(time.time()-ti),'s',flush=True)
@@ -194,6 +199,6 @@ for n_,o in enumerate(out):
     if n_==0 and np.mean(nn[:,1])<0:FL=True
     elif n_==0:FL=False
     if FL:nn=-nn;o['f']=o['f'][:,[0,2,1]]
-    V=np.unpackbits(np.load(f'/tmp/fv_{n_}.npy'),count=int(np.prod(o['sh']))).reshape(o['sh']);o['ao']=sombra(v,nn,Hf.astype(np.float64),S,N,V,*o['o'],vx,RY);o['n']=nn.astype(np.float32);os.remove(f'/tmp/fv_{n_}.npy')
+    V=np.unpackbits(np.load(f'/tmp/fv_{K}_{n_}.npy'),count=int(np.prod(o['sh']))).reshape(o['sh']);o['ao']=sombra(v,nn,Hf.astype(np.float64),S,N,V,*o['o'],vx,RY);o['n']=nn.astype(np.float32);os.remove(f'/tmp/fv_{K}_{n_}.npy')
 print('oclusión',round(time.time()-ti),'s')
 import pickle;pickle.dump(dict(out=out,Zn=Zn,m=m,pe=pe,sueltas=sueltas,TB=TB),open(f'out/funde_{K}.pkl','wb'));print('tris',sum(len(o['f']) for o in out),'verts',sum(len(o['v']) for o in out))

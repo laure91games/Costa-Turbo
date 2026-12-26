@@ -94,7 +94,7 @@ export function santander(o,f,R,X){const r=rng(1913),SI=M(K.PIEDRA,'#d3bd92'),SC
  {const x=479,z=-121,y=6.6,g=0,BL=L('#f3f0e6',86);o.caja(x,y-6,z,50,6,10,g,M(K.PIEDRA,'#cdbb98'),M(K.PAVI,'#c3b8a2'));o.caja(x,y,z+1.5,47,3.6,6.4,g,BL,M(K.AZOT,'#cfc8b8'));for(let i=0;i<15;i++){const p=x-22+i*3.15;o.caja(p,y+.5,z-1.75,2.3,2.4,.1,g,M(K.VIDRIO,'#22303a'));o.tubo([p+1.5,y,z-4.6],[p+1.5,y+3.2,z-4.6],.07,5,BL)}o.caja(x,y+3.2,z-3.2,48,.2,3.4,g,BL);balaustrada(o,[[504,-125.6],[454,-125.6]],()=>y,.6,'#f3f0e6')}
  muroPaseo(o,f,R,{muro:'#c8b993',losa:'#d8ccb2',baranda:'#e6e7e4',hierro:'#e2e3e0',lam:27,faro:farolNegro(o,4.4,'#d9dbd8')});flota(o,f,R,'santander',X,.55);
  const CO=[['#2f5684','#ece9df'],['#b8443a','#e9e6dc'],['#e9e6dc','#e9e6dc'],['#d9a441','#d9a441'],['#2f6f9e','#2f6f9e'],['#5a9a98','#e9e6dc']];
- playa(o,R,{n:78,s0:401,x0:-150,x1:330,z0:-215,z1:-45,som:.45,col:CO,h1:3.4});playa(o,R,{n:34,s0:433,x0:400,x1:640,z0:-230,z1:-118,som:.45,col:CO,lejos:420,h1:3.6});playa(o,R,{n:26,s0:477,x0:395,x1:640,z0:60,z1:215,som:.3,col:CO,lejos:520});
+ playa(o,R,{n:LITE?70:170,s0:401,x0:-150,x1:330,z0:-215,z1:-45,som:.45,col:CO,h1:3.4});playa(o,R,{n:LITE?30:70,s0:433,x0:400,x1:640,z0:-230,z1:-118,som:.45,col:CO,lejos:420,h1:3.6});playa(o,R,{n:LITE?24:60,s0:477,x0:395,x1:640,z0:60,z1:215,som:.3,col:CO,lejos:520});
  for(const[x,z,g]of[[205,-62,3.3],[-60,-138,2.9],[520,-155,3.1],[500,118,-.8]])if(tAt(x,z)>.6)X.socorro(o,x,z,g);
  toldos(o,150,-57.5,.04,LITE?5:12,['#2b4f86','#2b4f86','#e9e6dc']);
  // caseta y barcas de la escuela de vela
@@ -133,7 +133,7 @@ export function donostia(o,f,R,X){const r=rng(1887),AR=M(K.PIEDRA,'#d6b981'),AC=
  // los toldos siguen el muro, a unos metros
  {let ac=0;for(let i=0;i<S.length;i++){const s=S[i],l=Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1]),mx=(s.a[0]+s.b[0])/2,mz=(s.a[1]+s.b[1])/2,tx=(s.b[0]-s.a[0])/l,tz=(s.b[1]-s.a[1])/l,k=hAt(mx-tz*5,mz+tx*5)<hAt(mx+tz*5,mz-tx*5)?1:-1;ac++;const perla=mx<-500&&mx>-640&&mz<-460;if(perla||trackDist(mx,mz)>260||LITE&&i%3)continue;const zona=(mx<-150&&mx>-500&&mz<-440)||(mx<-640&&mz<-120&&mz>-440)||(mx>120&&mx<420);if(!zona||i%4===3)continue;for(const d of[9,14.5]){const x=mx-tz*k*d,z=mz+tx*k*d;if(tAt(x,z)>1&&tAt(x,z)<5)toldos(o,x,z,Math.atan2(-tz,tx),2,TO,2)}}}
  const no=(x,z)=>x<-515&&x>-632&&z<-468;
- playa(o,R,{n:LITE?60:120,s0:601,x0:-810,x1:-20,z0:-545,z1:30,som:.42,col:CO,lejos:250,h1:3.6,no});playa(o,R,{n:LITE?26:52,s0:633,x0:30,x1:515,z0:-475,z1:-230,som:.42,col:CO,lejos:250,h1:3.6});
+ playa(o,R,{n:LITE?90:280,s0:601,x0:-810,x1:-20,z0:-545,z1:30,som:.42,col:CO,lejos:250,h1:3.6,no});playa(o,R,{n:LITE?40:120,s0:633,x0:30,x1:515,z0:-475,z1:-230,som:.42,col:CO,lejos:250,h1:3.6});
  for(const[x,z,g]of[[-300,-512,.1],[-690,-330,.9],[250,-372,-.5]])if(tAt(x,z)>.6)X.socorro(o,x,z,g);
  // gabarrones: las plataformas de baño ancladas en la bahía
  for(const[x,z]of[[-330,-330],[150,-262]]){if(trackDist(x,z)<24)continue;const MD=M(K.MADERA,'#b99c74'),HB=M(K.HIERRO,'#e9e9e4');o.caja(x,-.2,z,7,.7,7,.3,L('#2f6fae',55),MD);const P=loc(x,z,.3);for(const e of[-1,1]){const p=P(e*2.2,0,-2.6);o.tubo([p[0],.5,p[2]],[p[0],3.4,p[2]],.06,5,HB)}const q=P(0,0,-2.6);o.caja(q[0],3.3,q[2],5,.12,1.6,.3,MD);R.gente.push([x+1,.5,z+1,1,'mira'],[x-1.4,.5,z+.6,4,'charla'])}
