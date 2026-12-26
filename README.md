@@ -7,6 +7,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 - **Nueve circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, barreras que se rodean o se saltan y atajos
 - **Carrera contra cinco rivales** que buscan el rebufo, adelantan, cierran la puerta y se equivocan. Su nivel sube si ganas y baja si te quedas atrás
 - **Contrarreloj** de una vuelta, con clasificación en línea de hoy y de siempre
+- **Tu usuario**: apodo y, si quieres, entrada con Google para que las medallas, los tiempos y el piloto pasen del ordenador al móvil. El juego no pide cuenta para jugar
 - **Ocho lugares reales**, levantados con mapas públicos: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga, Punta Umbría, con su playa de mar y su playa de ría, la playa del Arenal de Burriana en pleno festival de música, la bahía de Santander con la península de la Magdalena, San Sebastián con la playa de la Concha y la ría de Vigo a la puesta de sol, con las Cíes al fondo
 - **Recorrido siempre a la vista**: corchera de flotadores a los dos lados (rojo a tu izquierda, amarillo a tu derecha), paneles de flechas en las curvas, la puerta siguiente iluminada y minimapa con rampas, atajos y rivales
 - **Vista del circuito** antes de cada salida, con los puntos de interés marcados, y vuelo por los sitios más reconocibles
@@ -145,6 +146,13 @@ Three.js se sigue cargando porque la física, las mallas y las matrices del jueg
 - **Imagen:** suavizado temporal con reescalado, desenfoque con la velocidad real de cada objeto y color por fase.
 
 Los sombreadores se escriben en GLSL y WGSL en `tools/ultra` y se convierten con `tools/ultra/hazlo.sh`. **Si se cambia un sombreador de la versión WebGL hay que volver a pasarlo**, porque el motor los reconoce por su huella.
+
+## Usuarios y progreso
+
+- Sin cuenta, todo se guarda en el navegador. Con Google, además, en la nube: cada equipo manda lo suyo y la base se queda siempre con lo mejor de cada fase.
+- `src/cuenta.js` lleva la sesión (OAuth con PKCE contra Supabase) y la sincronización; `src/usuario.js`, el panel del menú.
+- `tools/cuentas/cuentas.sql` tiene las tablas y las funciones. Las tablas están cerradas: solo se llega a ellas por las funciones, y cada una comprueba quién llama. `tools/cuentas/prueba.mjs` las prueba en un Postgres local.
+- [`privacidad.html`](privacidad.html) explica qué se guarda y cómo borrarlo, que también se puede hacer desde el propio menú.
 
 ## Publicación
 
