@@ -107,7 +107,7 @@ export async function boot(){
  $('ls').textContent='Repostando motos';for(let i=0;i<TEAM.length;i++){const m=new CraftModel(TEAM[i],i===0,(i?1024:2048)>>(MOVIL?1:0));scene.add(m.g);const c=new Craft(m,i?{skill:31,t:0,lane:0}:null);c.i=i;crafts.push(c);prog(.85+.08*(i+1)/6);await frame()}me=crafts[0];
  post=GPU?new UM.Revelado(R):new Post(R,Q);post.fin.u.noi.value=noi;rrt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});o.refl.value=rrt.texture;o.scC.value=post.A.texture;o.scD.value=post.A.depthTexture;spray.u.scD.value=post.A.depthTexture;
  $('ls').textContent='Encendiendo el sol';await frame();await setCond(cond,si);prog(.95);
- resize();addEventListener('resize',resize);controls();ui();toMenu();
+ resize();addEventListener('resize',resize);controls();ui();toMenu();encaja();
  // prepara todos los programas en segundo plano, sin bloquear la gráfica, antes de dibujar nada
  if(GPU){grid();await prepara();if(R.M.err&&!arg.gpu){sinUltra();return}toMenu()}else for(const[s,rt]of[[scene,post.A],[wscene,post.B]]){R.setRenderTarget(rt);const p=R.compileAsync(s,cam);R.setRenderTarget(null);await Promise.race([p,new Promise(r=>setTimeout(r,20000))])}
  ceba();
@@ -198,7 +198,7 @@ function best(){const B=marcas(),V=carreras(),M=PRUEBA.map((_,k)=>medalla(k)),D=
  $('f_c').replaceChildren(insignia(prueba),q?`vas ${q.p}.º de ${q.t}`:RK.apodo.get()?'publica tu marca':'corre el contrarreloj');
  if(!MOVIL||!matchMedia('(orientation:portrait)').matches){const a=M.filter(Boolean).length,c=D.filter(Boolean).length;$('best').textContent=a||c?`Medallas: crono ${a} de 8 · clasificación ${c} de 8`:'Ocho circuitos, dieciséis medallas por ganar'}}
 // sitio de cada fase en el mapa (en su propio sistema de 2064×1523) y de su rótulo: x, y en % y hacia dónde crece
-const MAPA={calas:[1139.7,1289.8,67,88,0],nerja:[876,1301,54.5,95.5,-50],sevilla:[576,1182,1,57,0],malaga:[798.8,1305.5,32,95.5,-50],umbria:[437.4,1214,1,71.5,0],burriana:[1401.9,739.4,77,38,0],santander:[896,107,39,3.2,-50],donostia:[1126,133,56,5.2,0]};
+const MAPA={calas:[1139.7,1289.8,68.5,88,0],nerja:[876,1301,53.5,95.5,-50],sevilla:[576,1182,1,53,0],malaga:[798.8,1305.5,28,95.5,-50],umbria:[437.4,1214,1,72,0],burriana:[1401.9,739.4,77,38,0],santander:[896,107,39,3.2,-50],donostia:[1126,133,56,5.2,0]};
 // cada lugar real se carga aparte: se guarda la salida y se recarga la página
 function viaja(k,p,l){const v={k,p,l,t:Date.now()};busy=true;store.set('salida',v);if(!store.get('salida',null))location.hash='s-'+k+'-'+p+'-'+l;document.body.classList.add('sw');setTimeout(()=>location.reload(),arg.stop?0:260)}
 function juega(k,p=prueba){if(busy)return;pantalla();prueba=p;store.set('prueba',p);const l=sitio(p);if(l!==lugar)viaja(k,p,l);else start(k,1)}
@@ -372,7 +372,11 @@ function pantalla(){if(FSC&&!document.fullscreenElement&&store.get('pc',true))tr
 function full(){const d=document;try{(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen())?.catch?.(()=>{})}catch(e){}}
 function swapCam(){camMode=(camMode+1)%2;store.set('cam',camMode);cut=true;if(!camMode)me.m.firstPerson(false)}
 function pause(v){if(mode!=='race'&&mode!=='count')return;paused=v;$('pause').hidden=!v;despierta(!v);if(v){tac?.suelta();snd.set(0,0,0,0,false);$('go').focus({preventScroll:true})}else document.activeElement?.blur()}
-function ui(){PRUEBA.forEach((p,k)=>{const[x,y,X,Y,D]=MAPA[sitio(k)],b=el('button');b.type='button';b.className='pc';b.style.cssText=`--x:${X}%;--y:${Y}%;--dx:${D}%`;b.onclick=()=>{if(busy)return;prueba=k;store.set('prueba',k);best()};$('pru').append(b);
+// el mapa del menú se ajusta al hueco que dejan el título y los botones, contando lo que sobresalen los rótulos de las fases
+function encaja(){const H=$('home'),m=$('mapa'),q=[...m.querySelectorAll('.pc')];if(!H.offsetHeight||!q.length)return;m.style.width=m.style.marginTop='';const r=m.getBoundingClientRect(),h=$('home').querySelector('h1').getBoundingClientRect(),b=$('best'),d=H.querySelector('.dock').getBoundingClientRect(),lado=d.left>h.left+60,lab=q[0].getBoundingClientRect().height,pb=parseFloat(getComputedStyle(H).paddingBottom)||0,
+  ar=Math.max(h.bottom,b.offsetHeight?b.getBoundingClientRect().bottom:0)+(MOVIL?5:9),ab=lado?innerHeight-pb:d.top-(MOVIL?7:12),A=.03,B=.957,al=Math.min((ab-ar-lab)/(B-A),r.width*1523/2064);if(!(al>60))return;
+  m.style.width=(al*2064/1523).toFixed(1)+'px';m.style.marginTop=(ar+lab/2-A*al+Math.max(0,ab-ar-lab-(B-A)*al)*(lado||!MOVIL?.5:.35)-m.getBoundingClientRect().top).toFixed(1)+'px'}
+function ui(){new ResizeObserver(encaja).observe($('home'));document.fonts?.ready.then(encaja);PRUEBA.forEach((p,k)=>{const[x,y,X,Y,D]=MAPA[sitio(k)],b=el('button');b.type='button';b.className='pc';b.style.cssText=`--x:${X}%;--y:${Y}%;--dx:${D}%`;b.onclick=()=>{if(busy)return;prueba=k;store.set('prueba',k);best()};$('pru').append(b);
   const g=sv('g',{},$('hil')),lx=X/100*2064+(D?0:90),ly=Y/100*1523;g.k=k;sv('path',{d:`M${x} ${y}L${lx} ${ly}`},g);sv('circle',{cx:x,cy:y,r:15},g)});sv('circle',{class:'on',r:14},$('hil'));
  const sx=$('sexo');for(const[k,n]of[['m','Hombre'],['f','Mujer']]){const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',me.m.sx===k);b.onclick=()=>{me.m.setRider(k);duo(1);store.set('sexo',k);for(const q of sx.children)q.setAttribute('aria-pressed',q===b);rl()};sx.append(b)}
  const rl=()=>{{const n=LOOKS[me.m.sx][me.m.look_%3].n;$('ropa').textContent=MOVIL?n:'Ropa: '+n.toLowerCase()}};$('ropa').onclick=()=>{const l=(me.m.look_+1)%3;me.m.setRider(me.m.sx,l);duo(1);store.set('ropa',l);rl()};rl();
