@@ -1,4 +1,5 @@
 COSTA TURBO
+(c) 2026 laure91games. Todos los derechos reservados, salvo el material de terceros de esta lista, que sigue con su propia licencia.
 
 Rocas, arboles, arbustos, texturas de suelo y cielos: Poly Haven (polyhaven.com), licencia CC0.
   Rocas: coastal_cliff_02, mountainside, rock_face_01, rock_face_02, namaqualand_cliff_01, namaqualand_cliff_02,

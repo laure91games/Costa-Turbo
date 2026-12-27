@@ -220,6 +220,10 @@ La clasificación se guarda en Supabase. La clave que aparece en `src/ranking.js
 
 Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del equipo donde se crearon y necesitan los originales de Poly Haven, ambientCG, Microsoft Rocketbox, MakeHuman, OpenStreetMap y el IGN, que no están en el repositorio.
 
+## Derechos
+
+© 2026 laure91games. Todos los derechos reservados. El código está a la vista, pero no es software libre: sin permiso por escrito no se puede publicar una copia ni usar partes del juego en otro proyecto. El material de terceros sigue con su propia licencia. Lee el aviso completo en [`LICENSE`](LICENSE).
+
 ## Créditos
 
 Mapas de Nerja, Sevilla, Málaga, Punta Umbría, Burriana, Santander, San Sebastián, la ría de Vigo y la ría de Bilbao: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional. La costa de Nerja (arena, peñascos y vegetación) está digitalizada sobre la ortofoto PNOA CC BY 4.0 scne.es, y el color del suelo de Nerja, Santander, San Sebastián y la ría de Vigo es una versión tratada de esa misma ortofoto.
