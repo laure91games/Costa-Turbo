@@ -163,7 +163,7 @@ Los sombreadores se escriben en GLSL y WGSL en `tools/ultra` y se convierten con
 
 ## Contador
 
-`src/contador.js` cuenta visitas y partidas sin nombres: usa un número al azar de cada navegador que no se puede unir a un apodo ni a una cuenta. Cada uno puede desactivarlo en [`privacidad.html`](privacidad.html).
+`src/contador.js` cuenta visitas y partidas sin nombres: usa un número al azar de cada navegador que no se puede unir a un apodo ni a una cuenta. Aparte, y nunca junto a ese número, manda las partidas de cada apodo (fase, modo, si se acaba, puesto y duración), que solo ve el autor. Las dos cosas se pueden desactivar en [`privacidad.html`](privacidad.html).
 
 ## Publicación
 

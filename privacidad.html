@@ -12,18 +12,20 @@ button{font:600 16px system-ui,sans-serif;padding:10px 16px;border:1px solid #0b
 <ul>
 <li><b>En tu navegador:</b> tus medallas, tiempos, piloto y ajustes, y un identificador al azar que no dice quién eres.</li>
 <li><b>Tu apodo:</b> el apodo, el día en que lo elegiste y las marcas de contrarreloj que publicas. Es lo que ven los demás en la clasificación, así que no uses tu nombre real si no quieres.</li>
+<li><b>Tus partidas, unidas a tu apodo:</b> por cada día, cuántas empiezas y acabas en cada fase y modo, tu mejor puesto, cuánto duran y la hora de la última. Solo las ve el autor del juego y se borran a los 13 meses.</li>
 <li><b>Si entras con Google, que es opcional:</b> tu correo, el nombre y la foto de tu perfil y el identificador de tu cuenta, que es lo que Google envía al entrar; y además tus medallas, tiempos, piloto y el nivel de los rivales. Nadie más ve tu correo, tu nombre ni tu foto. No se pide acceso a contactos, Drive ni ninguna otra cosa.</li>
 </ul>
 <h2>Contador de visitas</h2>
-<p>Para saber cuánta gente juega, se cuentan las visitas y las partidas: día, fase, modo, calidad gráfica y si es móvil u ordenador. Para no contarte dos veces, tu navegador guarda un número al azar que no tiene relación con tu apodo ni con tu cuenta de Google. Las cifras no incluyen la dirección IP ni el lugar desde el que juegas, no se usan cookies ni servicios de medición de terceros, y las cifras de cada navegador se borran a los 13 meses.</p>
+<p>Para saber cuánta gente juega, se cuentan aparte las visitas y las partidas: día, fase, modo, calidad gráfica y si es móvil u ordenador; y, sumando a todo el mundo, a qué horas se juega. Para no contarte dos veces, tu navegador guarda un número al azar que no tiene relación con tu apodo ni con tu cuenta de Google. Las cifras no incluyen la dirección IP ni el lugar desde el que juegas, no se usan cookies ni servicios de medición de terceros, y las cifras de cada navegador se borran a los 13 meses.</p>
 <p><button id="nc" type="button">No contar este dispositivo</button> <span id="ncm" class="f" role="status"></span></p>
+<p class="f">Con ese botón tampoco se guardan las partidas de tu apodo desde este dispositivo, y se borran las que ya había.</p>
 <h2>Para qué</h2>
-<p>El apodo y las marcas, para la clasificación. Los datos de Google, solo para reconocerte cuando entras desde otro equipo y devolverte tu progreso. No se usan para publicidad ni para enviarte correos, y no se venden ni se ceden.</p>
+<p>El apodo y las marcas, para la clasificación. Las partidas y las visitas, para saber qué fases gustan, cuáles son demasiado difíciles y si la gente vuelve. Los datos de Google, solo para reconocerte cuando entras desde otro equipo y devolverte tu progreso. No se usan para publicidad ni para enviarte correos, y no se venden ni se ceden.</p>
 <p>El uso de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de uso limitado.</p>
 <h2>Dónde</h2>
 <p>En Supabase (base de datos y acceso, en la Unión Europea). La web está alojada en GitHub Pages. Costa Turbo comparte base de datos y acceso de Google con <a href="https://laure91games.github.io/Cruciescano/">Cruciescaño</a>, del mismo autor, y por eso ese nombre puede salir en la pantalla de Google. El progreso de cada juego va por separado.</p>
 <h2>Cómo borrarlo</h2>
-<p>En el menú, abre <b>Tu usuario</b> y pulsa <b>Borrar mis datos</b>: desaparecen tu apodo, tus marcas y tu progreso. Si no juegas a Cruciescaño, se borra también tu acceso con Google. Puedes retirar el permiso cuando quieras en <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>. Lo que hay en tu navegador se borra al limpiar los datos del sitio.</p>
+<p>En el menú, abre <b>Tu usuario</b> y pulsa <b>Borrar mis datos</b>: desaparecen tu apodo, tus marcas, tus partidas y tu progreso. Si no juegas a Cruciescaño, se borra también tu acceso con Google. Puedes retirar el permiso cuando quieras en <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>. Lo que hay en tu navegador se borra al limpiar los datos del sitio.</p>
 <p>Si has publicado marcas sin entrar con Google, o para cualquier otra petición sobre tus datos (acceso, corrección, borrado), escribe a <a href="mailto:cruciescano@gmail.com">cruciescano@gmail.com</a> indicando tu apodo. También puedes reclamar ante la <a href="https://www.aepd.es" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
 <h2>Menores</h2>
 <p>La entrada con Google no está dirigida a menores de 14 años.</p>
@@ -31,7 +33,8 @@ button{font:600 16px system-ui,sans-serif;padding:10px 16px;border:1px solid #0b
 <script>
 (function(){var P='marejada:',b=document.getElementById('nc'),m=document.getElementById('ncm');function lee(k){try{return JSON.parse(localStorage.getItem(P+k))}catch(e){return null}}
 function pinta(){b.textContent=lee('sincuenta')===true?'Volver a contar este dispositivo':'No contar este dispositivo'}pinta();
-b.onclick=function(){var no=lee('sincuenta')!==true,v=lee('visita');try{localStorage.setItem(P+'sincuenta',JSON.stringify(no));if(no)localStorage.removeItem(P+'visita')}catch(e){}
-if(no&&v)fetch('https://kqceattxpviwufgognio.supabase.co/rest/v1/rpc/ct_cuenta',{method:'POST',headers:{apikey:'sb_publishable_9ZEGzokPGI-aRMUy0D7Upg_eSq4lx-U','content-type':'application/json'},body:JSON.stringify({p_visita:v,p_que:'borra'})}).catch(function(){});
+b.onclick=function(){var no=lee('sincuenta')!==true,v=lee('visita'),j=lee('jugador');try{localStorage.setItem(P+'sincuenta',JSON.stringify(no));if(no)localStorage.removeItem(P+'visita')}catch(e){}
+function pide(f,d){fetch('https://kqceattxpviwufgognio.supabase.co/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:'sb_publishable_9ZEGzokPGI-aRMUy0D7Upg_eSq4lx-U','content-type':'application/json'},body:JSON.stringify(d)}).catch(function(){})}
+if(no&&v)pide('ct_cuenta',{p_visita:v,p_que:'borra'});if(no&&j)pide('ct_juega',{p_jugador:j,p_que:'borra'});
 pinta();m.textContent=no?'Hecho. También se borra lo que ya había contado.':'Hecho.'}})();
 </script></body></html>
