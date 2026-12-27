@@ -60,7 +60,7 @@ Pasa entre las boyas y caza segundos antes de que el reloj llegue a cero. Tu mar
 
 El bronce es por llegar.
 
-En el mapa del menú cada fase tiene dos medallas: la del crono (cinta roja, según el tiempo que te sobra) y la de la clasificación en línea (cinta azul, para los tres primeros puestos). Si estás en la clasificación pero fuera del podio, se ve tu puesto.
+En el mapa del menú cada fase tiene tres medallas: la de la carrera (cinta de cuadros, para los tres primeros), la del crono (cinta roja, según el tiempo que te sobra) y la de la clasificación en línea (cinta azul, para los tres primeros puestos). Si estás en la clasificación pero fuera del podio, se ve tu puesto.
 
 | Qué | Tiempo |
 | --- | --- |
