@@ -112,7 +112,7 @@ export async function boot(){
  spray=GPU?new UM.Rociador(R,U,{jirones:tex(mi[1],{clamp:1,an:2})},Q):new Spray(U,{jirones:tex(mi[1],{clamp:1,an:2})},Q);wscene.add(spray.g);ro=new Rocion(spray);
  $('ls').textContent='Repostando motos';for(let i=0;i<TEAM.length;i++){const m=new CraftModel(TEAM[i],i===0,(i?1024:2048)>>(MOVIL?1:0));scene.add(m.g);const c=new Craft(m,i?{skill:31,t:0,lane:0}:null);c.i=i;crafts.push(c);prog(.85+.08*(i+1)/6);await frame()}me=crafts[0];
  post=GPU?new UM.Revelado(R):new Post(R,Q);post.fin.u.noi.value=noi;rrt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});o.refl.value=rrt.texture;o.scC.value=post.A.texture;o.scD.value=post.A.depthTexture;spray.u.scD.value=post.A.depthTexture;
- $('ls').textContent='Encendiendo el sol';await frame();await setCond(cond,si);prog(.95);
+ $('ls').textContent=cond==='noche'?'Encendiendo las farolas':'Encendiendo el sol';await frame();await setCond(cond,si);prog(.95);
  resize();addEventListener('resize',resize);controls();ui();toMenu();encaja();
  // prepara todos los programas en segundo plano, sin bloquear la gráfica, antes de dibujar nada
  if(GPU){grid();await prepara();if(R.M.err&&!arg.gpu){sinUltra();return}toMenu()}else for(const[s,rt]of[[scene,post.A],[wscene,post.B]]){R.setRenderTarget(rt);const p=R.compileAsync(s,cam);R.setRenderTarget(null);await Promise.race([p,new Promise(r=>setTimeout(r,20000))])}
