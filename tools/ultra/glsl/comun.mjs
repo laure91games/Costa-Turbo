@@ -43,9 +43,9 @@ vec3 lit(vec3 al,vec3 N,vec3 Ng,vec3 V,vec3 p,float rough,float ao,float spec,fl
 export const OCT=`vec2 octo(vec3 n){n/=abs(n.x)+abs(n.y)+abs(n.z);return n.y>=0.?n.xz:(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);}
 vec3 deocto(vec2 p){vec3 n=vec3(p.x,1.-abs(p.x)-abs(p.y),p.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x>=0.?1.:-1.,n.z>=0.?1.:-1.);return normalize(n);}
 `;
-// color; normal y velocidad (9 = quieto, se saca de la profundidad); color propio y oclusión del material
+// color; normal y velocidad (9 = quieto, se saca de la profundidad; 9 y 5 = además, sin desenfoque); color propio y oclusión del material
 export const SALIDA=`layout(location=0) out vec4 o0_;layout(location=1) out vec4 o1_;layout(location=2) out vec4 o2_;
-${OCT}void sale(vec3 c,float a,vec3 N,vec3 al,float ao,vec2 ve){if(a<.995&&a<=ign(gl_FragCoord.xy+17.))discard;o0_=vec4(clamp(c,vec3(0.),vec3(900.)),1.);o1_=vec4(octo(N),ve);o2_=vec4(sqrt(clamp(al,0.,1.)),clamp(ao,0.,1.));}
+${OCT}void sale(vec3 c,float a,vec3 N,vec3 al,float ao,vec2 ve){if(a<.995&&a<=ign(gl_FragCoord.xy+17.))discard;o0_=vec4(clamp(c,vec3(0.),vec3(900.)),1.);o1_=vec4(octo(N),a>1.5?vec2(9.,5.):ve);o2_=vec4(sqrt(clamp(al,0.,1.)),clamp(ao,0.,1.));}
 void sale(vec3 c,float a,vec3 N,vec3 al,float ao){sale(c,a,N,al,ao,vec2(9.));}
 `;
 export const OBJ=`layout(set=2,binding=0,std140) uniform O_{mat4 modelMatrix,pModel;vec4 nm0_,nm1_,nm2_;vec4 extra;};

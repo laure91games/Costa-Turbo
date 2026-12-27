@@ -7,7 +7,7 @@ const quad=new THREE.PlaneGeometry(2,2),cam=new THREE.OrthographicCamera(-1,1,1,
 export class Pass{constructor(fs,uniforms={},o={}){this.m=new THREE.ShaderMaterial({vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:fs,uniforms,depthTest:false,depthWrite:false,...o});this.u=this.m.uniforms;this.s=new THREE.Scene();const q=new THREE.Mesh(quad,this.m);q.frustumCulled=false;this.s.add(q)}
  render(r,t,f=0){r.setRenderTarget(t,f);r.render(this.s,cam)}}
 // Iluminación del mundo: sol con sombras estáticas en dos escalas, irradiancia SH, niebla del cielo, agua sobre el fondo
-export const WORLD=`uniform vec3 sun,sunL,sh[9];uniform samplerCube sky;uniform float fogB,time,uwOn;uniform highp sampler2DShadow smA,smB;uniform mat4 smMA,smMB;uniform sampler2D ter,caus,noi;
+export let WORLD=`uniform vec3 sun,sunL,sh[9];uniform samplerCube sky;uniform float fogB,time,uwOn;uniform highp sampler2DShadow smA,smB;uniform mat4 smMA,smMB;uniform sampler2D ter,caus,noi;
 float gSh=1.;
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 const vec2 PD[8]=vec2[8](vec2(-.326,-.406),vec2(-.840,-.074),vec2(-.696,.457),vec2(-.203,.621),vec2(.962,-.195),vec2(.473,-.480),vec2(.519,.767),vec2(.185,-.893));
@@ -22,13 +22,23 @@ vec3 under(vec3 E,vec3 Es,vec3 p,out vec3 Eo){float d=max(-p.y,0.);vec3 T=exp(-A
 vec3 lit(vec3 al,vec3 N,vec3 Ng,vec3 V,vec3 p,float rough,float ao,float spec,float rot){float nl=max(dot(N,sun),0.)*smoothstep(-.08,.10,dot(Ng,sun));float v=nl>.001?sunVis(p,Ng,rot)*gSh:0.;vec3 Es=sunL*nl*v,E=irr(N)*ao+sunL*max(sun.y,.1)*.055*ao*(1.-.5*N.y)*vec3(1.,.90,.76);if(p.y<0.){vec3 o;E=under(E,Es,p,o);Es=o;spec*=clamp(1.+p.y*4.,0.,1.);}
  vec3 c=al*.31831*(Es+E);vec3 h=normalize(V+sun);float a=rough*rough,a2=a*a,nh=max(dot(N,h),0.),nv=max(dot(N,V),.03),d=nh*nh*(a2-1.)+1.;float D=a2/(3.1416*d*d),k=a*.5;float G=.25/((nl*(1.-k)+k)*(nv*(1.-k)+k));float F=.04+.96*pow(1.-max(dot(h,V),0.),5.);c+=Es*min(D*G*F,12.)*spec;
  float Fe=(.04+max(1.-rough,.04)*pow(1.-nv,5.))*spec;vec3 R=reflect(-V,N);c+=textureLod(sky,vec3(R.x,abs(R.y),R.z),rough*7.).rgb*Fe*ao*ao;return c;}`;
+// ---- noche: las farolas alumbran con un mapa de luz (viaja en la textura de las cáusticas, que a oscuras sobran) y la luna, entre nubes, no echa sombras ----
+export let NOCHE=false;
+export function deNoche(){if(NOCHE)return;NOCHE=true;const c=(a,b)=>{const w=WORLD.replace(a,b);if(w===WORLD)throw new Error('noche: '+a);WORLD=w};
+ c(/float sunVis\(vec3 p[^\n]*/,'float sunVis(vec3 p,vec3 n,float rot){return 1.;}');c(/float sun1\(vec3 p[^\n]*/,'float sun1(vec3 p){return 1.;}');c(/if\(d>\.02\)\{vec2 u=[^\n]*?\}Eo=/,'Eo=');
+ c('// iluminación difusa',`vec3 farol(vec3 p,vec3 N){vec2 u=p.xz/${S.toFixed(1)}+.5;if(max(abs(u.x-.5),abs(u.y-.5))>.499)return vec3(0.);vec4 t=textureLod(caus,u,0.);float h=max(p.y-max(textureLod(ter,u,0.).r,0.),0.),k=1./(1.+h*h*.012);vec2 d=t.ba*2.-1.;float f=.32+.68*clamp(N.y*.85+dot(N.xz,d)*1.25,0.,1.);t.rg*=t.rg;return(vec3(1.,.60,.27)*t.r+vec3(.74,.88,1.)*t.g)*8.*k*f;}
+// iluminación difusa`);
+ c(';if(p.y<0.){vec3 o;E=under(',';vec3 Ef=farol(p,N);E+=Ef*ao;if(p.y<0.){vec3 o;E=under(');c('*Fe*ao*ao;return c;}','*Fe*ao*ao;c+=Ef*(.02+.40*pow(1.-nv,4.))*(1.-rough)*spec;return c;}');
+ WORLD+='\n#define irr(n) (irr(n)+farol(vW,n))\n'}
 // ---- parche para los materiales estándar de three: misma sombra y niebla ----
 let UW=null;export const setWorldUniforms=u=>{UW=u};
 THREE.ShaderChunk.lights_fragment_begin=THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );\n#ifdef MJW\n directLight.color*=sunVis(vWq,normalize(vNq),ign(gl_FragCoord.xy)*6.28);\n#endif');
 THREE.ShaderChunk.opaque_fragment+='\n#ifdef MJW\n if(vWq.y<-.05){float d=-vWq.y;gl_FragColor.rgb*=exp(-AB*d*1.6);}\n {vec3 V=vWq-cameraPosition;float D=length(V);gl_FragColor.rgb=applyFog(gl_FragColor.rgb,V/D,D,vWq.y);}\n#endif';
-export function worldMat(m){const old=m.onBeforeCompile;const ck='mj|'+(m.userData.key||'')+'|'+old.toString();m.customProgramCacheKey=()=>ck;m.defines={...(m.defines||{}),MJW:1};m.onBeforeCompile=(s,r)=>{if(old)old.call(m,s,r);Object.assign(s.uniforms,UW);
+export function worldMat(m){const old=m.onBeforeCompile;const nit=!!m.userData.nit,noc=NOCHE,ck='mj|'+(m.userData.key||'')+'|'+nit+old.toString();m.customProgramCacheKey=()=>ck;m.defines={...(m.defines||{}),MJW:1};m.onBeforeCompile=(s,r)=>{if(old)old.call(m,s,r);Object.assign(s.uniforms,UW);
   s.vertexShader='varying vec3 vWq,vNq;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);vec3 nq=objectNormal;\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;nq=mat3(instanceMatrix)*nq;\n#endif\nvWq=(modelMatrix*q).xyz;vNq=mat3(modelMatrix)*nq;}');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq,vNq;\n'+WORLD)};return m}
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWq,vNq;\n'+WORLD);
+  if(noc)s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>','irradiance+=farol(vWq,inverseTransformDirection(normal,viewMatrix));\n#include <lights_fragment_end>');
+  if(nit)s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','gl_FragColor.a=2.;')};return m} // alfa 2: lo que no se desenfoca al correr
 // ---------- carga ----------
 // Safari anterior al 17 no sabe decodificar sin premultiplicar la transparencia: ahí se usan imágenes normales
 let BMP=false;try{const c=document.createElement('canvas');c.width=c.height=1;createImageBitmap(c,{get premultiplyAlpha(){BMP=true;return 'none'}}).then(b=>b.close(),()=>{})}catch(e){BMP=false}

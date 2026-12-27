@@ -94,7 +94,7 @@ void main(){vec3 V=cameraPosition-vW;float D=length(V);V/=D;
  float back=pow(max(dot(-V,normalize(sun+N*.35)),0.),3.),cr=clamp(vW.y*.45+.2+a1.w*0.,0.,1.5)*vE;water+=${sc}*sunL*sh*(back*cr*.62+.05*cr*max(0.,1.-nv))*(1.-wf*.4);water+=${sc}*Ed*.13*clamp(wt,0.,1.);
  // reflejo: plano + cielo
  float sg=sqrt(var+.0003);float F=.02+.98*pow(1.-nv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));vec3 R=reflect(-V,N);R.y=abs(R.y)+sg*.28;R=normalize(R);vec3 rf=textureLod(sky,R,clamp(1.+log2(1.+sg*24.),0.,6.)).rgb;
- {vec4 q=reflM*vec4(vW.x,0.,vW.z,1.);vec2 ru=q.xy/q.w*.5+.5;ru.x+=dot(N.xz,vec2(viewMatrix[0][0],viewMatrix[2][0]))*.11;ru.y+=-abs(sl.x*V.x+sl.y*V.z)*.11-sg*.05;vec4 rr=textureLod(refl,clamp(ru,.002,.998),clamp(log2(1.+sg*30.),0.,3.));rf=mix(rf,rr.rgb/max(rr.a,.001),smoothstep(0.,1.,rr.a)*.97);}
+ {vec4 q=reflM*vec4(vW.x,0.,vW.z,1.);vec2 ru=q.xy/q.w*.5+.5;ru.x+=dot(N.xz,vec2(viewMatrix[0][0],viewMatrix[2][0]))*.11;ru.y+=-abs(sl.x*V.x+sl.y*V.z)*.11-sg*.05;vec4 rr=textureLod(refl,clamp(ru,.002,.998),clamp(log2(1.+sg*30.),0.,3.));rf=mix(rf,rr.rgb/clamp(rr.a,.001,1.),smoothstep(0.,1.,rr.a)*.97);}
  vec3 col=mix(water,rf,F);
  vec3 hv=normalize(V+sun);vec2 z=-hv.xz/hv.y-sl;float s2v=var*1.1+.0007;float pd=exp(-dot(z,z)/(2.*s2v))/(6.2832*s2v);float fh=.02+.98*pow(1.-max(dot(hv,V),0.),5.);col+=sunL*sh*min(fh*pd/(4.*pow(max(hv.y,.2),4.)*max(nv,.12)),40.);
  // espuma

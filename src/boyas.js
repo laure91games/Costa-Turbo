@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import {worldMat,LITE} from './gl.js';
 import {rng} from './world.js';
 export const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+// material de baliza: se queda nítida aunque el resto se desenfoque con la velocidad
+export const nit=o=>{const m=new THREE.MeshPhysicalMaterial(o);m.userData.nit=1;return m};
 // une varias piezas en una sola malla
 export const une=L=>{const P=[],N=[],U=[],I=[];for(const g of L){const o=P.length/3,p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));U.push(u.getX(i),u.getY(i))}if(g.index)for(const i of g.index.array)I.push(i+o);else for(let i=0;i<p.count;i++)I.push(i+o)}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setIndex(I);return q};
 // manda toda la pieza a un punto del dibujo, para darle un color liso
@@ -32,7 +34,7 @@ export function boyas(max=48){const{g,v}=torno(),W=512,H=1024,Y=y=>H*(1-v(y)*.96
   const f=x.createLinearGradient(0,Y(.17),0,Y(-.10));f.addColorStop(0,'rgba(24,26,16,0)');f.addColorStop(.55,'rgba(36,42,20,.50)');f.addColorStop(1,'rgba(30,36,20,.92)');x.fillStyle=f;x.fillRect(0,Y(.17),W,H-Y(.17));for(let i=0;i<700;i++){const w=Y(.12)+r()*r()*180;x.fillStyle=r()<.55?`rgba(66,78,34,${.25+r()*.4})`:`rgba(172,168,146,${.15+r()*.4})`;x.beginPath();x.arc(r()*W,w,1+r()*3.2,0,7);x.fill()}
   // franja de arriba: goma negra y color liso para las piezas sueltas
   x.fillStyle='#17191b';x.fillRect(0,0,W/2,H*.035);x.fillStyle=c;x.fillRect(W/2,0,W/2,H*.035)});
- const mk=(...a)=>{const m=new THREE.InstancedMesh(geo,worldMat(new THREE.MeshPhysicalMaterial({map:pinta(...a),roughness:.58,clearcoat:.10,clearcoatRoughness:.5})),max);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;return m};
+ const mk=(...a)=>{const m=new THREE.InstancedMesh(geo,worldMat(nit({map:pinta(...a),roughness:.58,clearcoat:.10,clearcoatRoughness:.5})),max);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;return m};
  // linternas: un punto de luz pequeño en cada boya
- const lin=c=>{const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.062,.066,.13,LITE?8:18).translate(0,1.37,0),worldMat(new THREE.MeshPhysicalMaterial({color:c,roughness:.18,clearcoat:.8,clearcoatRoughness:.1,emissive:c,emissiveIntensity:.8})),max);m.frustumCulled=false;m.castShadow=false;return m};
+ const lin=c=>{const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.062,.066,.13,LITE?8:18).translate(0,1.37,0),worldMat(nit({color:c,roughness:.18,clearcoat:.8,clearcoatRoughness:.1,emissive:c,emissiveIntensity:.8})),max);m.frustumCulled=false;m.castShadow=false;return m};
  return{R:mk('#c23a1c','#e0805f',11),Y:mk('#dda007','#f0cd6a',23),lR:lin('#ff3a1c'),lY:lin('#ffae1a')}}

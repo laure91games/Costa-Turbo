@@ -9,7 +9,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 - **Contrarreloj** de una vuelta, con clasificación en línea de hoy y de siempre
 - **Tu usuario**: se pide un apodo antes de la primera partida; si quieres, entras con Google y las medallas, los tiempos y el piloto pasan del ordenador al móvil
 - **Ocho lugares reales**, levantados con mapas públicos: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga, Punta Umbría, con su playa de mar y su playa de ría, la playa del Arenal de Burriana en pleno festival de música, la bahía de Santander con la península de la Magdalena, San Sebastián con la playa de la Concha y la ría de Vigo a la puesta de sol, con las Cíes al fondo
-- **Recorrido siempre a la vista**: corchera de flotadores a los dos lados (rojo a tu izquierda, amarillo a tu derecha), paneles de flechas en las curvas, la puerta siguiente iluminada y minimapa con rampas, atajos y rivales
+- **Recorrido siempre a la vista**: banderines por encima de la espuma y corchera de flotadores a los dos lados (rojos y cuadrados a tu izquierda, amarillos y en punta a tu derecha), paneles de flechas en las curvas, la puerta siguiente iluminada y minimapa con rampas, atajos y rivales
 - **Vista del circuito** antes de cada salida, con los puntos de interés marcados, y vuelo por los sitios más reconocibles
 - Física propia: turbina que se llena y se vacía, casco que cantea y muerde el agua, pantocazos contra las olas, estelas que mueven a las demás motos, choques con daños y caídas
 - El agua que levanta cada moto, rivales incluidas, nace como láminas que se rompen en hilos y gotas y deja espuma donde cae
@@ -63,8 +63,8 @@ En el mapa del menú cada fase tiene dos medallas: la del crono (cinta roja, seg
 | Qué | Tiempo |
 | --- | --- |
 | Pasar una puerta | +1,5 s |
-| Bandera naranja | +1 s |
-| Bandera amarilla o globo | +5 s |
+| Bandera azul | +1 s |
+| Bandera verde o globo | +5 s |
 | Cinco puertas seguidas | +3 s |
 | Saltarse una puerta | −3 s |
 
@@ -172,6 +172,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/vuelo.js` | Vuelo de presentación del circuito antes de la salida |
 | `src/crono.js` | Reglas del contrarreloj: puertas, objetos, rachas y medallas |
 | `src/boyas.js` | Boyas de las puertas |
+| `src/banderas.js` | Banderines que marcan el recorrido |
 | `src/balizas.js` | Corchera, paneles de curva y luces de la puerta siguiente |
 | `src/festival.js`, `src/musica.js` | Festival de Burriana: escenarios, pantallas, focos, público, noria, fuegos artificiales y su música sintetizada |
 | `src/pista.js` | Barreras y arco del atajo |
