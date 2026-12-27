@@ -2,6 +2,9 @@ import {PRUEBA} from './world.js';
 // Clasificación en línea del contrarreloj (Supabase). La clave es pública: la base solo admite estas funciones
 export const BASE='https://kqceattxpviwufgognio.supabase.co/',URL_=BASE+'rest/v1/rpc/',KEY='sb_publishable_9ZEGzokPGI-aRMUy0D7Upg_eSq4lx-U';
 const get=k=>{try{return JSON.parse(localStorage.getItem('marejada:'+k))}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem('marejada:'+k,JSON.stringify(v))}catch(e){}};
+// temporada: al subir el número, cada equipo aparta sus marcas, medallas y nivel de los rivales y empieza de cero; el apodo, el piloto y los ajustes se quedan
+const TEMPORADA=2,STATS=['crono9','crono8','crono7','crono6','carreras7','vuelta7','medallas','puestos','nivel2','nivel'];
+if(get('temporada')!==TEMPORADA){const v={},a=get('aparte');for(const k of STATS){const x=get(k);if(x!=null)v[k]=x;try{localStorage.removeItem('marejada:'+k)}catch(e){}if(a)delete a[k]}if(Object.keys(v).length)set('antes',v);if(a)set('aparte',a);set('temporada',TEMPORADA)}
 const nuevo=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));let id=get('jugador');
 // el identificador del jugador es su llave: al entrar con Google pasa a ser el de su cuenta
 export const quien=()=>id,soy=v=>{id=/^[0-9a-f-]{36}$/.test(v||'')?v:nuevo();set('jugador',id)};if(!/^[0-9a-f-]{36}$/.test(id||''))soy();
