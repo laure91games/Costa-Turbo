@@ -3,7 +3,7 @@
 const PIX=.72,PASOS=[1,.94,.88,.82,.76,.7,.64,.58,.5],prop=(s,b)=>(1-PIX+PIX*s*s)/(1-PIX+PIX*b*b); // PIX: parte del coste que depende de los píxeles
 export class Ritmo{
  // pon(s): aplica la escala · ini: lo que funcionó la última vez {T,k,s}
- constructor(pon,ini){this.pon=pon;this.T=0;this.k=1;this.s=1;this.ini=ini;this.D=[];this.ult=0;this.tF=0;this.c=this.j=0;this.veto=-1e9;this.pena=3000;this.baja=-1e9;this.calma=0;this.mal=0;this.nueva(0)}
+ constructor(pon,ini,min=.76){this.pon=pon;this.min=min;this.techo=2;this.T=0;this.k=1;this.s=1;this.ini=ini;this.D=[];this.ult=0;this.tF=0;this.c=this.j=0;this.subida=this.techoT=-1e9;this.veto=-1e9;this.pena=3000;this.baja=-1e9;this.calma=0;this.mal=0;this.nueva(0)}
  nueva(t){this.n=this.tar=0;this.t0=this.ok0=t}
  // tras cargar, cambiar de pantalla o de resolución hay cuadros lentos que no dicen nada
  espera(ms){this.calma=Math.max(this.calma,this.ult+ms);this.nueva(this.ult);this.mal=0}
@@ -20,14 +20,16 @@ export class Ritmo{
   this.tF=t;if(this.T&&t>this.calma){this.n++;if(q>(this.k+.5)*T)this.tar++;if(this.n>=24&&t-this.t0>700)this.juzga(t)}return true}
  juzga(t){const f=this.tar/this.n,P=this.k*this.T,c=this.c;if(f>.14){if(++this.mal>1||f>.45){this.mal=0;this.lento(t,P,c)}}else if(f<.05&&t-this.ok0>2600){this.holgado(t,P,c)}if(f<=.14)this.mal=0;if(f>.05)this.ok0=t;this.n=this.tar=0;this.t0=t}
  cabe(c,P,min){for(const s of PASOS)if(s>=min&&c*prop(s,this.s)<P)return s;return 0}
- lento(t,P,c){this.ok0=t;if(!c)this.sube(t);const alto=this.k<this.max(),min=alto?.76:.5;
+ lento(t,P,c){this.ok0=t;if(!c)this.sube(t);const alto=this.k<this.max(),min=alto?this.min:.5;
+  // si acaba de subir la resolución y no ha cabido, no se vuelve a probar hasta dentro de un rato
+  if(t-this.subida<9000){this.techo=this.s;this.techoT=t}
   // si la gráfica va sobrada, el freno es el procesador: bajar la resolución no serviría
   if((c&&c<P*.62||this.j>P*.9)&&alto){do this.k++;while(this.k<this.max()&&this.j>this.k*this.T*.85);this.sube(t);return}
   let s=c?this.cabe(c*1.02,P*.86,min):0;if(!s||s>=this.s)s=PASOS.find(x=>x<this.s-.01&&x>=min)||0;
-  if(s&&(!alto||!c||c*prop(s,this.s)<P*.97))this.fija(s);else if(alto){const b=this.s;this.k++;this.sube(t);if(c){const z=this.cabe(c,this.k*this.T*.8,.76)||.76;this.fija(z)}else this.fija(Math.min(1,b+.12))}else if(s)this.fija(s)}
+  if(s&&(!alto||!c||c*prop(s,this.s)<P*.97))this.fija(s);else if(alto){const b=this.s;this.k++;this.sube(t);if(c){const z=this.cabe(c,this.k*this.T*.85,this.min)||this.min;this.fija(z)}else this.fija(Math.min(1,b+.12))}else if(s)this.fija(s)}
  // si falla justo después de haber subido el ritmo, se espera cada vez más antes de volver a probar
  sube(t){this.pena=t-this.baja<12000?Math.min(240000,this.pena*3):3000;this.veto=t}
- holgado(t,P,c){this.ok0=t;if(t-this.veto>this.pena)for(let j=c?1:Math.max(1,this.k-1);j<this.k;j++){const Q=j*this.T;if(this.j>Q*.8)continue;const s=c?this.cabe(c,Q*.8,Q<6.4?.94:.76):this.s>.99?.94:0;if(s){this.k=j;this.fija(s);this.baja=t;return}}
-  if(this.s<.99&&(c||t-this.veto>this.pena)){const s=c?this.cabe(c,P*.8,this.s+.01):PASOS.filter(x=>x>this.s+.01).at(-1);if(s&&s>this.s)this.fija(s)}}
+ holgado(t,P,c){this.ok0=t;if(t-this.veto>this.pena)for(let j=c?1:Math.max(1,this.k-1);j<this.k;j++){const Q=j*this.T;if(this.j>Q*.8)continue;const s=c?this.cabe(c,Q*(Q<6.4?.8:.96),Q<6.4?.94:this.min):this.s>.99?.94:0;if(s){this.k=j;this.fija(s);this.baja=t;return}}
+  if(this.s<.99&&(c||t-this.veto>this.pena)){if(t-this.techoT>60000)this.techo=2;const s=c?this.cabe(c,P*.88,this.s+.01):PASOS.filter(x=>x>this.s+.01).at(-1);if(s&&s>this.s&&s<this.techo){this.fija(s);this.subida=t}}}
  estado(){return{T:+this.T.toFixed(2),k:this.k,s:this.s}}
 }

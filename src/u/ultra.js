@@ -53,7 +53,7 @@ export class Ultra{
  cuadro(o){const M=this.M,d=this.d,q=M.q,U=this.U=o.U,cam=this.cam=o.cam,Q=this.Q;M.n++;M.oI=0;M.info.dib=M.info.tri=0;this.cu++;const cut=o.cut||this.primero;this.primero=0;
   // sombras fijas pendientes: cada una en su propio envío, porque comparten la lista de rocas
   for(const[k,x,z,h,prep]of this.cola.splice(0)){prep?.(x,z,h);const j=d.createCommandEncoder(),S=M.lista(o.shScene),[p,v]=this.orto(x,0,z,h,1300,k==='A'?Q.sh:this.nB);this.sombra(j,k,p,v,S,k==='B'?null:new THREE.Frustum().setFromProjectionMatrix(new M4().multiplyMatrices(p,v)));q.writeBuffer(M.oB,0,M.oA,0,Math.min(M.oI,M.oN)*64);q.submit([j.finish()])}
-  const e=d.createCommandEncoder(),t=U.time.value,sz=(r,x,y,z=1)=>r.dispatchWorkgroups(Math.ceil(x),Math.ceil(y),z);
+  const e=d.createCommandEncoder(),cro=this.crono(e),t=U.time.value,sz=(r,x,y,z=1)=>r.dispatchWorkgroups(Math.ceil(x),Math.ceil(y),z);
   if(this.mide)this.reloj(e);
   // cámara: proyección con el fondo en el infinito y la precisión repartida
   const P=new M4(),f=1/Math.tan(cam.fov*Math.PI/360),nr=cam.near,asp=this.w/this.h;P.set(f/asp,0,0,0,0,f,0,0,0,0,0,nr,0,0,-1,0);const V=cam.matrixWorldInverse,VP0=new M4().multiplyMatrices(P,V),iVP=VP0.clone().invert(),i8=this.cu%(this.W>this.w*1.1?32:16)+1;this.jx=o.quieto?0:halt(i8,2)-.5;this.jy=o.quieto?0:halt(i8,3)-.5;const PJ=P.clone();PJ.elements[8]=-2*this.jx/this.w;PJ.elements[9]=2*this.jy/this.h;if(cut)this.pVP.copy(VP0);
@@ -80,7 +80,10 @@ export class Ultra{
   this.haces(e,iVP,cam,U,o);
   // transparencias, marcas y agua pulverizada
   this.et='transp';{const r=RP([[this.cM.view]],this.z.view,'lee');M.pasa(r,tr,'t',this.gP[0].g,frM);if(this.aj.sp!==0)this.rocio(r,o);M.pasa(r,W,'t',this.gP[0].g,frM);r.end()}
-  this.revela(e,o,VP0,iVP,cut);if(this.mide)e.fin();q.submit([e.finish()]);this.pVP.copy(VP0);this.pcam.copy(cam.position);this.pt=t;this.dsp.reverse()}
+  this.revela(e,o,VP0,iVP,cut);if(this.mide)e.fin();cro?.fin();q.submit([e.finish()]);cro?.lee();this.pVP.copy(VP0);this.pcam.copy(cam.position);this.pt=t;this.dsp.reverse()}
+ // lo que ocupa a la gráfica un cuadro entero, medido uno de cada cinco: alMedir(ms)
+ crono(e){if(!this.alMedir||this.mide||this.cu%5||this.cQ?.o)return null;const d=this.d;if(!this.cQ){if(!d.features.has('timestamp-query'))return null;this.cQ={s:d.createQuerySet({type:'timestamp',count:2}),b:d.createBuffer({size:16,usage:BU.QUERY_RESOLVE|BU.COPY_SRC}),r:d.createBuffer({size:16,usage:BU.COPY_DST|BU.MAP_READ}),o:0}}const C=this.cQ,m=i=>e.beginComputePass({timestampWrites:{querySet:C.s,beginningOfPassWriteIndex:i}}).end();m(0);
+  return{fin(){m(1);e.resolveQuerySet(C.s,0,2,C.b,0);e.copyBufferToBuffer(C.b,0,C.r,0,16)},lee:()=>{C.o=1;C.r.mapAsync(GPUMapMode.READ).then(()=>{const[a,b]=new BigInt64Array(C.r.getMappedRange()),v=Number(b-a)/1e6;C.r.unmap();C.o=0;if(v>0)this.alMedir(v)}).catch(()=>{C.o=2})}}}
  // cuánto tarda cada pase en la gráfica (pruebas): R.mide=1 y después await R.tiempos()
  reloj(e){const d=this.d,Q=this.qs??=d.createQuerySet({type:'timestamp',count:256}),N=this.qn=[];for(const k of['beginRenderPass','beginComputePass']){const f=e[k].bind(e);e[k]=(o={})=>{const i=N.length;if(i>127)return f(o);N.push(o.label||this.et||k.slice(5,7)+i);this.et=null;return f({...o,timestampWrites:{querySet:Q,beginningOfPassWriteIndex:i*2,endOfPassWriteIndex:i*2+1}})}}this.qb??=d.createBuffer({size:2048,usage:BU.QUERY_RESOLVE|BU.COPY_SRC});this.qr??=d.createBuffer({size:2048,usage:BU.COPY_DST|BU.MAP_READ});e.fin=()=>{e.resolveQuerySet(Q,0,Math.min(256,N.length*2),this.qb,0);e.copyBufferToBuffer(this.qb,0,this.qr,0,2048)}}
  async tiempos(){const N=this.qn;await this.qr.mapAsync(GPUMapMode.READ);const A=new BigInt64Array(this.qr.getMappedRange()),o={};N.forEach((n,i)=>{o[n]=(o[n]||0)+Number(A[i*2+1]-A[i*2])/1e6});this.qr.unmap();return o}
