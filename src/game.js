@@ -335,7 +335,7 @@ const GRA={amanecer:{sat:1.07,con:1.10,ex:.96,tint:[.975,1.015,1],aire:.0007},ma
 // si la gráfica no traga el motor Ultra, se vuelve a la calidad Alta en vez de dejar la pantalla en negro
 function sinUltra(){yendo=true;store.set('q','alta');location.reload()}
 function drawU(dt){{const n=cam.position.y>90?1:.12;if(cam.near!==n){cam.near=n;cam.updateProjectionMatrix()}U.fogB.value=C.fog*(cam.position.y>90?.45:1)}U.time.value=time;cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
- if(Math.hypot(cam.position.x-smPos.x,cam.position.z-smPos.y)>70){R.sol('A',cam.position.x+Math.sin(camYaw)*90,cam.position.z+Math.cos(camYaw)*90,330,(x,z,h)=>rocks.fillShadow(x,z,h));smPos.set(cam.position.x,cam.position.z)}
+ if(Math.hypot(cam.position.x-smPos.x,cam.position.z-smPos.y)>105){R.sol('A',cam.position.x+Math.sin(camYaw)*90,cam.position.z+Math.cos(camYaw)*90,330,(x,z,h)=>rocks.fillShadow(x,z,h));smPos.set(cam.position.x,cam.position.z)}
  ocean.update(cam,R.h);rocks.cull(cam);costa?.cull(cam);arb.cull(cam);for(const c of crafts)if(c!==me){const D=c.p.distanceTo(cam.position);c.m.lod(D<70,D<24)}
  K.copy(cam.position).addScaledVector(U.sun.value,5000).project(cam);const beh=U.sun.value.dot(cam.getWorldDirection(tgt))<=0;sunS.set(K.x*.5+.5,K.y*.5+.5,beh?-1:1);
  const lej=new Set(crafts.filter(c=>c.m.g.visible&&c.p.distanceToSquared(cam.position)>8100).map(c=>c.m.g)),g=GRA[cond],fz=arg.quieto?0:calm?0:.15;post.seca(dt);F.copy(me.p);
