@@ -8,11 +8,13 @@ if(get('temporada')!==TEMPORADA){const v={},a=get('aparte');for(const k of STATS
 const nuevo=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));let id=get('jugador');
 // el identificador del jugador es su llave: al entrar con Google pasa a ser el de su cuenta
 export const quien=()=>id,soy=v=>{id=/^[0-9a-f-]{36}$/.test(v||'')?v:nuevo();set('jugador',id)};if(!/^[0-9a-f-]{36}$/.test(id||''))soy();
-export const apodo={get:()=>get('apodo')||'',set:v=>set('apodo',v)};
+let mem='';export const apodo={get:()=>get('apodo')||mem,set:v=>{set('apodo',v);mem=v&&get('apodo')!==v?v:''}};
 export async function rpc(f,b,tk){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(URL_+f,{method:'POST',headers:{apikey:KEY,'content-type':'application/json',...(tk&&{authorization:'Bearer '+tk})},body:JSON.stringify(b),signal:c.signal});if(!r.ok)throw Object.assign(new Error(r.status),{st:r.status});return await r.json()}finally{clearTimeout(t)}}
 export const lista=(pr,hoy,n=20)=>rpc('ct_lista',{p_prueba:PRUEBA[pr].id,p_hoy:hoy,p_jugador:id,p_n:n});
 export const envia=(ap,pr,c)=>rpc('ct_pon',{p_jugador:id,p_apodo:ap,p_prueba:PRUEBA[pr].id,p_meta:c.done===1,p_sobra:c.done===1?+c.left.toFixed(2):0,p_tiempo:+c.el.toFixed(2),p_puertas:c.pass,p_fallos:c.miss,p_aros:c.aros,p_relojes:c.relojes,p_rachas:c.rachas});
 export const apoda=a=>rpc('ct_apoda',{p_jugador:id,p_apodo:a});
+// apodo elegido sin conexión, todavía sin registrar
+export const pend=v=>v===undefined?!!get('apodoP'):set('apodoP',v||null);
 export const ERR={apodo:'El apodo debe tener entre 2 y 16 letras o números.',apodo_no:'Ese apodo no se admite. Prueba con otro.',ocupado:'Ese apodo ya lo usa otra persona. Prueba con otro.',espera:'Espera unos segundos y vuelve a publicar.',datos:'La marca no se ha podido validar.'};
 export const RED='No se puede conectar con la clasificación. Tu marca sigue guardada en este ordenador.';
 // pinta la lista; textContent siempre, porque los apodos los escribe la gente

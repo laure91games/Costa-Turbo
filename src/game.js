@@ -211,7 +211,7 @@ function best(){const B=marcas(),V=carreras(),M=PRUEBA.map((_,k)=>medalla(k)),D=
 const MAPA={calas:[1139.7,1289.8,68.5,88,0],nerja:[876,1301,53.5,95.5,-50],sevilla:[576,1182,1,53,0],malaga:[798.8,1305.5,28,95.5,-50],umbria:[437.4,1214,1,72,0],burriana:[1401.9,739.4,77,38,0],santander:[896,107,39,3.2,-50],donostia:[1126,133,56,5.2,0],vigo:[240,296,1,28,0]};
 // cada lugar real se carga aparte: se guarda la salida y se recarga la página
 function viaja(k,p,l){const v={k,p,l,t:Date.now()};busy=true;store.set('salida',v);if(!store.get('salida',null))location.hash='s-'+k+'-'+p+'-'+l;document.body.classList.add('sw');setTimeout(()=>location.reload(),arg.stop?0:260)}
-function juega(k,p=prueba){if(busy)return;pantalla();prueba=p;store.set('prueba',p);const l=sitio(p);if(l!==lugar)viaja(k,p,l);else start(k,1)}
+function juega(k,p=prueba){if(busy)return;if(!RK.apodo.get()){US.pide(()=>juega(k,p));return}pantalla();prueba=p;store.set('prueba',p);const l=sitio(p);if(l!==lugar)viaja(k,p,l);else start(k,1)}
 const corre=p=>juega('crono',p),suelta=k=>juega(k);
 function say(a,b='',t=1.4){$('m1').textContent=a;$('m2').textContent=b;$('msg').classList.add('on');msgT=t}
 function rank(){return crafts.filter(c=>c.m.g.visible).sort((a,b)=>(a.fin||1e9)-(b.fin||1e9)||b.prog-a.prog)}

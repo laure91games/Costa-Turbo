@@ -7,7 +7,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 - **Nueve circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, barreras que se rodean o se saltan y atajos
 - **Carrera contra cinco rivales** que buscan el rebufo, adelantan, cierran la puerta y se equivocan. Su nivel sube si ganas y baja si te quedas atrás
 - **Contrarreloj** de una vuelta, con clasificación en línea de hoy y de siempre
-- **Tu usuario**: apodo y, si quieres, entrada con Google para que las medallas, los tiempos y el piloto pasen del ordenador al móvil. El juego no pide cuenta para jugar
+- **Tu usuario**: se pide un apodo antes de la primera partida; si quieres, entras con Google y las medallas, los tiempos y el piloto pasan del ordenador al móvil
 - **Ocho lugares reales**, levantados con mapas públicos: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga, Punta Umbría, con su playa de mar y su playa de ría, la playa del Arenal de Burriana en pleno festival de música, la bahía de Santander con la península de la Magdalena, San Sebastián con la playa de la Concha y la ría de Vigo a la puesta de sol, con las Cíes al fondo
 - **Recorrido siempre a la vista**: corchera de flotadores a los dos lados (rojo a tu izquierda, amarillo a tu derecha), paneles de flechas en las curvas, la puerta siguiente iluminada y minimapa con rampas, atajos y rivales
 - **Vista del circuito** antes de cada salida, con los puntos de interés marcados, y vuelo por los sitios más reconocibles
