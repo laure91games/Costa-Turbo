@@ -15,6 +15,7 @@ Brezo y cesped: ThatchedRoof001A y Grass001, de ambientCG (ambientcg.com), licen
 Ventanas, puertas, rejas, toldos y locales de las fachadas: dibujados para este juego con esos materiales.
 Motor 3D: three.js r170, licencia MIT (lib/three-license.txt). El modo Ultra dibuja con un motor propio sobre WebGPU;
 sus sombreadores se convierten con glslang (BSD) y naga (MIT/Apache 2.0), que no se incluyen en el juego.
+Cuadros movibles del panel: Sortable 1.15.6, de RubaXa y owenm, licencia MIT (lib/sortable.complete.esm.js).
 Tipografia: Saira Condensed, licencia SIL OFL 1.1.
 Moto, animacion, terreno, pueblo, oceano y sonido: creados para este juego.
 
