@@ -1,6 +1,6 @@
 // Agua pulverizada (gotas, jirones de lámina, neblina), lluvia y posproceso cinematográfico
 import * as THREE from 'three';
-import {Pass,WORLD,LITE} from './gl.js';
+import {Pass,WORLD,LITE,NOCHE} from './gl.js';
 import {clamp} from './world.js';
 const MAX=[9000,1500,520]; // gotas, jirones de lámina, neblina
 const P1=16; // datos por partícula: x y z tamaño | vx vy vz vida total | vida opacidad azar suelo | eje x y z, dibujo
@@ -11,7 +11,7 @@ export class Spray{
  constructor(U,tx,q){this.qs=q.spray;this.qj=Math.min(1,.32+q.spray*.85);this.k=[MAX[0]*q.spray,MAX[1]*this.qj,MAX[2]*Math.min(1,q.spray*1.2)].map(Math.round);this.g=new THREE.Group();this.t=0;this.q=this.k.map(n=>({n,i:0,a:new Float32Array(n*P1),live:0}));
   const base={uniforms:null,transparent:true,depthWrite:false,depthTest:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};
   this.u={...U,sp:{value:tx.jirones},scD:{value:null},res:{value:new THREE.Vector2()},nf:{value:new THREE.Vector2()},shade:{value:1},vcam:{value:new THREE.Vector3()}};
-  const LIT=`uniform float shade;vec3 light(vec3 V,vec3 p,float sv){float mu=max(dot(-V,sun),0.);vec3 a=irr(vec3(0.,1.,0.))*.62+irr(normalize(vec3(-V.x,.2,-V.z)))*.55;float ph=.36+pow(mu,5.)*.7+pow(mu,48.)*1.6;vec3 s=mix(vec3(dot(sunL,vec3(.33))),sunL,.8);return .32*a+s*sv*ph*.28;}
+  const LIT=`${NOCHE?'#undef irr\n#define irr(n) (irr(n)+farol(p,n))\n':''}uniform float shade;vec3 light(vec3 V,vec3 p,float sv){float mu=max(dot(-V,sun),0.);vec3 a=irr(vec3(0.,1.,0.))*.62+irr(normalize(vec3(-V.x,.2,-V.z)))*.55;float ph=.36+pow(mu,5.)*.7+pow(mu,48.)*1.6;vec3 s=mix(vec3(dot(sunL,vec3(.33))),sunL,.8);return .32*a+s*sv*ph*.28;}
   uniform sampler2D scD;uniform vec2 res,nf;float eyeD(){float z=textureLod(scD,gl_FragCoord.xy/res,0.).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}`;
   const VH=`uniform vec2 res;attribute vec4 a,b,c,d;varying float vA,vS,vE,vK;varying vec2 vU;varying vec3 vW;`;
   const mk=(i,vs,fs)=>{const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);const ib=new THREE.InstancedInterleavedBuffer(this.q[i].d=new Float32Array(this.k[i]*P1),P1).setUsage(35048);['a','b','c','d'].forEach((n,j)=>g.setAttribute(n,new THREE.InterleavedBufferAttribute(ib,4,j*4)));g.instanceCount=0;const m=new THREE.Mesh(g,new THREE.ShaderMaterial({...base,uniforms:this.u,vertexShader:VH+vs,fragmentShader:'precision highp float;'+WORLD+LIT+'varying float vA,vS,vE,vK;varying vec2 vU;varying vec3 vW;'+fs}));m.frustumCulled=false;m.renderOrder=8+i;this.q[i].m=m;this.q[i].ib=ib;this.g.add(m)};

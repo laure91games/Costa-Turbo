@@ -37,7 +37,12 @@ const TOMAS={
  vigo:[{d:[-330,800,-1010],h:[-230,780,-1040],m:[10,0,20],f:55,s:2.5},
   {d:[-300,20,560],h:[-390,26,600],m:[-566,52,620],n:[-590,60,700],f:56,s:2.7,t:'Puente de Rande'},
   {d:[250,30,-60],h:[330,42,-90],m:[470,96,-640],f:42,s:2.5,t:'Monte de A Guía'},
-  {d:[-10,12,372],h:[70,16,338],m:[600,16,170],n:[1200,40,-40],f:44,s:3,t:'Las bateas y, al fondo, las Cíes'}]};
+  {d:[-10,12,372],h:[70,16,338],m:[600,16,170],n:[1200,40,-40],f:44,s:3,t:'Las bateas y, al fondo, las Cíes'}],
+ bilbao:[{d:[660,780,-800],h:[560,760,-850],m:[10,0,-10],f:54,s:2.5},
+  {d:[-606,7,-600],h:[-622,6,-655],m:[-630,18,-740],n:[-590,30,-735],f:56,s:2.4,t:'Zubizuri y las torres Isozaki'},
+  {d:[-400,13,-128],h:[-505,9,-232],m:[-440,20,-345],n:[-540,22,-385],f:54,s:3,t:'Museo Guggenheim y puente de La Salve'},
+  {d:[500,15,196],h:[430,12,142],m:[320,26,60],n:[280,30,49],f:52,s:2.5,t:'La grúa Carola'},
+  {d:[560,10,256],h:[604,7,340],m:[652,26,448],f:58,s:2.6,t:'Puente Colgante'}]};
 // lo que se señala en la vista general: [nombre, x, altura, z]
 const SITIOS={calas:[['El faro',185,66,-218],['El pueblo',60,30,428],['El paso estrecho',-140,4,160],['El farallón',65,9,-125]],
  nerja:[['Balcón de Europa',258,18,-10],['Playa Carabeo',12,5,222],['Carabeo 60',64,30,232],['El Cototo',-100,9,221],['Carabeillo',-150,5,362],['Playa de Burriana',-420,4,545],['El Ayo',-590,8,744]],
@@ -47,7 +52,8 @@ const SITIOS={calas:[['El faro',185,66,-218],['El pueblo',60,30,428],['El paso e
  burriana:[['Escenario grande',186,26,-228],['Escenario de la playa',118,16,62],['La noria',104,58,330],['El espigón',-330,5,415],['Far Negre',-92,10,-491],['El puerto',560,8,-330]],
  santander:[['Palacio de la Magdalena',-128,62,64],['Playa de la Magdalena',190,6,-52],['Bikini',-70,6,-150],['Isla de la Torre',222,14,-326],['Faro de la Cerda',-287,26,-158],['El Camello',470,6,110],['El Sardinero',960,26,330],['Isla de Mouro',-787,36,432]],
  donostia:[['La Concha',-560,8,-440],['Ondarreta',250,8,-400],['Palacio de Miramar',48,42,-588],['Monte Igueldo',828,205,54],['Isla de Santa Clara',100,54,85],['Monte Urgull',-593,152,398],['El ayuntamiento',-812,42,68],['El puerto',-530,10,190]],
- vigo:[['Puente de Rande',-566,108,620],['Las bateas',280,6,330],['Monte de A Guía',470,150,-640],['Marina Dávila',770,10,-500],['Astilleros de Teis',-330,34,-400],['Playa de Rande',-392,6,34],['Hacia las islas Cíes',900,10,170],['Domaio',30,12,800]]};
+ vigo:[['Puente de Rande',-566,108,620],['Las bateas',280,6,330],['Monte de A Guía',470,150,-640],['Marina Dávila',770,10,-500],['Astilleros de Teis',-330,34,-400],['Playa de Rande',-392,6,34],['Hacia las islas Cíes',900,10,170],['Domaio',30,12,800]],
+ bilbao:[['Zubizuri',-640,26,-727],['Museo Guggenheim',-447,52,-338],['Torre Iberdrola',-186,178,-214],['Puente de Deusto',-177,36,-27],['Palacio Euskalduna',135,50,-60],['San Mamés',548,66,-45],['La Carola',280,66,49],['Zorrozaurre',60,16,136],['Puente Colgante',652,64,448]]};
 const FIN=3.1,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),suave=t=>t*t*(3-2*t);
 export class Vuelo{
  constructor(k,U,esc,quieto){this.T=quieto?TOMAS[k].slice(0,1):TOMAS[k];this.quieto=quieto;this.k=k;this.i=-1;this.t=0;this.ya=0;

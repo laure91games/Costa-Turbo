@@ -26,9 +26,15 @@ vec3 lit(vec3 al,vec3 N,vec3 Ng,vec3 V,vec3 p,float rough,float ao,float spec,fl
 export let NOCHE=false;
 export function deNoche(){if(NOCHE)return;NOCHE=true;const c=(a,b)=>{const w=WORLD.replace(a,b);if(w===WORLD)throw new Error('noche: '+a);WORLD=w};
  c(/float sunVis\(vec3 p[^\n]*/,'float sunVis(vec3 p,vec3 n,float rot){return 1.;}');c(/float sun1\(vec3 p[^\n]*/,'float sun1(vec3 p){return 1.;}');c(/if\(d>\.02\)\{vec2 u=[^\n]*?\}Eo=/,'Eo=');
- c('// iluminación difusa',`vec3 farol(vec3 p,vec3 N){vec2 u=p.xz/${S.toFixed(1)}+.5;if(max(abs(u.x-.5),abs(u.y-.5))>.499)return vec3(0.);vec4 t=textureLod(caus,u,0.);float h=max(p.y-max(textureLod(ter,u,0.).r,0.),0.),k=1./(1.+h*h*.012);vec2 d=t.ba*2.-1.;float f=.32+.68*clamp(N.y*.85+dot(N.xz,d)*1.25,0.,1.);t.rg*=t.rg;return(vec3(1.,.60,.27)*t.r+vec3(.74,.88,1.)*t.g)*8.*k*f;}
+ c('// iluminación difusa',`uniform vec4 foc[2];
+// luz de noche en un punto: resplandor de la ciudad, faro de la moto propia y farolas
+vec3 farol(vec3 p,vec3 N){vec3 e=vec3(.150,.140,.150)*(.7+.3*N.y),l=p-foc[0].xyz;float q=max(length(l),.5);l/=q;e+=vec3(1.,.97,.90)*foc[0].w*smoothstep(.84,.985,dot(l,foc[1].xyz))/(1.+q*q*.0045)*(.30+.70*max(dot(N,-l),0.))*smoothstep(.5,3.,q);vec2 u=p.xz/${S.toFixed(1)}+.5;if(max(abs(u.x-.5),abs(u.y-.5))>.499)return e*.5;vec4 t=textureLod(caus,u,0.);float h=max(p.y-max(textureLod(ter,u,0.).r,0.),0.),k=1./(1.+h*h*.012);vec2 d=t.ba*2.-1.;float f=.32+.68*clamp(N.y*.85+dot(N.xz,d)*1.25,0.,1.);t.rg*=t.rg;return e+(vec3(1.,.60,.27)*t.r+vec3(.74,.88,1.)*t.g)*8.*k*f;}
+// suelo recién llovido: se oscurece y cada farola deja su reflejo alargado hacia quien mira
+vec3 charco(vec3 c,vec3 al,vec3 V,vec3 p){vec3 o=cameraPosition-p;float q=textureLod(noi,p.xz/7.3,0.).a,q2=textureLod(noi,p.xz/1.7,0.).r,w=mix(.10,1.,smoothstep(.50,.70,q))*smoothstep(.52,.28,1.-min(al.r,min(al.g,al.b))/max(max(al.r,al.g),.004));if(w<.02||o.y<.1)return c;vec2 d=-o.xz/max(o.y,.8);vec3 r=vec3(0.);
+ for(int i=0;i<4;i++){float s=3.2+float(i)*1.6;vec2 u=(p.xz+d*s+(q2-.5)*1.6)/${S.toFixed(1)}+.5;vec4 t=textureLod(caus,u,0.);t.rg*=t.rg*8.;r+=(vec3(1.,.60,.27)*t.r+vec3(.74,.88,1.)*t.g)*smoothstep(1.,2.4,t.r+t.g);}
+ float F=.03+.97*pow(1.-max(V.y,0.),5.);vec3 k=textureLod(sky,normalize(vec3(-V.x,max(V.y,.05),-V.z)),2.).rgb;return c*(1.-.45*w)+(r*.16+k)*F*w;}
 // iluminación difusa`);
- c(';if(p.y<0.){vec3 o;E=under(',';vec3 Ef=farol(p,N);E+=Ef*ao;if(p.y<0.){vec3 o;E=under(');c('*Fe*ao*ao;return c;}','*Fe*ao*ao;c+=Ef*(.02+.40*pow(1.-nv,4.))*(1.-rough)*spec;return c;}');
+ c(';if(p.y<0.){vec3 o;E=under(',';vec3 Ef=farol(p,N);E+=Ef*ao;if(p.y<0.){vec3 o;E=under(');c('*Fe*ao*ao;return c;}','*Fe*ao*ao;c+=Ef*(.02+.40*pow(1.-nv,4.))*(1.-rough)*spec;if(Ng.y>.88&&p.y>.25)c=charco(c,al,V,p);return c;}');
  WORLD+='\n#define irr(n) (irr(n)+farol(vW,n))\n'}
 // ---- parche para los materiales estándar de three: misma sombra y niebla ----
 let UW=null;export const setWorldUniforms=u=>{UW=u};

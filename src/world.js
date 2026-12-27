@@ -4,7 +4,7 @@ import {MOVIL} from './disp.js';
 export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,t)=>a+(b-a)*t;
 export const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 export function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
-// las ocho fases: una por lugar, con su recorrido, su tiempo fijo y sus elementos. id: fila de la clasificación (si cambia el recorrido o el reloj, hace falta una fila nueva)
+// las fases: una por lugar, con su recorrido, su tiempo fijo y sus elementos. id: fila de la clasificación (si cambia el recorrido o el reloj, hace falta una fila nueva)
 // P trazado · laps vueltas de la carrera · ng puertas de la carrera · g, t0, oro, plata y s: puertas, segundos al salir, medallas y semilla del contrarreloj
 // rampas: [x,z] (y su rumbo, si no es el de la trazada, y su media anchura) · vallas: barreras de flotadores [x1,z1,x2,z2], que se rodean o se saltan por su rampa · atajos: pasos alternativos que se saltan un trozo; con arco si llevan cartel
 export const PRUEBA=[
@@ -43,7 +43,11 @@ export const PRUEBA=[
  {id:26,n:'Ría de Vigo',m:'vigo',c:'poniente',laps:2,ng:20,g:28,t0:36,oro:21,plata:12,s:1301,
   P:[[-200,418],[-110,385],[-10,350],[90,315],[180,268],[262,232],[340,262],[420,268],[500,214],[576,160],[634,92],[656,10],[634,-76],[574,-148],[494,-184],[416,-196],[340,-222],[262,-228],[190,-200],[130,-150],[86,-110],[36,-102],[-4,-140],[-24,-206],[-64,-252],[-128,-244],[-184,-206],[-226,-150],[-214,-80],[-206,-16],[-256,36],[-322,88],[-366,160],[-402,240],[-448,318],[-508,372],[-585,398],[-660,378],[-726,342],[-788,392],[-822,462],[-846,540],[-820,616],[-752,656],[-672,644],[-600,610],[-520,582],[-436,556],[-356,520],[-280,468]],
   rampas:[[114,-197],[121,302],[467,238],[476,-188],[-240,25],[-385,197],[-653,381],[-644,632],[-316,491]],vallas:[],
-  atajos:[{arco:1,v:21,P:[[262,-228],[226,-232],[188,-226],[150,-212],[112,-196.5],[76,-184],[36,-180],[0,-194],[-24,-206]]}]}];
+  atajos:[{arco:1,v:21,P:[[262,-228],[226,-232],[188,-226],[150,-212],[112,-196.5],[76,-184],[36,-180],[0,-194],[-24,-206]]}]},
+ {id:27,n:'Ría de Bilbao',m:'bilbao',c:'noche',laps:2,ng:21,g:30,t0:62,oro:23,plata:13,s:1409,
+  P:[[-476.6,-170.3],[-439.8,-144.6],[-403.1,-119.8],[-367.9,-93.2],[-332.0,-65.2],[-295.3,-38.4],[-257.6,-12.3],[-217.8,12.0],[-176.6,32.5],[-134.7,49.7],[-91.7,62.9],[-47.7,72.1],[-3.5,77.6],[40.1,82.5],[84.2,87.7],[123.6,97.0],[163.8,117.7],[211.1,127.6],[248.4,140.4],[286.7,160.6],[322.9,180.9],[357.4,203.9],[410.8,223.9],[448.6,226.1],[475.2,238.5],[505.8,266.3],[536.9,297.1],[563.0,330.3],[584.4,368.4],[603.6,408.6],[622.0,448.8],[655.9,506.0],[679.2,516.4],[699.0,508.3],[705.0,484.4],[680.8,441.3],[662.2,401.0],[643.3,361.1],[620.4,324.6],[592.5,287.0],[560.1,253.5],[558.6,252.1],[540.8,238.1],[522.3,224.5],[514.8,199.0],[505.1,165.4],[480.2,136.3],[447.6,127.8],[424.7,139.0],[406.1,154.5],[383.6,158.3],[364.6,146.9],[350.2,123.6],[335.8,96.2],[314.2,87.5],[292.0,82.9],[268.4,79.2],[242.2,75.9],[215.8,76.9],[194.7,80.8],[178.6,78.7],[175.9,76.6],[140.3,50.6],[91.6,41.3],[47.7,36.2],[3.6,29.4],[-39.3,20.7],[-81.0,7.9],[-121.6,-8.2],[-161.0,-26.8],[-200.0,-43.0],[-237.5,-60.0],[-273.7,-80.5],[-307.4,-104.4],[-338.4,-131.7],[-375.0,-157.2],[-411.5,-182.4],[-446.1,-209.3],[-479.0,-239.2],[-511.5,-269.3],[-537.5,-301.2],[-558.6,-337.1],[-575.4,-371.4],[-587.0,-408.1],[-596.3,-448.0],[-604.6,-488.9],[-611.2,-529.8],[-617.0,-572.4],[-619.8,-616.5],[-617.2,-660.6],[-613.2,-705.0],[-612.6,-739.1],[-626.8,-759.8],[-647.8,-763.8],[-665.7,-746.6],[-667.5,-700.5],[-669.8,-657.1],[-668.4,-613.2],[-663.7,-569.1],[-658.7,-524.1],[-652.5,-478.9],[-646.0,-434.3],[-638.8,-389.0],[-627.1,-342.1],[-605.9,-297.6],[-579.3,-258.0],[-544.9,-223.2],[-511.1,-196.7]],
+  rampas:[[-37.4,73.6],[80.7,87.1],[335.5,189.5],[519.6,279.4],[638.0,351.8],[46.8,36.1],[-81.9,7.6],[-273.7,-80.5],[-492.0,-250.8],[-606.0,-496.9],[-668.9,-621.2],[-648.5,-450.7],[398,78],[322,41]],vallas:[],
+  atajos:[{arco:1,P:[[501,160],[470,130],[440,106],[412,88],[380,65],[330,44],[290,29],[258,21],[228,25],[200,40],[172,51],[136,50]]}]}];
 // lugares: ol olas respecto al tiempo elegido, az rumbo del sol, agua, color de los recercados y a qué punto del recorrido mira el menú
 export const LUGAR={calas:{n:'Las calas',ol:1,menu:34},
  nerja:{n:'Nerja',orl:2,ex:{manana:1.2},sky:{manana:1.75},sat:{manana:.97},con:{amanecer:1.09},fog:{amanecer:.75},hoja:[.86,.94,.92],ol:.9,menu:138,az:{amanecer:-2.62,manana:-1.0,atardecer:-.42,temporal:-1.6},agua:[1.0,1.18,1.12],tri:['#d9c9a4','#b9c9cf']},
@@ -53,7 +57,8 @@ export const LUGAR={calas:{n:'Las calas',ol:1,menu:34},
  burriana:{n:'Burriana',fog:{anochecer:.55},hoja:[.82,.92,.80],ol:.80,menu:180,az:{amanecer:-2.7,manana:-1.95,atardecer:.36,temporal:-1.6,anochecer:.42},agua:[1.0,1.05,1.0],tri:['#d9b27a','#b9c9cf']},
  santander:{n:'Santander',orl:2,hoja:[.74,.92,.80],ol:1.10,menu:40,az:{claros:-2.35},agua:[.80,1.05,1.0],tri:['#d9c9a4','#b9c9cf']},
  donostia:{n:'San Sebastián',orl:1.6,hoja:[.76,.92,.80],ol:.72,menu:24,az:{tarde:.30},agua:[.85,1.1,1.02],tri:['#e0cfa6','#c9b48c']},
- vigo:{n:'Ría de Vigo',orl:1.4,hoja:[.74,.90,.74],ol:.62,menu:36,az:{poniente:-.335},agua:[.80,1.02,.92],tri:['#d9cdb4','#b9c4c9']}};
+ vigo:{n:'Ría de Vigo',orl:1.4,hoja:[.74,.90,.74],ol:.62,menu:36,az:{poniente:-.335},agua:[.80,1.02,.92],tri:['#d9cdb4','#b9c4c9']},
+ bilbao:{n:'Ría de Bilbao',ol:.30,rio:1,menu:36,deep:[.0045,.0070,.0062],scat:[.014,.020,.015],tri:['#c9b792','#8fa3ad']}};
 // en Punta Umbría la ría queda resguardada: menos ola y agua más turbia que en el mar abierto (1 mar, .45 ría)
 const RB=[[-588,-416],[-478,-508],[-300,-350],[-100,-150],[500,900]];
 export function kRia(x,z){if(lugar!=='umbria')return 1;let b=RB[0][1];for(let i=0;i<4;i++)if(z>RB[i][0])b=lerp(RB[i][1],RB[i+1][1],clamp((z-RB[i][0])/(RB[i+1][0]-RB[i][0])));return x>b?1:lerp(.45,1,sstep(-330,-588,z))}
@@ -88,7 +93,7 @@ export async function loadWorld(buf,meta){const A=meta.arr,get=async n=>{const[o
  // Nerja y Málaga: los datos no llegan tan al sur y la costa lejana salía como un muro recto; se le da una orilla que baja al mar
  if(lugar==='nerja'||lugar==='malaga'){const z1=lugar==='nerja'?120:340;for(let j=0,o=0;j<n;j++)for(let i=0;i<n;i++,o++){const x=(i/(n-1)-.5)*w,z=z0+j/(n-1)*d;if(z>z1+520)break;if(h[o]<-20)continue;const ne=lugar==='nerja'&&x>0,c=(ne?-290-.24*(x-950)-120*sstep(1000,1500,x)*sstep(2600,1900,x):z1-2350*Math.pow(clamp((x-1450)/6400),.85))+130*Math.sin(x/430+1)+70*Math.sin(x/171)+38*Math.sin(x/83+2),f=sstep(c-90,c+430,z),k=Math.max(ne?sstep(925,985,x):sstep(960,1350,Math.abs(x)),sstep(-890,-925,z)),r=.72+.28*Math.sin(x/97+z/143)*Math.sin(z/61-x/210);const ex=sstep(420,40,z),u=x+.55*z,v=z-.35*x,lo=.34+.40*Math.abs(Math.sin(u/690+.6*Math.sin(v/410)))+.26*Math.abs(Math.sin(u/263+v/390+1.1))+.12*Math.sin(u/118-v/90),g=lerp(1,lo*(.25+1.05*sstep(c,c+1500,z)),ex*sstep(1100,2100,Math.abs(x)));h[o]=lerp(h[o],lerp(-34,h[o]*lerp(r,1,f)*g,Math.pow(f,.7)),k)}}
  W.far={n,h,w,z0,d}}
- if(A.Ev){W.d={};for(const n of['Ev','En','Eh','Wv','Wn','Wh','Tr','Ty','Hv','Hn'])if(A[n])W.d[n]=await get(n)}W.U=h16(u,W.M);W.ao=ao;W.rocks={};
+ if(A.Ev){W.d={};for(const n of['Ev','En','Eh','Wv','Wn','Wh','Tr','Ty','Hv','Hn','Fa','Lu','Ca'])if(A[n])W.d[n]=await get(n)}W.U=h16(u,W.M);W.ao=ao;W.rocks={};
  for(const n in meta.rocks){const m=meta.rocks[n],L=[];for(let l=0;l<3;l++){const[p,uv,a,ix]=await Promise.all(['p','u','a','i'].map(k=>get(n+l+k)));const g=new THREE.BufferGeometry(),P=new Float32Array(p.length);for(let i=0;i<p.length;i++)P[i]=p[i]*m.ps;
    g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2,true));g.setAttribute('ao',new THREE.BufferAttribute(a,1,true));g.setIndex(new THREE.BufferAttribute(ix,1));L.push(g)}
   // al simplificar, alguna roca dejó vértices disparados fuera de su tamaño real: esos triángulos se quitan

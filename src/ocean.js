@@ -1,7 +1,7 @@
 // Océano de PC: olas grandes compartidas con la física, dos espectros de detalle con desplazamiento, espuma persistente,
 // refracción real de la escena, reflejo plano y simulación de estelas
 import * as THREE from 'three';
-import {Pass,WORLD,T,LITE} from './gl.js';
+import {Pass,WORLD,T,LITE,NOCHE} from './gl.js';
 import {NW,rng,riaGL,lugar} from './world.js';
 export const WGL=`uniform vec4 wA[${NW}];uniform vec4 wB[${NW}];`;
 const hf=(o={})=>({type:THREE.HalfFloatType,format:THREE.RGBAFormat,depthBuffer:false,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,anisotropy:LITE?2:8,...o});
@@ -94,7 +94,7 @@ void main(){vec3 V=cameraPosition-vW;float D=length(V);V/=D;
  float back=pow(max(dot(-V,normalize(sun+N*.35)),0.),3.),cr=clamp(vW.y*.45+.2+a1.w*0.,0.,1.5)*vE;water+=${sc}*sunL*sh*(back*cr*.62+.05*cr*max(0.,1.-nv))*(1.-wf*.4);water+=${sc}*Ed*.13*clamp(wt,0.,1.);
  // reflejo: plano + cielo
  float sg=sqrt(var+.0003);float F=.02+.98*pow(1.-nv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));vec3 R=reflect(-V,N);R.y=abs(R.y)+sg*.28;R=normalize(R);vec3 rf=textureLod(sky,R,clamp(1.+log2(1.+sg*24.),0.,6.)).rgb;
- {vec4 q=reflM*vec4(vW.x,0.,vW.z,1.);vec2 ru=q.xy/q.w*.5+.5;ru.x+=dot(N.xz,vec2(viewMatrix[0][0],viewMatrix[2][0]))*.11;ru.y+=-abs(sl.x*V.x+sl.y*V.z)*.11-sg*.05;vec4 rr=textureLod(refl,clamp(ru,.002,.998),clamp(log2(1.+sg*30.),0.,3.));rf=mix(rf,rr.rgb/clamp(rr.a,.001,1.),smoothstep(0.,1.,rr.a)*.97);}
+ {vec4 q=reflM*vec4(vW.x,0.,vW.z,1.);vec2 ru=q.xy/q.w*.5+.5;ru.x+=dot(N.xz,vec2(viewMatrix[0][0],viewMatrix[2][0]))*.11;ru.y+=-abs(sl.x*V.x+sl.y*V.z)*.11-sg*.05;vec4 rr=textureLod(refl,clamp(ru,.002,.998),clamp(log2(1.+sg*30.),0.,3.));${NOCHE&&!LITE?'{vec4 s=vec4(0.);float lo=clamp(log2(1.+sg*13.),0.,3.),ab=.010+sg*.40,ji=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5;for(int i=0;i<5;i++){float k=(float(i)-2.+ji)/2.5;s+=textureLod(refl,clamp(ru+vec2(0.,k*ab),.002,.998),lo)*exp(-k*k*1.6);}s/=3.55;rr=vec4(mix(rr.rgb,s.rgb,.75),mix(rr.a,s.a,.75));rr.rgb*=1.2;}':''}rf=mix(rf,rr.rgb/clamp(rr.a,.001,1.),smoothstep(0.,1.,rr.a)*.97);}
  vec3 col=mix(water,rf,F);
  vec3 hv=normalize(V+sun);vec2 z=-hv.xz/hv.y-sl;float s2v=var*1.1+.0007;float pd=exp(-dot(z,z)/(2.*s2v))/(6.2832*s2v);float fh=.02+.98*pow(1.-max(dot(hv,V),0.),5.);col+=sunL*sh*min(fh*pd/(4.*pow(max(hv.y,.2),4.)*max(nv,.12)),40.);
  // espuma

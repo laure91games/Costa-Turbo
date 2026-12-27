@@ -20,15 +20,16 @@ Moto, animacion, terreno, pueblo, oceano y sonido: creados para este juego.
 
 Camisa, pantalones y coleta: propios, ajustados sobre el cuerpo base de MakeHuman (makehumancommunity.org), licencia CC0.
 
-Nerja, Sevilla, Malaga, Punta Umbria, Burriana, Santander, San Sebastian y la ria de Vigo:
+Nerja, Sevilla, Malaga, Punta Umbria, Burriana, Santander, San Sebastian, la ria de Vigo y la ria de Bilbao:
 - Edificios, calles, playas, arboles y linea de costa: (c) colaboradores de OpenStreetMap, licencia Open Database License (ODbL) 1.0. https://www.openstreetmap.org/copyright
-  Los archivos data/nerja*.json, data/sevilla*.json, data/malaga*.json, data/umbria*.json, data/burriana*.json, data/santander*.json, data/donostia*.json y data/vigo*.json son una base de datos derivada y se ofrecen con la misma licencia ODbL.
+  Los archivos data/nerja*.json, data/sevilla*.json, data/malaga*.json, data/umbria*.json, data/burriana*.json, data/santander*.json, data/donostia*.json, data/vigo*.json y data/bilbao*.json son una base de datos derivada y se ofrecen con la misma licencia ODbL.
 - Relieve (salvo Burriana): obra derivada de MDT05 y MDT25 2008-2015 CC BY 4.0 scne.es, Instituto Geografico Nacional. https://www.scne.es
 - Costa de Nerja (contorno de la arena, de los penascos y de la vegetacion): digitalizada sobre la ortofoto PNOA maxima actualidad CC BY 4.0 scne.es. El color del suelo de Nerja (data/foto_nerja.webp) es obra derivada de esa ortofoto: recortada, sin gente ni sombrillas y con el color corregido.
 - En Punta Umbria, los chalets, la altura de los edificios y los barcos son aproximados, y el tramo final del espigon mide la mitad de lo real para que la vuelta no sea eterna.
 - En Burriana, la costa, los espigones, el puerto, las calles y el paseo salen del plano; el relieve de la playa, las casas, la silueta de las sierras y todo el festival (escenarios, publico, noria, globo, camping y musica) son decorado propio. No hay marcas ni relacion con ningun festival.
 - En Santander y San Sebastian el color del suelo (data/foto_santander.webp y data/foto_donostia.webp) es obra derivada de la ortofoto PNOA maxima actualidad CC BY 4.0 scne.es: recortada, sin gente ni tejados y con el color corregido. El mapa horizontal esta al 85 % del tamano real y la isla de Mouro queda algo mas cerca de la costa. Los barcos fondeados son aproximados.
 - En la ria de Vigo el color del suelo (data/foto_vigo.webp) es obra derivada de la misma ortofoto. El mapa junta A Guia y Rande, que estan a cinco kilometros, al 75 % del tamano real en planta, y acerca las islas Cies. Las bateas estan en su sitio real salvo las que hacen calle al circuito; barcos, gruas y coches son aproximados.
+- En la ria de Bilbao la altura de los edificios y el relieve salen de los modelos digitales de superficies y del terreno MDSn y MDT CC BY 4.0 scne.es, y el color del suelo (data/suelo_bilbao.webp) es obra derivada de la ortofoto PNOA maxima actualidad CC BY 4.0 scne.es. El mapa une el centro de Bilbao y Portugalete, que estan a diez kilometros, al 80 % del tamano real en planta, y ensancha la ria. Gabarras, coches, barcos y pintadas son inventados. El cielo de noche sale de los cielos de Poly Haven de esta lista, oscurecidos y con estrellas anadidas.
 - El Balcon de Europa esta modelado para este juego tomando como referencia fotos de Wikimedia Commons, que no se incluyen.
 - Los monumentos estan modelados para este juego, de forma simplificada. El juego no tiene relacion con los establecimientos ni las instituciones que aparecen.
 

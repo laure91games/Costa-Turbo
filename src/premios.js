@@ -1,4 +1,4 @@
-// Objetos que se recogen en el contrarreloj: banderas naranjas (+1 s), banderas amarillas con cronómetro (+5 s) y globos sobre los saltos (+5 s).
+// Objetos que se recogen en el contrarreloj: banderas azules (+1 s), banderas verdes con cronómetro (+5 s) y globos sobre los saltos (+5 s).
 // Van en un asta con su flotador, como las de los palangres
 import * as THREE from 'three';
 import {worldMat,LITE} from './gl.js';
