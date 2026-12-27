@@ -3,12 +3,14 @@
 const PIX=.72,PASOS=[1,.94,.88,.82,.76,.7,.64,.58,.5],prop=(s,b)=>(1-PIX+PIX*s*s)/(1-PIX+PIX*b*b); // PIX: parte del coste que depende de los píxeles
 export class Ritmo{
  // pon(s): aplica la escala · ini: lo que funcionó la última vez {T,k,s}
- constructor(pon,ini){this.pon=pon;this.T=0;this.k=1;this.s=1;this.ini=ini;this.D=[];this.ult=0;this.tF=0;this.c=0;this.veto=-1e9;this.pena=7000;this.calma=0;this.mal=0;this.nueva(0)}
+ constructor(pon,ini){this.pon=pon;this.T=0;this.k=1;this.s=1;this.ini=ini;this.D=[];this.ult=0;this.tF=0;this.c=this.j=0;this.veto=-1e9;this.pena=3000;this.baja=-1e9;this.calma=0;this.mal=0;this.nueva(0)}
  nueva(t){this.n=this.tar=0;this.t0=this.ok0=t}
  // tras cargar, cambiar de pantalla o de resolución hay cuadros lentos que no dicen nada
  espera(ms){this.calma=Math.max(this.calma,this.ult+ms);this.nueva(this.ult);this.mal=0}
  // coste de un cuadro en la gráfica, en ms
  coste(c){if(c>0&&c<200)this.c=this.c?this.c+(c-this.c)*(c>this.c?.12:.05):c}
+ // y lo que tarda el procesador en prepararlo
+ trabajo(j){this.j+=(Math.min(j,40)-this.j)*(j>this.j?.1:.04)}
  // periodo de la pantalla: el percentil bajo de los avisos, que no se estira aunque el procesador llegue tarde
  mide(d){if(d<2||d>60)return;this.D.push(d);if(this.D.length<72)return;const v=this.D.sort((a,b)=>a-b),m=v[18];this.D=[];if(!this.T||Math.abs(m-this.T)>this.T*.12){const p=this.T;this.T=m;if(!p&&this.ini&&Math.abs(this.ini.T-m)<m*.12){this.k=Math.min(this.max(),Math.max(1,this.ini.k|0));this.fija(this.ini.s)}else this.k=Math.min(this.max(),Math.max(1,p?Math.round(this.k*p/m):Math.ceil(6.2/m-.05)));this.nueva(this.ult)}else this.T+=(m-this.T)*.1}
  max(){return Math.max(1,Math.floor(17.6/this.T))}
@@ -20,11 +22,12 @@ export class Ritmo{
  cabe(c,P,min){for(const s of PASOS)if(s>=min&&c*prop(s,this.s)<P)return s;return 0}
  lento(t,P,c){this.ok0=t;if(!c)this.sube(t);const alto=this.k<this.max(),min=alto?.76:.5;
   // si la gráfica va sobrada, el freno es el procesador: bajar la resolución no serviría
-  if(c&&c<P*.62&&alto){this.k++;this.sube(t);return}
+  if((c&&c<P*.62||this.j>P*.9)&&alto){do this.k++;while(this.k<this.max()&&this.j>this.k*this.T*.85);this.sube(t);return}
   let s=c?this.cabe(c*1.02,P*.86,min):0;if(!s||s>=this.s)s=PASOS.find(x=>x<this.s-.01&&x>=min)||0;
   if(s&&(!alto||!c||c*prop(s,this.s)<P*.97))this.fija(s);else if(alto){const b=this.s;this.k++;this.sube(t);if(c){const z=this.cabe(c,this.k*this.T*.8,.76)||.76;this.fija(z)}else this.fija(Math.min(1,b+.12))}else if(s)this.fija(s)}
- sube(t){this.pena=t-this.veto<this.pena+15000?Math.min(240000,this.pena*2):7000;this.veto=t}
- holgado(t,P,c){this.ok0=t;if(this.k>1&&t-this.veto>this.pena){const Q=(this.k-1)*this.T,min=Q<6.4?.94:.76,s=c?this.cabe(c,Q*.8,min):this.s>.99?.94:0;if(s){this.k--;this.fija(s);this.veto=t;return}}
+ // si falla justo después de haber subido el ritmo, se espera cada vez más antes de volver a probar
+ sube(t){this.pena=t-this.baja<12000?Math.min(240000,this.pena*3):3000;this.veto=t}
+ holgado(t,P,c){this.ok0=t;if(t-this.veto>this.pena)for(let j=c?1:Math.max(1,this.k-1);j<this.k;j++){const Q=j*this.T;if(this.j>Q*.8)continue;const s=c?this.cabe(c,Q*.8,Q<6.4?.94:.76):this.s>.99?.94:0;if(s){this.k=j;this.fija(s);this.baja=t;return}}
   if(this.s<.99&&(c||t-this.veto>this.pena)){const s=c?this.cabe(c,P*.8,this.s+.01):PASOS.filter(x=>x>this.s+.01).at(-1);if(s&&s>this.s)this.fija(s)}}
  estado(){return{T:+this.T.toFixed(2),k:this.k,s:this.s}}
 }
