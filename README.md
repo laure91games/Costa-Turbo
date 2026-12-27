@@ -209,6 +209,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/norte.js` | Monumentos, paseos, playas y barcos de Santander y San Sebastián |
 | `src/vigo.js` | Puente de Rande, ermita de A Guía, bateas, marina, astilleros y puerto de la ría de Vigo |
 | `src/bilbao.js` | Zubizuri, torres Isozaki, La Salve, museo Guggenheim, torre Iberdrola, puentes de Deusto y Euskalduna, palacio Euskalduna, San Mamés, grúa Carola, naves de Zorrozaurre, Puente Colgante, gabarras y tráfico de Bilbao |
+| `src/ritmo.js` | En ordenador: cuadros a intervalos iguales de la pantalla y resolución interna según lo que tarda la gráfica. Se prueba con `tools/pruebas/ritmo.mjs` |
 | `src/noche.js` | Mapa de luz de las farolas y motas de luz: farolas, ventanas lejanas, coches y pilotos |
 | `tools/lugares` | Generadores de Nerja, Sevilla, Málaga, Punta Umbría, Santander, San Sebastián, la ría de Vigo y la ría de Bilbao a partir de OpenStreetMap y del modelo de elevaciones del IGN |
 | `tools/burriana` | Generador de Burriana a partir del plano de OpenStreetMap, su cielo y el público del festival |
