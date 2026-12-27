@@ -154,6 +154,10 @@ Los sombreadores se escriben en GLSL y WGSL en `tools/ultra` y se convierten con
 - `tools/cuentas/cuentas.sql` tiene las tablas y las funciones. Las tablas están cerradas: solo se llega a ellas por las funciones, y cada una comprueba quién llama. `tools/cuentas/prueba.mjs` las prueba en un Postgres local.
 - [`privacidad.html`](privacidad.html) explica qué se guarda y cómo borrarlo, que también se puede hacer desde el propio menú.
 
+## Contador
+
+`src/contador.js` cuenta visitas y partidas sin nombres: usa un número al azar de cada navegador que no se puede unir a un apodo ni a una cuenta. Cada uno puede desactivarlo en [`privacidad.html`](privacidad.html).
+
 ## Publicación
 
 La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio que se sube a esa rama se publica solo. No hay paso de compilación, pero antes de subir cambios en `src` hay que ejecutar `python tools/versiones.py` para que los navegadores no mezclen archivos viejos y nuevos.

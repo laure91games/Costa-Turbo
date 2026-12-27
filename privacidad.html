@@ -3,16 +3,20 @@
 <style>
 body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:680px;margin:0 auto;padding:28px 18px 60px;color:#0b2230;background:#f4f8f9}
 h1{font-size:28px;line-height:1.15;margin:.2em 0}h2{font-size:19px;margin:1.7em 0 .3em}a{color:#0f5d8a}li{margin:.35em 0}.f{color:#4c6472;font-size:15px}
+button{font:600 16px system-ui,sans-serif;padding:10px 16px;border:1px solid #0b2230;border-radius:4px;background:#fff;color:#0b2230;cursor:pointer}
 </style></head><body>
 <h1>Qué datos guarda Costa Turbo</h1>
-<p class="f">Última actualización: 26 de diciembre de 2026</p>
-<p>Costa Turbo es un juego gratuito y sin publicidad. Puedes jugar sin apodo y sin cuenta: en ese caso todo se queda en tu navegador.</p>
+<p class="f">Última actualización: 27 de diciembre de 2026</p>
+<p>Costa Turbo es un juego gratuito y sin publicidad. Puedes jugar sin apodo y sin cuenta: en ese caso tus marcas se quedan en tu navegador y solo se suma tu visita, sin nombre.</p>
 <h2>Qué se guarda</h2>
 <ul>
 <li><b>En tu navegador:</b> tus medallas, tiempos, piloto y ajustes, y un identificador al azar que no dice quién eres.</li>
 <li><b>Si eliges un apodo:</b> el apodo y las marcas de contrarreloj que publicas. Es lo que ven los demás en la clasificación, así que no uses tu nombre real si no quieres.</li>
 <li><b>Si entras con Google, que es opcional:</b> tu correo, el nombre y la foto de tu perfil y el identificador de tu cuenta, que es lo que Google envía al entrar; y además tus medallas, tiempos, piloto y el nivel de los rivales. Nadie más ve tu correo, tu nombre ni tu foto. No se pide acceso a contactos, Drive ni ninguna otra cosa.</li>
 </ul>
+<h2>Contador de visitas</h2>
+<p>Para saber cuánta gente juega, se cuentan las visitas y las partidas: día, fase, modo, calidad gráfica y si es móvil u ordenador. Para no contarte dos veces, tu navegador guarda un número al azar que no tiene relación con tu apodo ni con tu cuenta de Google. Las cifras no incluyen la dirección IP ni el lugar desde el que juegas, no se usan cookies ni servicios de medición de terceros, y las cifras de cada navegador se borran a los 13 meses.</p>
+<p><button id="nc" type="button">No contar este dispositivo</button> <span id="ncm" class="f" role="status"></span></p>
 <h2>Para qué</h2>
 <p>El apodo y las marcas, para la clasificación. Los datos de Google, solo para reconocerte cuando entras desde otro equipo y devolverte tu progreso. No se usan para publicidad ni para enviarte correos, y no se venden ni se ceden.</p>
 <p>El uso de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de uso limitado.</p>
@@ -24,4 +28,10 @@ h1{font-size:28px;line-height:1.15;margin:.2em 0}h2{font-size:19px;margin:1.7em 
 <h2>Menores</h2>
 <p>La entrada con Google no está dirigida a menores de 14 años.</p>
 <p><a href="./">← Volver al juego</a></p>
-</body></html>
+<script>
+(function(){var P='marejada:',b=document.getElementById('nc'),m=document.getElementById('ncm');function lee(k){try{return JSON.parse(localStorage.getItem(P+k))}catch(e){return null}}
+function pinta(){b.textContent=lee('sincuenta')===true?'Volver a contar este dispositivo':'No contar este dispositivo'}pinta();
+b.onclick=function(){var no=lee('sincuenta')!==true,v=lee('visita');try{localStorage.setItem(P+'sincuenta',JSON.stringify(no));if(no)localStorage.removeItem(P+'visita')}catch(e){}
+if(no&&v)fetch('https://kqceattxpviwufgognio.supabase.co/rest/v1/rpc/ct_cuenta',{method:'POST',headers:{apikey:'sb_publishable_9ZEGzokPGI-aRMUy0D7Upg_eSq4lx-U','content-type':'application/json'},body:JSON.stringify({p_visita:v,p_que:'borra'})}).catch(function(){});
+pinta();m.textContent=no?'Hecho. También se borra lo que ya había contado.':'Hecho.'}})();
+</script></body></html>
