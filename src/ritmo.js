@@ -1,0 +1,28 @@
+// Ritmo en ordenador: dibuja siempre cada el mismo número de refrescos de la pantalla (240 Hz: 120, 80 o 60 cuadros iguales, sin saltos)
+// y elige la resolución interna más alta que cabe en ese hueco. Sin esto, un cuadro de 9 ms en 240 Hz sale unas veces a 8 y otras a 17, y eso son tirones.
+const PIX=.72,PASOS=[1,.94,.88,.82,.76,.7,.64,.58,.5],prop=(s,b)=>(1-PIX+PIX*s*s)/(1-PIX+PIX*b*b); // PIX: parte del coste que depende de los píxeles
+export class Ritmo{
+ // pon(s): aplica la escala · ini: lo que funcionó la última vez {T,k,s}
+ constructor(pon,ini){this.pon=pon;this.T=0;this.k=1;this.s=1;this.ini=ini;this.D=[];this.ult=0;this.tF=0;this.c=0;this.veto=0;this.pena=20000;this.nueva(0)}
+ nueva(t){this.n=this.tar=0;this.t0=this.ok0=t}
+ // coste de un cuadro en la gráfica, en ms
+ coste(c){if(c>0&&c<200)this.c=this.c?this.c+(c-this.c)*(c>this.c?.12:.05):c}
+ // periodo de la pantalla: el percentil bajo de los avisos, que no se estira aunque el procesador llegue tarde
+ mide(d){if(d<2||d>60)return;this.D.push(d);if(this.D.length<72)return;const v=this.D.sort((a,b)=>a-b),m=v[18];this.D=[];if(!this.T||Math.abs(m-this.T)>this.T*.12){const p=this.T;this.T=m;if(!p&&this.ini&&Math.abs(this.ini.T-m)<m*.12){this.k=Math.min(this.max(),Math.max(1,this.ini.k|0));this.fija(this.ini.s)}else this.k=Math.min(this.max(),Math.max(1,p?Math.round(this.k*p/m):Math.ceil(6.2/m-.05)));this.nueva(this.ult)}else this.T+=(m-this.T)*.1}
+ max(){return Math.max(1,Math.floor(17.6/this.T))}
+ fija(s){s=Math.min(1,Math.max(.5,s||1));if(Math.abs(s-this.s)<.005)return;this.s=s;this.pon(s)}
+ // se llama en cada aviso de la pantalla; dice si toca dibujar
+ toca(t,listo){const d=t-this.ult;this.ult=t;this.mide(d);const T=this.T||16.7,q=t-this.tF;if(q>400){this.tF=t;this.nueva(t);return true}if(this.T&&q<(this.k-.4)*T||!listo)return false;
+  this.tF=t;if(this.T){this.n++;if(q>(this.k+.5)*T)this.tar++;if(this.n>=24&&t-this.t0>700)this.juzga(t)}return true}
+ juzga(t){const f=this.tar/this.n,P=this.k*this.T,c=this.c;if(f>.14){this.lento(t,P,c)}else if(f<.05&&t-this.ok0>3500){this.holgado(t,P,c)}if(f>.05)this.ok0=t;this.n=this.tar=0;this.t0=t}
+ cabe(c,P,min){for(const s of PASOS)if(s>=min&&c*prop(s,this.s)<P)return s;return 0}
+ lento(t,P,c){this.ok0=t;if(!c)this.sube(t);const alto=this.k<this.max(),min=alto?.76:.5;
+  // si la gráfica va sobrada, el freno es el procesador: bajar la resolución no serviría
+  if(c&&c<P*.62&&alto){this.k++;this.sube(t);return}
+  let s=c?this.cabe(c*1.02,P*.86,min):0;if(!s||s>=this.s)s=PASOS.find(x=>x<this.s-.01&&x>=min)||0;
+  if(s&&(!alto||!c||c*prop(s,this.s)<P*.97))this.fija(s);else if(alto){const b=this.s;this.k++;this.sube(t);if(c){const z=this.cabe(c,this.k*this.T*.8,.76)||.76;this.fija(z)}else this.fija(Math.min(1,b+.12))}else if(s)this.fija(s)}
+ sube(t){this.pena=t-this.veto<this.pena*1.5?Math.min(240000,this.pena*2):20000;this.veto=t}
+ holgado(t,P,c){this.ok0=t;if(this.k>1&&t-this.veto>this.pena){const Q=(this.k-1)*this.T,min=Q<6.4?.94:.76,s=c?this.cabe(c,Q*.8,min):this.s>.99?.94:0;if(s){this.k--;this.fija(s);this.veto=t;return}}
+  if(this.s<.99&&(c||t-this.veto>this.pena)){const s=c?this.cabe(c,P*.8,this.s+.01):PASOS.filter(x=>x>this.s+.01).at(-1);if(s&&s>this.s)this.fija(s)}}
+ estado(){return{T:+this.T.toFixed(2),k:this.k,s:this.s}}
+}

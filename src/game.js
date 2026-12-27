@@ -22,7 +22,7 @@ import {Premios} from './premios.js';
 import * as RK from './ranking.js';
 import * as CU from './cuenta.js';
 import * as US from './usuario.js';
-import * as CT from './contador.js';
+import * as CT from './contador.js';import {Ritmo} from './ritmo.js';
 import {Debris} from './wreck.js';
 import {Balizas} from './balizas.js';
 import {boyas} from './boyas.js';
@@ -50,7 +50,7 @@ let LAPS=2;const TEAM=[{n:'27',hrn:1,a:'#eceae4',p:'#e8380d',d:'#14171a',name:'T
  {n:'5',a:'#1b1d20',p:'#b3123c',d:'#e9e6e0',name:'Iker',sk:'#dda681',hr:'#a5793f',fit:{m:[{t:0,a:['rayas','#b3123c,#f6efe2,#17191c']}]}},
  {n:'19',a:'#f0efe9',p:'#3b8c2a',d:'#16201a',lens:'#5d7a34',name:'Alba',sx:'f',sk:'#e6b795',hr:'#8a3d1c',gf:'#e9e2d2',fit:{f:[{k:1,c:'#e8543a',a:['palmas',PAL('negro')]}]}}];
 const QS=MOVIL?QT:{
- ultra:{name:'Ultra',pr:2,msaa:4,...(GPU?{refl:.85,sh:4096,csh:4096,land:128,rock:230,costa:[105,300],na:900,nr:1100,tex:2048,sky:1024,trees:6500,bushes:32000,tufts:34000,spray:1,arb:190,gotas:196608,mult:12}:{refl:1,sh:4096,csh:4096,land:110,rock:170,na:560,nr:680,det:512,wake:1024,tex:2048,sky:1024,trees:5200,bushes:26000,tufts:24000,spray:1})},
+ ultra:{name:'Ultra',pr:2,msaa:4,...(GPU?{refl:.62,sh:4096,csh:4096,land:128,rock:230,costa:[105,300],na:900,nr:1100,tex:2048,sky:1024,trees:6500,bushes:32000,tufts:34000,spray:1,arb:190,gotas:196608,mult:12}:{refl:1,sh:4096,csh:4096,land:110,rock:170,na:560,nr:680,det:512,wake:1024,tex:2048,sky:1024,trees:5200,bushes:26000,tufts:24000,spray:1})},
  alta:{name:'Alta',pr:1.25,msaa:4,refl:.6,sh:4096,csh:2048,land:72,rock:100,costa:[60,190],na:400,nr:520,det:512,wake:768,tex:2048,sky:1024,trees:4200,bushes:18000,tufts:14000,spray:.8},
  media:{name:'Media',pr:1,msaa:2,refl:.4,sh:2048,csh:2048,land:52,rock:60,costa:[28,120],na:260,nr:340,det:256,wake:512,tex:1024,sky:512,trees:2600,bushes:8000,tufts:5000,spray:.5}};
 const gpu=(()=>{try{const g=document.createElement('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info'),s=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'';g.getExtension('WEBGL_lose_context')?.loseContext();return s}catch(e){return ''}})();
@@ -384,10 +384,14 @@ const fen=[];let vuelo_=0;function ready(){if(GPU)return vuelo_<(arg.inflight||2
 // teléfono: baja la resolución solo si sirve de algo; si el freno es otro (ahorro de batería a 30, procesador), la devuelve y espera
 let fij=0,ref=0;function ajusta(){if(since<1500)return;if(ref){const g=ft/ref.ft;if(g>.93&&ft>21){resScale=ref.s;fij=performance.now()+25000;ref=0;since=0;resize();return}ref=0}
  if(performance.now()<fij)return;if(ft>21&&resScale>.55){ref={ft,s:resScale};resScale=Math.max(.55,resScale*(ft>30?.76:.86));since=0;resize()}else if(ft<17.6&&resScale<1&&since>9000){resScale=Math.min(1,resScale*1.09);since=0;resize()}}
-function loop(t){requestAnimationFrame(loop);if(dead||(t-last<500&&!ready())||MOVIL&&t-last<10)return;const raw=t-last;last=t;if(raw<=0)return;pad();const dt=Math.min(.05,raw/1000);if(paused||document.hidden||busy||dead)return;
- if(raw<250){ft+=(raw-ft)*.04;since+=raw;if(MOVIL)ajusta();else if(since>2200){if(ft>21.5&&resScale>.5){resScale=Math.max(.5,resScale*(ft>34?.78:.88));since=0;resize()}else if(ft<17.4&&resScale<1&&since>8000){resScale=Math.min(1,resScale*1.08);since=0;resize()}}}
+// ordenador: cuadros a intervalos iguales de la pantalla y la resolución que quepa (src/ritmo.js); se recuerda para la próxima vez
+const RI=MOVIL?null:new Ritmo(s=>{resScale=s;resize()},store.get('ritmo',{})[qn]);if(RI)addEventListener('pagehide',()=>{if(RI.T)store.set('ritmo',{...store.get('ritmo',{}),[qn]:RI.estado()})});
+// coste de cada cuadro en la gráfica: en WebGL, con su cronómetro; en el motor propio, desde que puede empezar hasta que acaba
+let fin_=0,crono_=null;const rq=[];function cronoGL(on){const g=R.getContext();crono_??=g.getExtension('EXT_disjoint_timer_query_webgl2')||0;if(!crono_)return;if(!on){if(rq.at(-1)?.ab){g.endQuery(crono_.TIME_ELAPSED_EXT);rq.at(-1).ab=0}while(rq.length&&!rq[0].ab&&g.getQueryParameter(rq[0].q,g.QUERY_RESULT_AVAILABLE)){const x=rq.shift();if(!g.getParameter(crono_.GPU_DISJOINT_EXT))RI.coste(g.getQueryParameter(x.q,g.QUERY_RESULT)/1e6+.8);g.deleteQuery(x.q)}return}if(rq.length<4){const q=g.createQuery();g.beginQuery(crono_.TIME_ELAPSED_EXT,q);rq.push({q,ab:1})}}
+function loop(t){requestAnimationFrame(loop);if(dead||(MOVIL?t-last<500&&!ready()||t-last<10:!RI.toca(t,ready())))return;const raw=t-last;last=t;if(raw<=0)return;pad();const dt=Math.min(.05,raw/1000);if(paused||document.hidden||busy||dead)return;
+ if(raw<250&&MOVIL){ft+=(raw-ft)*.04;since+=raw;ajusta()}
  meter(raw);
- if(!GPU)R.info.reset();sim(dt);camera(dt);draw(dt);hud();if(GPU){vuelo_++;R.M.q.onSubmittedWorkDone().then(()=>vuelo_--);return}const g=R.getContext();while(fen.length>3)g.deleteSync(fen.shift());fen.push(g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0));g.flush()}
+ if(!GPU)R.info.reset();sim(dt);camera(dt);if(RI&&!GPU)cronoGL(1);draw(dt);if(RI&&!GPU)cronoGL(0);hud();if(GPU){vuelo_++;const a=performance.now();R.M.q.onSubmittedWorkDone().then(()=>{vuelo_--;const f=performance.now();RI?.coste(f-Math.max(a,fin_));fin_=f});return}const g=R.getContext();while(fen.length>3)g.deleteSync(fen.shift());fen.push(g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0));g.flush()}
 export const dbg={bal:()=>bal,gen:()=>gen,fies:()=>fies,waves:()=>waves,fin:()=>finish(),get tour(){return tour},pad,get cr(){return cr},post:()=>post,duo,toMenu,showCro,corre,suelta,sim,meter,camera,draw,hud,start,toMenu,get me(){return me},get R(){return R},get U(){return U},get C(){return C},COND,crafts,inp,cam:()=>cam,setCam(m){camMode=m},state:()=>({mode,raceT,lapT,next,prog:me.prog,spd:me.spd,off:me.off,air:me.air,pos:rank().indexOf(me)+1,laps,penal}),resize,post:()=>post,scene:()=>scene,wscene:()=>wscene,shScene:()=>shScene,sky_:()=>sky,ocean:()=>ocean,plants:()=>plants,rocks:()=>rocks,spray:()=>spray,sky:()=>sky,async cond(k){setCond(k,await L.img('sky_'+k+'.webp'))},cut(){cut=true}};
 // ---------- mandos ----------
 let busy=false,tac=null;function controls(){tac=tactil({truco:trick,pausa:()=>pause(true),camara:swapCam});const M={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d'};
