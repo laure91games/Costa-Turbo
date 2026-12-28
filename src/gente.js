@@ -1,7 +1,7 @@
 // Gente de la playa y del paseo: cuerpos escaneados con movimientos capturados (Microsoft Rocketbox, MIT). Datos: tools/playa
 import * as THREE from 'three';
 import {WORLD,LITE,NOCHE,T as TS} from './gl.js';
-import {tAt,rng} from './world.js';
+import {tAt,rng,lugar} from './world.js';
 const PT=32767/14000,TIPO={quieto:0,sent:1,tumb:2};
 // ropa de baño y tonos de camisetas
 const TELA=['#c8261f','#12161c','#1d4e8f','#e8b21f','#f1efe8','#1f8a6a','#d9508a','#e2682a','#5b3a86','#3fa9bd','#7a1f33','#2b6b3a'].map(h=>new THREE.Color(h));
@@ -38,7 +38,7 @@ export class Gente{
   const u=this.u={...U,mov:{value:this.huesos(J,A)},movS:{value:new THREE.Vector2(1/this.w,1/this.h)},atl:{value:atl},clip:{value:-999}};this.g=new THREE.Group();const mat=new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,vertexShader:VS,fragmentShader:FS()}),r=rng(2026),MV={};for(const m of J.a)MV[m[0]]=m;
   const CA={f:[],m:[]},VE={f:[],m:[]};for(const k in J.m){if(k[0]==='h')CA[k[1]].push(k);if(k[0]==='v')VE[k[1]].push(k)}
   const HA={pie:['quieto','quieto2','mira','charla','charla2','escucha','rie','movil','bebe','foto','saluda','agachado'],agua:['quieto','mira','charla','rie','saluda','palmas','anima','quieto2'],sent:['sentA','sentB'],tumb:['supino','prono','supino'],mira:['quieto','quieto2','mira','mira','charla','foto','movil','saluda','escucha'],charla:['charla','charla2','escucha','rie','quieto2'],pasea:['anda','pasea'],anima:['anima','palmas','saluda','foto']};
-  const N=this.N=[],SO=[];let gr=null;for(const[x,y,z,a,q]of L){const ves=NOCHE||(q==='mira'||q==='charla'||(q==='pasea'&&y>5))&&r()<.9,s=r()<.5?'f':'m',lis=ves?VE[s]:CA[s],k=lis[(r()*lis.length)|0],h=HA[q]||HA.pie,mv=MV[s+h[(r()*h.length)|0]],lar=s==='m'?r()<.8:r()<.34,c=TELA[(r()*TELA.length)|0],to=ves?[1,1,1]:J.to[k.slice(1)],esc=(s==='m'?.95:.94)+r()*.10,an=q==='pasea',fat=an?(y>-90?6+r()*16:9+r()*24):Math.pow(r(),2.2)*(s==='m'?1.5:1.1),gi=a+(q==='pie'||q==='mira'?(r()-.5)*.9:0);
+  const N=this.N=[],SO=[];let gr=null;for(const[x,y,z,a,q]of L){const ves=NOCHE||lugar==='madrid'||(q==='mira'||q==='charla'||(q==='pasea'&&y>5))&&r()<.9,s=r()<.5?'f':'m',lis=ves?VE[s]:CA[s],k=lis[(r()*lis.length)|0],h=HA[q]||HA.pie,mv=MV[s+h[(r()*h.length)|0]],lar=s==='m'?r()<.8:r()<.34,c=TELA[(r()*TELA.length)|0],to=ves?[1,1,1]:J.to[k.slice(1)],esc=(s==='m'?.95:.94)+r()*.10,an=q==='pasea',fat=an?(y>-90?6+r()*16:9+r()*24):Math.pow(r(),2.2)*(s==='m'?1.5:1.1),gi=a+(q==='pie'||q==='mira'?(r()-.5)*.9:0);
    N.push({k,x,z,y:y<-90?tAt(x,z):y,v:[x,y,z,gi, mv[1],mv[2],1/(mv[3]*(.9+r()*.25)),esc*(s==='m'?1:-1), c.r,c.g,c.b,(lar?1:0)+r()*.98, to[0]*(.9+r()*.2),to[1]*(.9+r()*.2),to[2]*(.9+r()*.2),fat],l:-1});
    SO.push([x,y,z,gi],[q==='tumb'?.3:q==='sent'?.75:1.72*esc,an?fat:0,1/mv[3],0])}
   // una malla por persona y nivel de detalle; las lejanas llevan unas pocas caras

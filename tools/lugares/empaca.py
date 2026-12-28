@@ -1,6 +1,6 @@
 import numpy as np,json,zlib,base64,math,sys,os
 from scipy.ndimage import gaussian_filter as gf
-S=1844.;NOM={'vig':'vigo','san':'santander','don':'donostia','bur':'burriana','mal':'malaga','sev':'sevilla','ner':'nerja','umb':'umbria','bil':'bilbao'}
+S=1844.;NOM={'vig':'vigo','san':'santander','don':'donostia','bur':'burriana','mal':'malaga','sev':'sevilla','ner':'nerja','umb':'umbria','bil':'bilbao','mad':'madrid'}
 def mat(i):
     n,x,y,z,ya,pi,ro,s,sy=i[:9];c,k=math.cos,math.sin
     Ry=np.array([[c(ya),0,k(ya)],[0,1,0],[-k(ya),0,c(ya)]]);Rx=np.array([[1,0,0],[0,c(pi),-k(pi)],[0,k(pi),c(pi)]]);Rz=np.array([[c(ro),-k(ro),0],[k(ro),c(ro),0],[0,0,1]]);return Ry@Rx@Rz@np.diag([s,s*sy,s*(i[9] if len(i)>9 else 1)]),np.array([x,y,z])

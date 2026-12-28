@@ -4,11 +4,11 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 
 **Jugar:** <https://laure91games.github.io/Costa-Turbo/>
 
-- **Diez circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, barreras que se rodean o se saltan y atajos
+- **Once circuitos**, cada uno en un lugar y con su tiempo fijo, con rampas, barreras que se rodean o se saltan y atajos
 - **Carrera contra cinco rivales** que buscan el rebufo, adelantan, cierran la puerta y se equivocan. Su nivel sube si ganas y baja si te quedas atrás
 - **Contrarreloj** de una vuelta, con clasificación en línea de hoy y de siempre
 - **Tu usuario**: se pide un apodo antes de la primera partida; si quieres, entras con Google y las medallas, los tiempos y el piloto pasan del ordenador al móvil
-- **Nueve lugares reales**, levantados con mapas públicos: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga, Punta Umbría, con su playa de mar y su playa de ría, la playa del Arenal de Burriana en pleno festival de música, la bahía de Santander con la península de la Magdalena, San Sebastián con la playa de la Concha, la ría de Vigo a la puesta de sol, con las Cíes al fondo, y la ría de Bilbao de noche, del Zubizuri al Puente Colgante
+- **Diez lugares reales**, levantados con mapas públicos: la costa de Nerja, el Guadalquivir en Sevilla, el puerto de Málaga, Punta Umbría, con su playa de mar y su playa de ría, la playa del Arenal de Burriana en pleno festival de música, la bahía de Santander con la península de la Magdalena, San Sebastián con la playa de la Concha, la ría de Vigo a la puesta de sol, con las Cíes al fondo, la ría de Bilbao de noche, del Zubizuri al Puente Colgante, y el Manzanares a su paso por Madrid, con el Vicente Calderón todavía en pie
 - **Recorrido siempre a la vista**: corchera de flotadores a los dos lados (rojos a tu izquierda, amarillos a tu derecha), que no se desenfoca al correr, paneles de flechas en las curvas, la puerta siguiente iluminada y minimapa con rampas, atajos y rivales
 - **Vista del circuito** antes de cada salida, con los puntos de interés marcados, y vuelo por los sitios más reconocibles
 - Física propia: turbina que se llena y se vacía, casco que cantea y muerde el agua, pantocazos contra las olas, estelas que mueven a las demás motos, choques con daños y caídas
@@ -34,6 +34,7 @@ Juego de carreras de motos de agua en 3D para PC, iPhone, iPad y Android. Se jue
 | 8. San Sebastián | Última hora de la tarde | 3,8 km | 2 |
 | 9. Ría de Vigo | Puesta de sol | 4,1 km | 2 |
 | 10. Ría de Bilbao | Noche, recién llovido | 4,2 km | 2 |
+| 11. Madrid | Hora dorada | 4,4 km | 2 |
 
 - No hay turbo: se gana con la trazada, el rebufo, los saltos y los atajos.
 - La tobera es la que gira la moto: sin gas apenas dobla. Freno y giro a la vez, derrape.
@@ -57,6 +58,7 @@ Pasa entre las boyas y caza segundos antes de que el reloj llegue a cero. Tu mar
 | 8. San Sebastián | 26 | 38 s | 11 s | 20 s |
 | 9. Ría de Vigo | 27 | 36 s | 12 s | 21 s |
 | 10. Ría de Bilbao | 27 | 62 s | 13 s | 23 s |
+| 11. Madrid | 28 | 48 s | 14 s | 24 s |
 
 El bronce es por llegar.
 
@@ -83,6 +85,7 @@ En el mapa del menú cada fase tiene tres medallas: la de la carrera (cinta de c
 | San Sebastián | Playas de la Concha y Ondarreta, ayuntamiento, La Perla, palacio de Miramar, monte Igueldo con su torreón, isla de Santa Clara, monte Urgull con el Sagrado Corazón, el puerto y el Club Náutico |
 | Ría de Vigo | Puente de Rande con su ampliación, monte de A Guía con la ermita y el Cristo, las bateas, que hacen de eslalon, marina Dávila, los astilleros de Teis, el puerto de contenedores, la playa de Rande, Domaio y, a poniente, las islas Cíes con el sol encima |
 | Ría de Bilbao | De noche: Zubizuri y torres Isozaki, puente de La Salve, museo Guggenheim, pasarela Pedro Arrupe, torre Iberdrola, puente de Deusto entreabierto, palacio Euskalduna, puente Euskalduna, San Mamés encendido, los diques y la grúa Carola, Zorrozaurre con sus naves pintadas y el Puente Colgante, con la barquilla cruzando de verdad mientras pasas por debajo |
+| Madrid | El Manzanares, con el Palacio Real, la Almudena y el Campo del Moro en lo alto, la ermita de la Virgen del Puerto, San Francisco el Grande, los puentes del Rey, de Segovia, de San Isidro y de Toledo, la pasarela de Arganzuela y el Vicente Calderón antes del derribo; el atajo pasa por la M-30 inundada, bajo la tribuna |
 
 ![Nerja](data/portada_nerja.webp)
 ![Sevilla](data/portada_sevilla.webp)
@@ -98,9 +101,13 @@ En el mapa del menú cada fase tiene tres medallas: la de la carrera (cinta de c
 
 ![Ría de Bilbao](data/portada_bilbao.webp)
 
+![Madrid](data/portada_madrid.webp)
+
 En la ría de Vigo hay cinco kilómetros entre A Guía y Rande: el circuito junta los dos trozos reales, a tres cuartos de su tamaño en planta, y acerca las Cíes para que se vean bien en el horizonte.
 
 En Bilbao pasa algo parecido: el Puente Colgante está a diez kilómetros del Guggenheim. El mapa une el centro y Portugalete a cuatro quintos de su tamaño en planta, con las alturas reales, y ensancha la ría para que quepan los dos sentidos del circuito. El puente de Deusto está entreabierto, aunque el de verdad ya no se abre.
+
+En Madrid, el Manzanares es bastante más ancho que el de verdad, para que quepan seis motos en cada sentido, y va lleno. La planta está a unas tres cuartas partes de su tamaño, con las alturas reales; el Palacio y la Almudena quedan algo más cerca del río. El Calderón está como en 2011, sin escudos ni publicidad.
 
 El relieve, la costa, las calles y los edificios salen de datos públicos. Los monumentos están modelados a mano y simplificados, y el fondo del agua es inventado: no sirve para navegar. En Punta Umbría, el tramo final del espigón mide la mitad de lo real, para que la vuelta no sea eterna, y los chalets están repartidos por las manzanas reales, porque el plano público no los trae. En Burriana, la costa, los espigones, el puerto, las calles y el paseo salen del plano; el relieve de la playa, las casas y la silueta de las sierras son aproximados, y todo el festival (escenarios, público, noria y música) es decorado propio, sin marcas ni relación con ningún festival.
 
@@ -209,6 +216,7 @@ La web se sirve con GitHub Pages desde la raíz de la rama `main`. Cada cambio q
 | `src/norte.js` | Monumentos, paseos, playas y barcos de Santander y San Sebastián |
 | `src/vigo.js` | Puente de Rande, ermita de A Guía, bateas, marina, astilleros y puerto de la ría de Vigo |
 | `src/bilbao.js` | Zubizuri, torres Isozaki, La Salve, museo Guggenheim, torre Iberdrola, puentes de Deusto y Euskalduna, palacio Euskalduna, San Mamés, grúa Carola, naves de Zorrozaurre, Puente Colgante, gabarras y tráfico de Bilbao |
+| `src/madrid.js` | Puentes y presas del Manzanares, Vicente Calderón, Palacio Real, Almudena, San Francisco el Grande, ermita de la Virgen del Puerto y pasarelas de Madrid Río |
 | `src/ritmo.js` | En ordenador: cuadros a intervalos iguales de la pantalla y resolución interna según lo que tarda la gráfica. Se prueba con `tools/pruebas/ritmo.mjs` |
 | `src/noche.js` | Mapa de luz de las farolas y motas de luz: farolas, ventanas lejanas, coches y pilotos |
 | `tools/lugares` | Generadores de Nerja, Sevilla, Málaga, Punta Umbría, Santander, San Sebastián, la ría de Vigo y la ría de Bilbao a partir de OpenStreetMap y del modelo de elevaciones del IGN |
@@ -229,4 +237,4 @@ Los generadores de `tools` se incluyen como referencia. Tienen rutas fijas del e
 
 Mapas de Nerja, Sevilla, Málaga, Punta Umbría, Burriana, Santander, San Sebastián, la ría de Vigo y la ría de Bilbao: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. Elevaciones: MDT05 y MDT25 CC BY 4.0 [scne.es](https://www.scne.es), Instituto Geográfico Nacional. La costa de Nerja (arena, peñascos y vegetación) está digitalizada sobre la ortofoto PNOA CC BY 4.0 scne.es, y el color del suelo de Nerja, Santander, San Sebastián y la ría de Vigo es una versión tratada de esa misma ortofoto.
 
-Los demás recursos de terceros y sus licencias están en [`CREDITOS.txt`](CREDITOS.txt).
+En Madrid, los edificios y sus alturas son de la cartografía del Ayuntamiento de Madrid y el suelo sale de la ortofoto PNOA. Los demás recursos de terceros y sus licencias están en [`CREDITOS.txt`](CREDITOS.txt).
