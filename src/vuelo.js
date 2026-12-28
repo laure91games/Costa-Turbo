@@ -59,7 +59,7 @@ const SITIOS={calas:[['El faro',185,66,-218],['El pueblo',60,30,428],['El paso e
  donostia:[['La Concha',-560,8,-440],['Ondarreta',250,8,-400],['Palacio de Miramar',48,42,-588],['Monte Igueldo',828,205,54],['Isla de Santa Clara',100,54,85],['Monte Urgull',-593,152,398],['El ayuntamiento',-812,42,68],['El puerto',-530,10,190]],
  vigo:[['Puente de Rande',-566,108,620],['Las bateas',280,6,330],['Monte de A Guía',470,150,-640],['Marina Dávila',770,10,-500],['Astilleros de Teis',-330,34,-400],['Playa de Rande',-392,6,34],['Hacia las islas Cíes',900,10,170],['Domaio',30,12,800]],
  bilbao:[['Zubizuri',-640,26,-727],['Museo Guggenheim',-447,52,-338],['Torre Iberdrola',-186,178,-214],['Puente de Deusto',-177,36,-27],['Palacio Euskalduna',135,50,-60],['San Mamés',548,66,-45],['La Carola',280,66,49],['Zorrozaurre',60,16,136],['Puente Colgante',652,64,448]],
- madrid:[['Palacio Real',114,100,804],['La Almudena',29,132,547],['Puente del Rey',487,14,667],['Puente de Segovia',379,16,256],['San Francisco el Grande',-292,126,225],['Vicente Calderón',-238,44,-612],['La M-30 inundada',-185,6,-668],['Puente de Toledo',-620,24,-638]]};
+ madrid:[['Palacio Real',114,100,804],['La Almudena',29,132,547],['Puente del Rey',487,14,667],['Puente de Segovia',379,16,256],['San Francisco el Grande',-292,126,225],['Vicente Calderón',-262,40,-566],['Puente de Toledo',-620,24,-638]]};
 const FIN=3.1,A=new THREE.Vector3(),B=new THREE.Vector3(),Q=new THREE.Quaternion(),suave=t=>t*t*(3-2*t);
 export class Vuelo{
  constructor(k,U,esc,quieto){this.T=quieto?TOMAS[k].slice(0,1):TOMAS[k];this.quieto=quieto;this.k=k;this.i=-1;this.t=0;this.ya=0;
